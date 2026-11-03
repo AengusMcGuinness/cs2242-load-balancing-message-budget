@@ -1,0 +1,2 @@
+results/full/*.csv text eol=lf
+results/full/**/*.csv text eol=lf

@@ -6,9 +6,9 @@ service requirement and must be placed immediately. The dispatcher observes its
 own placements, but worker completions are invisible unless a worker reports.
 The objective is to reduce client response time subject to a status-message budget.
 
-This repository is a **first reproducible baseline**, not the complete proposal.
-It implements exponential service only. The proposal also calls for idle-message
-policies, workload heterogeneity, size predictions, and more parameter settings.
+The initial baseline below used exponential service only. The extended study
+is implemented separately in `src/sim_full.cpp`, preserving the original
+baseline and its saved figures while adding the remaining experiments.
 
 ## Run
 
@@ -88,9 +88,12 @@ Fresh two choices gives 2.673 against the many-server reference of about 2.61;
 finite `N=100` and sampling error account for some difference. The comparison
 to Figure 4 in Mitzenmacher is **partial**: it matches `N=100`, `lambda=0.9`,
 mean service 1, synchronous periods, and the one-choice, two-choice and
-record-insert policies. The paper's time-based rule is still absent. The longer
+record-insert policies. The paper's time-based rule is absent from this
+original baseline and implemented in the extended simulator below. The longer
 run in `results/figure4_exact_duration` matches its stated 50,000 time units
-and 5,000-unit warm-up.
+and 5,000-unit warm-up. `results/full/fig4_exact` repeats that duration with
+all four Figure 4 policies, including the time-based rule; its ordering matches
+the paper (see the extended findings).
 
 ## Sources and research direction
 
@@ -104,4 +107,78 @@ size-variable API requests: report selectively when predicted remaining work
 or the risk of an idle worker being misclassified is high, then compare against
 published sparse-feedback baselines at the same measured message rate.
 Any novelty claim needs a more complete literature check and stronger evidence.
+
+## Extended study
+
+`src/sim_full.cpp` adds the policy families and design variants in the proposal:
+JIQ and rate-limited idle tokens; full and sampled record insert; the paper's
+time-based rule; four periodic timing models; fixed or random tie breaking;
+always-go-left; age correction; Least-Loaded-Total, Least-Loaded-Updated and
+no-report predicted work; completion-count, MSR departure-triggered and MSR
+error-triggered reporting; and an exploratory predicted-work error trigger.
+It generates exponential, lognormal and bounded-Pareto service times. The two
+heavy-tailed families are normalized to mean one and parameterized by
+`SCV ∈ {1,4,16,64}`. Predictions can be exact, uniform within an `alpha`
+fraction of the true size, or exponentially distributed with that mean.
+
+Arrivals, sizes, predictions and routing draws have **separate random streams**.
+Changing the prediction model therefore preserves the arrival times, service
+sizes and routing draws for each seed. Each run records mean and p99 response
+time, actual messages per job, routing regret among examined workers and all
+workers, tie rate, estimate error and early/late queue occupancy. The summary
+flags settings with substantial queue growth. A flag means latency estimates
+need longer runs and should not be treated as settled.
+
+```sh
+c++ -std=c++20 -O3 tests/validate.cpp -o /tmp/cs224_validate
+/tmp/cs224_validate
+python3 scripts/run_full.py --mode fig4 --output results/full/fig4_exact
+python3 scripts/run_full.py --mode exponential --output results/full/exponential_all
+python3 scripts/run_full.py --mode sparse --output results/full/sparse_all
+python3 scripts/run_full.py --mode heavy --output results/full/heavy_all
+python3 scripts/run_full.py --mode heavy_sparse --output results/full/heavy_sparse_all
+python3 scripts/run_full.py --mode variants --output results/full/variants
+python3 scripts/run_multi.py --output results/full/multi
+python3 scripts/mean_field.py --output results/full/mean_field.csv
+python3 scripts/calibrate_trigger.py --budget 0.25 \
+  --output results/full/trigger_calibration_lognormal16_exp.csv
+python3 tests/validate_multi.py
+python3 scripts/frontier.py results/full/exponential_all/summary.csv \
+  results/full/sparse_all/summary.csv \
+  --output results/full/frontier_exponential.csv
+python3 scripts/frontier.py results/full/heavy_all/summary.csv \
+  results/full/heavy_sparse_all/summary.csv \
+  --output results/full/frontier_heavy.csv
+python3 scripts/compare_horizons.py --base results/full/*_all/summary.csv \
+  --doubled results/full/doubled/*/summary.csv \
+  --output results/full/horizon_doubling.csv
+```
+
+`frontier.py` lists, for each setting, the rules that no other rule beats at
+equal or lower measured message cost. `compare_horizons.py` checks every grid
+cell against a rerun with twice the horizon and warm-up (rerun one cell with
+`run_full.py --case i --horizon 2H --warm 2W`). `run_full.py --render-only`
+redraws plots from an existing `summary.csv`.
+
+The saved `*_all` folders were assembled from per-case runs with
+`scripts/merge_runs.py`; the direct commands above regenerate the same
+manifests in one process. The exponential manifest uses 20,000/4,000 for
+`λ=0.95` and 8,000/800 for the other loads. The separate sparse-feedback
+manifest uses 8,000/800 at every load.
+
+All modes use ten paired seeds by default. `heavy` covers both distributions,
+four SCVs and three prediction models at `N=32, λ=0.9`; add `--full-grid` to
+repeat it over the six `N,λ` settings in the exponential study. Use
+`--case`, `--horizon` and `--warm` to run or extend one setting. `fig4` defaults
+to the original paper's 50,000-unit run with 5,000-unit warm-up. To check p99
+run-length sensitivity, use `scripts/check_convergence.py`.
+
+See [prior art and claim boundaries](docs/literature_and_novelty.md) before
+describing any policy as new. In particular, the original completion-count
+trigger is a published sparse-communication baseline.
+
+[Extended results and limitations](docs/extended_findings.md) summarize the
+finished grids, the held-out calibration, the multiple-dispatcher study, and
+the mean-field RI-2 approximation. The exploratory work-error trigger loses
+to periodic work reports in the tested noisy lognormal setting.
 

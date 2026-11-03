@@ -2,5 +2,21 @@
 **/.cache/
 **/__pycache__/
 results/**/sim
+results/**/sim_full
+results/**/sim_multi
+results/full/exponential_case*/
+results/full/heavy_case*/
+results/full/sparse_case*/
+results/full/fig4_4k/
+results/full/mean_field_smoke.csv
 .DS_Store
 
+results/full/heavy_sparse_case*/
+results/full/logs/
+results/full/doubled/*.log
+results/full/doubled/*/plots/
+docs/*.aux
+docs/*.fdb_latexmk
+docs/*.fls
+docs/*.log
+docs/*.out

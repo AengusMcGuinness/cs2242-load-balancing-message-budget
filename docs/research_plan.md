@@ -21,8 +21,9 @@ completion decrements only `Q_i`; a report resets `B_i=Q_i`. Therefore
 `B_i - Q_i = C_i`, where `C_i` is completions since the last report, and
 `0 <= B_i-Q_i <= K-1`.
 
-This deterministic bound is simple and likely follows from existing state
-approximation ideas. It is **not** a new theorem claim. It provides a clean
+This deterministic bound is the basic DT-x / ET-x scheme in
+[Mendelson and Kuang (2024)](https://arxiv.org/abs/2206.02410). It is **not**
+a new theorem claim. It provides a clean
 starting point for asking how queue-estimation error affects routing regret.
 
 The first sweep shows a crossover. At `K=3` and matched `T≈3.33`, the
@@ -52,4 +53,21 @@ Read these before claiming novelty:
 - https://arxiv.org/abs/1903.02337
 - https://arxiv.org/abs/2206.02410
 - https://www.eecs.harvard.edu/~michaelm/NEWWORK/postscripts/oldinfo-jver-submit.pdf
+
+## Implementation status · 2026-11-02
+
+The five experiments above are implemented in `src/sim_full.cpp` and
+`scripts/run_full.py`. The time-based Figure 4 comparison, sparse-feedback
+baselines, six-setting exponential load sweep, lognormal and bounded-Pareto
+prediction sweeps, and routing-regret diagnostics now have reproducible
+manifests and saved aggregate results. `scripts/calibrate_trigger.py` chooses
+the predicted-work error threshold using pilot seeds and evaluates it on
+held-out seeds. The tested trigger loses to periodic work updates at a nearby
+measured message rate; its result is documented in `extended_findings.md`.
+
+The proposal's optional directions are also implemented in a narrow form:
+`src/sim_multi.cpp` models several dispatchers with local estimates, and
+`scripts/mean_field.py` solves a joint queue-count/board-count ODE for stale
+two-choice and two-worker record insert. These remain simulation and
+mean-field evidence, not a theorem or a production workload study.
 
