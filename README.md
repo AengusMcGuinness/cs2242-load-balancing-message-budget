@@ -76,6 +76,10 @@ are the independent units).
 The event-triggered rule wins at the higher sampled reporting rate and loses at
 the lower one. This crossover is a useful research question: how should a fixed
 message budget be allocated among workers when their completion rates differ?
+Using paired seeds, `K=3` reduces mean delay by `0.690 ± 0.014` relative to
+the matched periodic run; `K=9` increases it by `1.199 ± 0.030` (95% t
+interval half-widths). These intervals quantify run-to-run variation under this
+model, not uncertainty about a real deployment.
 The current experiment does not establish an optimal trigger or generality
 across load levels and service distributions.
 

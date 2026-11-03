@@ -17,7 +17,7 @@ struct Arrival {
   double time, size, tie;
   int a, b;
 };
-struct Job { double departure, size; };
+struct Job { double departure; };
 struct Completion {
   double time;
   int worker;
@@ -95,6 +95,9 @@ Result simulate(const Args& x, const std::vector<Arrival>& arrivals) {
         unreported_completions[event.worker] = 0;
         if (event.time >= x.warm) ++messages;
       }
+      if (x.policy == "count_report" &&
+          board[event.worker] - static_cast<int>(q.size()) != unreported_completions[event.worker])
+        throw std::runtime_error("Count-report estimate invariant violated");
     }
   };
   auto update_through = [&](double time) {
@@ -131,9 +134,12 @@ Result simulate(const Args& x, const std::vector<Arrival>& arrivals) {
     }
     const double departure = std::max(job.time, last_departure[s]) + job.size;
     last_departure[s] = departure;
-    queues[s].push_back({departure, job.size});
+    queues[s].push_back({departure});
     events.push({departure, s});
     if (insert) ++board[s];
+    if (x.policy == "count_report" &&
+        board[s] - static_cast<int>(queues[s].size()) != unreported_completions[s])
+      throw std::runtime_error("Count-report estimate invariant violated");
     if (job.time >= x.warm) responses.push_back(departure - job.time);
   }
   update_through(x.horizon);
