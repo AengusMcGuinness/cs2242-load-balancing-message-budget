@@ -1,0 +1,6 @@
+**/.mplconfig/
+**/.cache/
+**/__pycache__/
+results/**/sim
+.DS_Store
+

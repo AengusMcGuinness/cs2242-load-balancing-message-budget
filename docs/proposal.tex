@@ -1,0 +1,154 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.78in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\titleformat*{\section}{\large\bfseries}
+\titlespacing*{\section}{0pt}{7pt plus 2pt}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[itemize]{leftmargin=*,topsep=2pt,itemsep=1pt}
+\newcommand{\cit}[1]{[\ref{#1}]}
+\newcommand{\citp}[2]{[\ref{#1}, #2]}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries Load Balancing on a Message Budget}\\[4pt]
+Aengus McGuinness \quad CS 2242 project proposal \quad October 13, 2026
+\end{center}
+
+\section*{Question}
+A dispatcher sends jobs to $N$ workers. It knows every job it sends, but it does not see jobs finish. It learns about completions only through messages, and each message has a cost. Workers can inform the dispatcher in several ways, and each way costs a different number of messages. Some examples are:
+\begin{itemize}
+  \item Round-robin, which uses no messages.
+  \item Mitzenmacher's periodic update model \cit{ref:mitz}. Every $T$ time units, each worker posts its true queue length on a bulletin board. Between updates, the board is stale.
+  \item Join-Idle-Queue (JIQ) \cit{ref:jiq}, where a worker sends one message when it becomes idle.
+  \item The power of two choices with fresh probes \cit{ref:pot}, where the dispatcher asks two random workers for their queue lengths on every job.
+\end{itemize}
+How the dispatcher uses stale reports also matters. One strategy Mitzenmacher proposes is \emph{record-insert}. Each time the dispatcher sends a worker a job, it adds one to that worker's posted count. Each job goes to the worker with the smallest count. The counts reset to the true values at the next update. With long update intervals, record-insert does much better than using the old reports as they are.
+
+My question is: \emph{which messages from workers are worth their cost?} I will plot mean and 99th-percentile (p99) response time against messages per job. I will first use exponential job sizes. I will then use heavy-tailed job sizes with noisy size predictions. I expect idle messages to win when job sizes are exponential. I expect Least-Loaded-Total estimates \cit{ref:md} combined with periodic updates to win when job sizes are heavy-tailed.
+
+This is primarily an implementation project. Most of the work is a simulator, implementing the dispatch policies with the details the papers leave out, creating workloads designed to stress them, and interpretation of the results. The policies draw on recent papers. These include a rate-limited pull policy \cit{ref:gtz} (2018), LSQ \cit{ref:lsq} (2020), and routing with predicted service times \cit{ref:md} (2022). Mitzenmacher's record-insert \cit{ref:mitz} (2000) is the classic baseline. The policies are randomized algorithms built on the power of two choices \citp{ref:mu}{Ch.~17}, and the models use Poisson arrivals and exponential queues \citp{ref:mu}{Ch.~8}.
+
+\section*{Prior work and what is new}
+Mitzenmacher \cit{ref:mitz} showed that sending every job to the shortest posted queue causes herding. Many jobs pile onto the same worker before the next update. Choosing the shorter of two random queues degrades much more gracefully. Besides record-insert, he proposed a time-based strategy. It uses the arrival rate to estimate how queues have grown since the last update. Dahlin's Aggressive Load Interpretation \cit{ref:dahlin} is equivalent to the time-based strategy, as Dahlin notes. Both need the arrival rate. 
+
+LSQ \cit{ref:lsq} is designed for many dispatchers. In its LSQ-Sample($d$) version, each dispatcher keeps its own estimate of every queue. It sends each job to the smallest estimate and adds the job to that estimate, as in record-insert. When jobs arrive, it also samples $d$ random workers and replaces their estimates with true queue lengths. The authors note that they do not model queues draining or the age of information.
+
+Other work uses idle messages. In JIQ \cit{ref:jiq} and Stolyar's PULL \cit{ref:stolyar}, a worker notifies the dispatcher when it becomes idle. This costs about one message per job. Stolyar proves that, with a single dispatcher, the probability that an arriving job must wait goes to zero as the system grows. Gamarnik, Tsitsiklis, and Zubeldia \cit{ref:gtz} give a pull policy in which idle workers send messages at a tunable rate. In large systems, even a low message rate, proportional to $N$, keeps delay bounded as load approaches capacity.
+
+Mitzenmacher and Dell'Amico \cit{ref:md} study the supermarket model with predicted job sizes. They compare two ways to estimate a queue's remaining work. \emph{Least-Loaded-Total} adds a job's predicted size when it arrives, subtracts elapsed time, and resets to zero when the queue empties. \emph{Least-Loaded-Updated} also recalculates the total from the remaining jobs whenever a job finishes. The second method performs much better.
+
+I have not found a comparison of periodic updates, sampling, and idle messages at the same message rate. Work on predicted job sizes \cit{ref:md} assumes the dispatcher sees every completion. Work on stale reports \cit{ref:mitz}, \cit{ref:dahlin}, \cit{ref:lsq} uses job counts, not sizes. I have not found work that uses predicted sizes when completions are known only through periodic reports. %As a baseline, I will reproduce Fig.~4 of \cit{ref:mitz} and the JIQ and LSQ baselines. This is replication, and the report will label it as such.
+
+\section*{Model and policies}
+%The system has $N$ identical FIFO workers, with $N=32$ and $N=100$. Jobs arrive as a Poisson process with total rate $N\lambda$, and the mean job size is 1. A single dispatcher assigns every job. A worker's queue length is the number of jobs it holds, including the one in service. Its remaining work is the total time needed to finish them. In the prediction experiments, each job also arrives with a predicted size.
+
+%The dispatcher sees every job it sends but no completions. It learns about the workers only through messages.
+
+Every report, idle message, probe, and probe reply counts as one message. A report gives a worker's queue length and how long its current job has run. By default, all workers report at the same time every $T$ time units, as in \cit{ref:mitz}. This costs $1/(\lambda T)$ messages per job. As a variant, workers report at staggered times with the same average rate.
+
+My main new policy is the \emph{Least-Loaded dispatcher}. It runs Least-Loaded-Total \cit{ref:md} and recomputes its estimate only at periodic reports. Because workers are FIFO, a report's queue length tells the dispatcher which of its jobs remain. Least-Loaded-Updated would instead need a message at every completion, about one per job. I will measure how much of its advantage my dispatcher keeps while sending fewer messages.
+
+I will compare it with the policies below, grouped by how they learn about completions.
+\begin{itemize}
+\item \textbf{No messages.} Uniform random, round-robin, and Least-Loaded-Total with no reports.
+\item \textbf{Idle messages.} JIQ \cit{ref:jiq} and the rate-limited pull policy of \cit{ref:gtz}.
+\item \textbf{Completion messages.} Least-Loaded-Updated \cit{ref:md}, with one message per completion.
+\item \textbf{Fresh probes.} The power of two choices \cit{ref:pot}, which costs two probes and two replies per job.
+\item \textbf{Periodic updates or sampling.} Two choices on the stale board \cit{ref:mitz}. Record-insert over all $N$ workers \cit{ref:mitz}. Aggressive Load Interpretation \cit{ref:dahlin}, given the true arrival rate. A real system would have to estimate this rate, so its results are a best case. LSQ-Sample \cit{ref:lsq}, with its sampling rate set to match the periodic updates. The Least-Loaded dispatcher also falls in this group.
+\item \textbf{Idle messages plus periodic updates.} JIQ that uses record-insert estimates, instead of a random worker, when no idle worker is known. This combination is new.
+\end{itemize}
+
+I will also test design details that may change the results. For ties, I will compare random choice with a fixed worker order. With a fixed order, record-insert turns into round-robin as $T$ grows \cit{ref:mitz}. I will separately test the textbook's always-go-left variant. It samples one worker from each half of the pool and favors the left worker on a tie \citp{ref:mu}{Ex.~17.13}. I will compare simultaneous reports with staggered reports at the same average message rate. For record-insert, I will test age correction. It subtracts the expected number of completions since a worker's last report. Least-Loaded-Total already does the equivalent for predicted work. Finally, I will compare rules for estimating the remaining time of a job that has run longer than predicted.
+
+\section*{Experiments}
+
+Before comparing policies, I will check that the simulator is correct. With random routing, each worker is an M/M/1 queue, so the mean response time should be $1/(1-\lambda)$ \citp{ref:mu}{Ex.~8.27}. With fresh probes, the power of two choices should approach $\sum_{i\ge1}\lambda^{2^i-2}$ for large $N$, which is about 2.61 at $\lambda=0.9$ \cit{ref:pot}. This is similar to \citp{ref:mu}{Ex.~17.11}. The simulator should also reproduce Fig.~4 of \cit{ref:mitz}. 
+
+Once the simulator passes these checks, the main experiment answers the question directly. For each policy, I will plot mean and p99 response time against messages per job, on a log scale. Policies with a tunable message rate, such as periodic updates, trace a curve as the rate changes. Policies with a fixed cost, such as JIQ and fresh probes, appear as single points. I will run this comparison with exponential job sizes for $\lambda\in\{0.7,0.9,0.95\}$ and $N\in\{32,100\}$.
+
+The second half of the project repeats the comparison with heavy-tailed job sizes, where counting jobs should mislead the dispatcher. I will use lognormal and bounded-Pareto sizes with mean 1. Both will share the same squared coefficient of variation, $C^2\in\{1,4,16,64\}$, so I can separate the effect of the distribution's shape from the effect of its variance. Each job will come with an exact or a noisy prediction of its size. I will use two noise models from \cit{ref:md}. In $\alpha$-predictions, a job of size $x$ gets a prediction drawn uniformly from $[(1-\alpha)x,(1+\alpha)x]$. In exponential predictions, the prediction is exponential with mean $x$, so it can be far off.
+
+To explain why policies win or lose, I will also record how good each routing decision was. The measure is the chosen worker's true remaining work minus the smallest true remaining work. I will compute it among the workers the policy examined and among all workers, so it applies to every policy. I will also record how often ties occur and, for the Least-Loaded dispatcher, how far its estimates drift from the true remaining work between reports.
+
+Each result will combine ten independent runs and report 95\% confidence intervals. I will double run lengths until the p99 estimates stop moving relative to their intervals.  If queues keep growing during a run, the system is likely overloaded under that policy, and I will report the growth instead of a latency.
+
+
+\section*{Resources, schedule, and backup}
+
+The project needs only a laptop. I will write the simulator in C++20 and make plots in Python. It does not need a GPU, a cluster, private data, or any outside service.
+
+The schedule follows the two halves of the project, with the riskier half second. By October 27, I will finish the simulator, pass the validation checks, and reproduce Fig.~4 of \cit{ref:mitz}. By November 10, I will finish the exponential-size study, including all policies and the message-budget plots. By November 24, I will finish the heavy-tailed and prediction experiments. The final assignment is due December 4, so I will spend the remaining time mainly on writing.
+
+The first half is simpler. The policies are simple, and known results let me check them. The second half is more error-prone. It has more implementation details, and I know of no published results to check it against.. If the simulator does not reproduce Fig.~4 by November 3, I will stop adding policies and fix it. Additionally, if a policy performs poorly, I will explain why it fails instead of adding features to rescue it.
+
+If time allows, I will extend the study in two directions. The first is several dispatchers that each see only their own assignments, as in \cit{ref:lsq}. In that setting, record-insert that compares only two random workers becomes worth testing, because no dispatcher has a full picture. The second is to compare my simulator with the differential-equation model Mitzenmacher uses to analyze these policies \cit{ref:mitz}, and to adapt that model to two-worker record-insert.
+
+
+% \section*{Pilot}
+% A short Python pilot (five seeds per point; Table~\ref{tab:pilot}) suggests that the setup works and the predictions are plausible. It reproduces the anchors: random routing gives 9.96 (theory: 10), and round-robin and stale two-choice at $T=10$ give 5.20 and 5.11 (both about 5.2 in \cit{ref:mitz}'s Fig.~4). JIQ beats every report-based policy near its budget. The pilot also exposed an implementation detail that matters. Staggering the reports, at the same message rate, nearly doubles full record-insert's response time: a worker that has just reported looks lighter than workers whose counts have been accumulating since older reports, so jobs herd onto it. Age correction removes the effect. With heavy-tailed sizes, Least-Loaded-Total with periodic rebuilds beats JIQ on both mean and p99 while sending fewer messages, even with exponential predictions. Examining only two workers, however, is far worse than scanning all of them.
+
+% \begin{table}[h]
+% \centering\footnotesize
+% \begin{tabular}[t]{@{}lrrr@{}}
+% \toprule
+% \multicolumn{4}{@{}l}{\emph{Exponential sizes, $N=100$, $\lambda=0.9$}}\\
+% Policy & msgs/job & mean & p99\\
+% \midrule
+% Random & 0 & 9.96 & 45.7\\
+% Round-robin & 0 & 5.20 & 23.6\\
+% Stale two-choice, $T=10$ & 0.11 & 5.11 & 17.3\\
+% RI-2, $T=10$ & 0.11 & 3.69 & 12.1\\
+% RI-$N$, $T=10$ & 0.11 & 3.06 & 10.8\\
+% \quad staggered reports & 0.11 & 6.07 & 16.0\\
+% \quad staggered + age correction & 0.11 & 2.98 & 10.6\\
+% RI-$N$, $T=1$ & 1.11 & 1.84 & 6.9\\
+% JIQ & 0.93 & 1.08 & 5.0\\
+% Fresh two-choice & 4 & 2.66 & 8.9\\
+% \bottomrule
+% \end{tabular}\hfill
+% \begin{tabular}[t]{@{}lrrr@{}}
+% \toprule
+% \multicolumn{4}{@{}l}{\emph{Lognormal sizes, $C^2=16$, $N=32$, $\lambda=0.9$}}\\
+% Policy & msgs/job & mean & p99\\
+% \midrule
+% Round-robin & 0 & 70 & 598\\
+% JIQ & 0.76 & 4.74 & 65.3\\
+% Fresh two-choice & 4 & 8.27 & 64.9\\
+% RI-$N$, counts, $T=2$ & 0.56 & 4.58 & 40.2\\
+% LL-Total, all $N$, $T=2$, exp.\ pred. & 0.56 & 3.72 & 27.8\\
+% LL-Total, all $N$, $T=2$, $\alpha=0.5$ & 0.56 & 2.15 & 16.6\\
+% LL-Total, 2 workers, $T=2$, exp.\ pred. & 0.56 & 7.82 & 56.0\\
+% \bottomrule
+% \end{tabular}
+% \caption{Pilot results (mean and p99 response time, in units of the mean job size). RI-2 and RI-$N$ are record-insert examining two or all $N$ workers; LL-Total rows use the Least-Loaded-Total estimate of \cit{ref:md} between reports and rebuild it at each report. Reports are synchronous unless noted. Standard errors of the means are at most 0.16, except lognormal round-robin (4.3) and JIQ (0.43).}
+% \label{tab:pilot}
+% \end{table}
+
+\section*{References}
+\begin{enumerate}[leftmargin=*,label={[\arabic*]},ref={\arabic*},topsep=0pt,itemsep=0pt]
+\small
+\item\label{ref:mitz} M. Mitzenmacher, ``How Useful Is Old Information?'' \emph{IEEE Trans.\ Parallel and Distributed Systems}, 11(1):6--20, 2000. \url{https://www.eecs.harvard.edu/~michaelm/postscripts/tpds2000.pdf}
+\item\label{ref:jiq} Y. Lu, Q. Xie, G. Kliot, A. Geller, J. R. Larus, and A. Greenberg, ``Join-Idle-Queue: A Novel Load Balancing Algorithm for Dynamically Scalable Web Services,'' \emph{Performance Evaluation}, 68(11):1056--1071, 2011.
+\item\label{ref:pot} M. Mitzenmacher, ``The Power of Two Choices in Randomized Load Balancing,'' \emph{IEEE Trans.\ Parallel and Distributed Systems}, 12(10):1094--1104, 2001.
+\item\label{ref:md} M. Mitzenmacher and M. Dell'Amico, ``The Supermarket Model with Known and Predicted Service Times,'' \emph{IEEE Trans.\ Parallel and Distributed Systems}, 2022. doi:10.1109/TPDS.2022.3146195. \url{https://arxiv.org/abs/1905.12155}
+\item\label{ref:gtz} D. Gamarnik, J. N. Tsitsiklis, and M. Zubeldia, ``Delay, Memory, and Messaging Tradeoffs in Distributed Service Systems,'' \emph{Stochastic Systems}, 8(1):45--74, 2018. \url{https://arxiv.org/abs/1709.04102}
+\item\label{ref:lsq} S. Vargaftik, I. Keslassy, and A. Orda, ``LSQ: Load Balancing in Large-Scale Heterogeneous Systems with Multiple Dispatchers,'' \emph{IEEE/ACM Trans.\ Networking}, 28(3):1186--1198, 2020. \url{https://arxiv.org/abs/2003.02368}
+\item\label{ref:mu} M. Mitzenmacher and E. Upfal, \emph{Probability and Computing}, 2nd ed., Cambridge University Press, 2017.
+\item\label{ref:dahlin} M. Dahlin, ``Interpreting Stale Load Information,'' \emph{IEEE Trans.\ Parallel and Distributed Systems}, 11(10):1033--1047, 2000.
+\item\label{ref:stolyar} A. L. Stolyar, ``Pull-Based Load Distribution in Large-Scale Heterogeneous Service Systems,'' \emph{Queueing Systems}, 80(4):341--361, 2015. \url{https://arxiv.org/abs/1407.6343}
+\end{enumerate}
+
+\end{document}
+
+%%% Local Variables:
+%%% mode: LaTeX
+%%% TeX-master: t
+%%% End:
