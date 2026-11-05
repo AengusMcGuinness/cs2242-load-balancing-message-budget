@@ -1,0 +1,38 @@
+{
+  "base_revision": "f37b1ae0d22e20b7df1ca8614e01fc6892de34dc",
+  "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "numpy": "2.3.5",
+  "pillow": "12.1.1",
+  "scope": "Figure 4 only: 70 seed rows; N=100, load=.9; H=50000, W=5000; stale2 T=2,10,25 paired sampling; time_based T=25 response measurement",
+  "phase_checks": {
+    "hand_cases": 27,
+    "routing_quantiles": 64,
+    "total_probes": 1728
+  },
+  "source_sha256": {
+    "src/sim_full.cpp": "b37b6ce9d1cd825364fd4511049db2a6da9096df1840dc874f82124370381bed",
+    "src/fig4_audit.cpp": "9f0d1a6678a495dcfed0232ea4717bbf833e88cbd6b9593a97c7553d4a738b0c",
+    "tests/audit_fig4.cpp": "b5a2ea759b3fdf131ca5b4ca810a0fe5484cbd8ad68138999a7e0317324b929d",
+    "tests/validate_fig4_audit.py": "37e7aea35faf6fb3a5ba22aa21cf82db3b3ac5a3eee6a0d9afb212af7c1b0462",
+    "scripts/audit_fig4_runs.py": "891e1670b6818e5da2f43480ed2acfe8d35adcab79a6c5f5e1fd449e7918c74a",
+    "scripts/audit_fig4_raster.py": "b06d6ce77f00f43e6100d1f9ada6af59bc9824a9f8ed1ddca6357a09b92fa15b",
+    "docs/figure4_audit.md": "361ae7a79b1854e315128c27a45c9afcea794f887676edc3ba8905df721a2346"
+  },
+  "data_sha256": {
+    "results/full/fig4_audit/journal_extraction.csv": "5bc8a6ab1d44239eb0d806dbde49c2726cfd26e7cc67734191632bc67e38721f",
+    "results/full/fig4_audit/journal_fits.csv": "d2aa532208f8acbeb88bba52c2c8772d0f4e069f82f52665fcff10ad78b90ade",
+    "results/full/fig4_audit/journal_method.json": "8dadb531009c4244dc5c32714fcbb5764679dad67619648249e7b4c869302e12",
+    "results/full/fig4_audit/per_seed.csv": "f08404694651ee78451c9874641cc72a2f3305565b2eb11dea9fcfb7f0da502e",
+    "results/full/fig4_audit/raster_extraction.csv": "bf11a3c657e7659eeb804e193f2944c2dbdd378322ec674bae2499db877938d7",
+    "results/full/fig4_audit/raster_fits.csv": "87ea0fdcf9de7c2f25535b97fa23ee32e59243f46070cdf26dfe629fbfc91412",
+    "results/full/fig4_audit/raster_method.json": "2e157edbd7d6f0f472851228cb7c390b23da9a604eac59e504c7627b3cee2360",
+    "results/full/fig4_audit/summary.csv": "afa0b8ba56bce3a5e1f36f845fed701528ec1f87cdfedf6e5cb117a07fe1c6f1"
+  },
+  "csv_hash_line_endings": "LF; normalize CRLF to LF before hashing",
+  "prior_anchors_sha256": {
+    "results/full/fig4_exact/summary.csv": "a2f569f61ba751106a794d1148175510b3a4cd9e894fd20a259754d6c514b40b",
+    "results/full/final_reviewed/fig4_exact/summary.csv": "90343b1eef54f41533be79c5aec66eb38f5c9fa3e11a5f188a90cb8bd2996f43",
+    "results/full/time_based_reference/comparison.csv": "8bb640568f19553cb92f5ae81e6808328490d216f4b9e332847b0d4a46038d78"
+  }
+}

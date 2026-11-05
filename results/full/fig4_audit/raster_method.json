@@ -1,0 +1,84 @@
+{
+  "source": "https://www.eecs.harvard.edu/~michaelm/NEWWORK/postscripts/oldinfo-jver-submit.pdf",
+  "sha256": "dda7224355c6d0b9c364af23691038f042430e1171c9394721367ead7b637f49",
+  "page_printed": 15,
+  "dpi": 600,
+  "renderer": "pdftoppm version 26.01.0",
+  "x_ticks_pixels": [
+    1331,
+    1676,
+    2022,
+    2362,
+    2707,
+    3053
+  ],
+  "y_ticks_pixels": [
+    1241,
+    1427,
+    1619,
+    1805,
+    1990,
+    2176,
+    2368,
+    2554
+  ],
+  "x_fit": [
+    68.81714285714285,
+    1331.6190476190473
+  ],
+  "y_fit": [
+    -93.76190476190504,
+    2553.833333333336
+  ],
+  "bands": [
+    {
+      "policy": "random",
+      "interval": 10,
+      "low": 9.7,
+      "high": 10.3
+    },
+    {
+      "policy": "stale2",
+      "interval": 10,
+      "low": 4.85,
+      "high": 5.55
+    },
+    {
+      "policy": "time_based",
+      "interval": 10,
+      "low": 4.2,
+      "high": 4.82
+    },
+    {
+      "policy": "record_insert",
+      "interval": 10,
+      "low": 2.8,
+      "high": 3.4
+    },
+    {
+      "policy": "random",
+      "interval": 25,
+      "low": 9.7,
+      "high": 10.3
+    },
+    {
+      "policy": "stale2",
+      "interval": 25,
+      "low": 7.6,
+      "high": 8.7
+    },
+    {
+      "policy": "time_based",
+      "interval": 25,
+      "low": 5.3,
+      "high": 6.4
+    },
+    {
+      "policy": "record_insert",
+      "interval": 25,
+      "low": 3.2,
+      "high": 4.0
+    }
+  ],
+  "method": "median of local pixel-centroid linear fits; three windows and three thresholds; method range is not a confidence interval"
+}

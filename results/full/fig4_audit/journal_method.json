@@ -1,0 +1,55 @@
+{
+  "source": "https://www.eecs.harvard.edu/~michaelm/postscripts/tpds2000.pdf",
+  "sha256": "8d7d65d95b93628dda10888592af9481558cf4cefde75545e2f3f67c7ab5171e",
+  "page_pdf": 8,
+  "page_printed": 13,
+  "dpi": 600,
+  "x_ticks_pixels": [
+    1442.0,
+    1755.0,
+    2065.0,
+    2382.0,
+    2693.0,
+    3008.0
+  ],
+  "y_ticks_pixels": [
+    884.0,
+    1094.0,
+    1302.0,
+    1511.0,
+    1716.0,
+    1926.0,
+    2132.5
+  ],
+  "x_fit": [
+    62.63428571428569,
+    1441.238095238095
+  ],
+  "y_fit": [
+    -103.99107142857154,
+    2133.3035714285725
+  ],
+  "bands": {
+    "random": [
+      9.7,
+      10.3
+    ],
+    "stale2": [
+      7.6,
+      8.7
+    ],
+    "time_based": [
+      5.3,
+      6.4
+    ],
+    "record_insert": [
+      3.2,
+      4.0
+    ],
+    "round_robin": [
+      5.0,
+      5.3
+    ]
+  },
+  "method": "same raster-centroid method; scanned journal version; method range is not a confidence interval"
+}
