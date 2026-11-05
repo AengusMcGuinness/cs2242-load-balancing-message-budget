@@ -14,7 +14,7 @@ establish a new load-balancing algorithm or theorem.
 | `msr_et` | Mendelson and Kuang ET-x with MSR | A worker repeats the dispatcher's emulation and reports when absolute queue-count error reaches `K`. |
 | `ll_total` | [Mitzenmacher and Dell'Amico (2022)](https://arxiv.org/abs/1905.12155) Least-Loaded-Total plus periodic rebuilds | Estimated remaining work decays with time; a report rebuilds the estimate from predicted sizes of jobs still queued. |
 | `ll_updated` | Mitzenmacher and Dell'Amico Least-Loaded-Updated | Every completion refreshes predicted remaining work. |
-| `ll_error` | Related to ET-x, but error is in predicted remaining work | A worker reports when its predicted-work reconstruction differs from the dispatcher's by a threshold. This requires a worker to mirror the dispatcher's state. Novelty is **unresolved**. |
+| `ll_error` | Related to ET-x, but error is in predicted remaining work | At actual completion events, a worker checks whether its predicted-work reconstruction differs from the dispatcher's by a threshold. This is a completion-checked variant, not continuous threshold monitoring. This requires a worker to mirror the dispatcher's state. Novelty is **unresolved**. |
 
 The original proposal called a JIQ plus record-insert fallback "new". Related
 work in sparse communication, pull policies and state approximation is broad;
@@ -39,3 +39,10 @@ these transmissions, changing measured message cost. Its saved comparisons
 therefore apply to this explicitly modeled variant, not an exact RCPB
 replication. No stability or communication theorem is claimed from these
 finite-horizon experiments, particularly under heavy-tailed service.
+
+
+The final protocol study adds `pull_rcpb` (capacity N) and `pull_rcpb_c1`
+(capacity one), implementing the continuing idle reminders of Section 3.2.1.
+Duplicate and overflow messages are charged. The earlier `pull` costs remain
+attributed only to its suppression variant. See `protocol_fidelity.md` for the
+implementation and finite-system/asymptotic claim boundary.

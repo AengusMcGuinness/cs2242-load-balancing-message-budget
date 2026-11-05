@@ -22,7 +22,7 @@ for folder in map(Path, sys.argv[1:]):
         if row["policy"] == "lsq_sample_d":
             assert row["sample_prob"] == 1
             assert row["messages"] == 2 * row["sample_d"] * row["jobs"]
-        identity = tuple(row[k] for k in FIELDS[:18]) + (row["sample_d"], row["age_correct"])
+        identity = (row["suite"],) + tuple(row[k] for k in FIELDS[:18]) + (row["sample_d"], row["age_correct"])
         # The first 18 fields include the seed and all original parameters.
         assert identity not in seen, (folder, identity)
         seen.add(identity); rows.append(row)

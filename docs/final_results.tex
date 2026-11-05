@@ -1,0 +1,233 @@
+\section{Duration audit}\label{sec:finalvalidation}
+
+Every saved single-dispatcher configuration in the table received a duration comparison. Ten seeds are retained at each checked duration. A comparison passes only if both adjacent runs are unflagged and changes in mean and p99 fit within the sums of their approximate 95\% half-widths. Repeated growth flags at adjacent durations are reported as growth. Other cases continue doubling up to a declared 16-fold cap or total horizon 320\,000, whichever is smaller; a cap is not a passing result. Cache reuse avoids recomputing identical simulator inputs, including count-only repetitions across prediction labels.
+
+\begin{center}\small\begin{tabular}{lrrr}
+\toprule
+Study & Pass & Growth & Inconclusive\\\midrule
+\nolinkurl{heavy_full_grid} & 5749 & 130 & 25\\
+\nolinkurl{heavy_sparse_all} & 225 & 15 & 0\\
+\nolinkurl{exponential_all} & 276 & 0 & 0\\
+\nolinkurl{sparse_all} & 186 & 0 & 0\\
+\nolinkurl{lsq_faithful} & 72 & 0 & 0\\
+\nolinkurl{variants} & 32 & 0 & 0\\
+\nolinkurl{ties_large} & 90 & 0 & 0\\
+\nolinkurl{fig4_exact} & 26 & 0 & 0\\
+\nolinkurl{pull_published} & 286 & 62 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+Across 7,174 configuration labels, 6,942 pass the empirical duration check, 207 show repeated growth, and 25 remain inconclusive at the cap. These are configuration counts, including repeated count-only prediction labels, not independent algorithm discoveries. Current latency figures and frontiers exclude both growth and inconclusive cells. Passing a finite check is not proof of stationarity or stability.
+
+The growth flag compares arrival-sampled queue occupancy per worker in the last quarter of a measurement window with $1.2$ times its first-quarter mean plus $0.2$. It is a heuristic. Random routing with finite-second-moment service is stable for $\lambda<1$; its M/G/1 mean is $1+\lambda(1+C^2)/(2(1-\lambda))$, equal to 618.5 at $C^2=64,\lambda=0.95$. Long transients in this setting should not be described as proof of overload. Per-seed queue changes and service maxima are retained.
+
+\begin{center}\small\begin{tabular}{lrrrr}
+\toprule
+Full heavy grid: N & Load & Pass & Growth & Inconclusive\\\midrule
+32 & 0.7 & 974 & 7 & 3\\
+32 & 0.9 & 960 & 18 & 6\\
+32 & 0.95 & 940 & 35 & 9\\
+100 & 0.7 & 966 & 12 & 6\\
+100 & 0.9 & 958 & 25 & 1\\
+100 & 0.95 & 951 & 33 & 0\\
+\bottomrule\end{tabular}\end{center}
+
+Among the 155 nonpassing configuration labels in this grid, 149 have SCV 64 and 77 have load 0.95. These concentrations describe the observed diagnostics, not their cause. The saved growth-diagnostic CSV includes first/last-quarter occupancy, service means and mean per-seed service maxima at each cell's final duration. The nominal load times sampled service mean is only an offered-work proxy, because the sample includes warm-up and does not measure the actual arrival rate.
+
+\section{Numerical Figure 4 comparison}
+
+I extracted vector-stroke centre lines from page 15 of the author PDF of \cit{ref:mitz}, calibrated its axes from tick coordinates, and interpolated across dash gaps. The comparison uses $T=2,5,10,15,20,25$, $N=100,\lambda=0.9$, and the saved 50\,000/5\,000 horizon/warm-up runs. A 0.10-unit plot-reading allowance is distinct from the simulation confidence interval; it is not an uncertainty bound supplied by the paper. Source SHA-256, coordinates, code and extracted values are retained. The original simulation data are unavailable.
+
+\begin{center}\small\begin{tabular}{lrr}
+\toprule
+Policy & Maximum absolute discrepancy & \shortstack{Within reading allowance +\\simulation half-width}\\\midrule
+\nolinkurl{random} & 0.016 & 6/6\\
+\nolinkurl{stale2} & 0.115 & 5/6\\
+\nolinkurl{time_based} & 0.202 & 3/6\\
+\nolinkurl{record_insert} & 0.065 & 6/6\\
+\bottomrule\end{tabular}\end{center}
+
+Ordering and broad shape agree. Random routing and record insert agree at all six sampled intervals within the stated reading allowance. Stale two-choice and especially the time-based rule have residual discrepancies. The latter reaches about 0.202 time units. The implementation follows the published phase thresholds, but the numerical evidence does not establish exact agreement or identify the cause of the remaining difference. This is a quantified replication check with a stated limitation, not a claim of an exact reproduction.
+
+An independent exponential-service implementation checks the time-based rule at $T=10$ and $T=25$, using renewal service clocks and queue-area estimates through Little\textquotesingle s law instead of pre-generated job sizes and per-job departure times. Ten reference runs with separate random streams at the same 50\,000/5\,000 duration agree with the main simulator within the sums of their 95\% half-widths; the mean differences are 0.0047, 0.0097. Finite-window boundary effects can affect the queue-area estimate. This cross-check supports the implementation but does not resolve the residual against the published plot.
+
+\begin{figure}[t]\centering\includegraphics[width=.9\linewidth]{fig4_numerical.pdf}\caption{Extracted approximate published curves (dashes) versus simulation (solid markers). Simulation error bars are 95\% half-widths.}\end{figure}
+
+\section{Exponential service and communication budgets}
+
+\begin{center}\small\begin{tabular}{lrrr}
+\toprule
+Rule, N=100 and load 0.9 & Messages/job & Mean & p99\\\midrule
+Random & 0.000 & $9.99\pm0.09$ & $45.43\pm0.61$\\
+Round robin & 0.000 & $5.24\pm0.05$ & $24.18\pm0.25$\\
+Record insert, T=10 & 0.111 & $3.06\pm0.01$ & $10.79\pm0.03$\\
+Every K=2 completions & 0.500 & $1.35\pm0.00$ & $5.71\pm0.01$\\
+MSR-ET, K=3 & 0.094 & $2.42\pm0.01$ & $8.54\pm0.02$\\
+JIQ & 0.937 & $1.07\pm0.00$ & $4.99\pm0.02$\\
+Fresh two-choice & 4.000 & $2.66\pm0.01$ & $8.96\pm0.03$\\
+Always-go-left & 4.000 & $2.63\pm0.01$ & $8.87\pm0.03$\\
+\bottomrule\end{tabular}\end{center}
+
+The comparisons support a budget-dependent answer rather than one winning feedback type. Completion-count and MSR error reports can be effective below JIQ\textquotesingle s cost, while idle notifications provide low delay near their own reporting rate. These are results for tested configurations. Frontiers use measured costs and point estimates; they do not make every adjacent point a statistically distinct winner.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{final_exponential.pdf}\caption{Duration-reviewed exponential results, $N=100,\lambda=0.9$. Record insert uses synchronous reports; faithful LSQ uses $d=2$. Growing/inconclusive cells and exact-size work oracles are excluded.}\end{figure}
+
+\section{Faithful sampling and published pull}
+
+\begin{center}\small\begin{tabular}{lrrr}
+\toprule
+Rule, N=100 and load 0.9 & Messages/job & Mean & p99\\\midrule
+LSQ-Sample(1) & 2.000 & $2.72\pm0.01$ & $8.59\pm0.03$\\
+Periodic record insert, nominal cost 2 & 1.999 & $1.61\pm0.00$ & $6.29\pm0.02$\\
+LSQ-Sample(2) & 4.000 & $1.94\pm0.01$ & $6.97\pm0.02$\\
+Periodic record insert, nominal cost 4 & 3.999 & $1.45\pm0.00$ & $5.91\pm0.01$\\
+LSQ-Sample(4) & 8.000 & $1.55\pm0.00$ & $6.09\pm0.01$\\
+Periodic record insert, nominal cost 8 & 7.998 & $1.26\pm0.00$ & $5.48\pm0.02$\\
+\bottomrule\end{tabular}\end{center}
+
+Integer $d\ge1$ provides no operating point below two messages/job in this accounting. The sparse one-worker approximation remains a separate comparison. The periodic rows match the nominal $2d$ budget; actual message rates are displayed. At high sampling costs, retaining a board and routing globally can outperform choosing only among fresh probes; this does not transfer the original paper\textquotesingle s stability theorem to this model.
+
+\begin{center}\small\begin{tabular}{lrrr}
+\toprule
+\shortstack{Published pull, N=100 and load\\0.9} & Messages/job & Mean & p99\\\midrule
+$c=N$, rate 0.1 & 0.011 & $9.09\pm0.09$ & $41.26\pm0.52$\\
+$c=N$, rate 0.5 & 0.055 & $6.73\pm0.06$ & $30.92\pm0.35$\\
+$c=N$, rate 2 & 0.222 & $3.47\pm0.03$ & $16.13\pm0.22$\\
+$c=N$, rate 10 & 1.108 & $1.36\pm0.01$ & $6.45\pm0.05$\\
+$c=N$, rate 20 & 2.216 & $1.18\pm0.00$ & $5.53\pm0.03$\\
+$c=1$, rate 0.1 & 0.011 & $9.10\pm0.08$ & $41.34\pm0.49$\\
+$c=1$, rate 0.5 & 0.055 & $6.82\pm0.05$ & $31.22\pm0.36$\\
+$c=1$, rate 2 & 0.222 & $3.90\pm0.03$ & $18.04\pm0.19$\\
+$c=1$, rate 10 & 1.108 & $1.88\pm0.01$ & $8.79\pm0.07$\\
+$c=1$, rate 20 & 2.217 & $1.52\pm0.01$ & $7.11\pm0.04$\\
+\bottomrule\end{tabular}\end{center}
+
+The published protocol study has 348 configurations and 3\,480 seed rows before duration extensions: both token capacities across the six exponential settings and 48 heavy-tailed settings. Exponential runs also test reminder rates 10 and 20. The earlier suppression variant is not used as a substitute for this protocol. Duplicate and full-memory reminders cost messages even when they do not change stored tokens. The finite model compares logical token capacity and measured communication, not a theorem about asymptotic delay or physical dispatcher memory usage.
+
+\section{Heavy tails and prediction quality}
+
+The baseline full grid contains 144 workload settings, 41 policy configurations per setting, and 59\,040 per-seed rows. Published pull is added separately. The original MSR heavy suite covers only $N=32,\lambda=0.9$; its results are not generalized to the other five settings without experiments.
+
+\begin{center}\small\begin{tabular}{lrrr}
+\toprule
+N & Load & $\alpha$: work lower / usable & Exponential: work lower / usable\\\midrule
+32 & 0.7 & 8/8 & 6/8\\
+32 & 0.9 & 8/8 & 3/8\\
+32 & 0.95 & 8/8 & 2/8\\
+100 & 0.7 & 8/8 & 6/8\\
+100 & 0.9 & 8/8 & 3/8\\
+100 & 0.95 & 8/8 & 2/8\\
+\bottomrule\end{tabular}\end{center}
+
+This compares periodic predicted work with count record insert at the same nominal $T=2$ budget. Actual costs and final horizons are retained in the comparison CSV; separately extended runs can have slightly different measured costs. Both cells must pass the duration check. Counts describe lower mean point estimates, not significance tests. Good predictions support the proposal\textquotesingle s work-aware hypothesis more broadly than exponential noise does.
+
+\begin{center}\small\begin{tabular}{lrrr}
+\toprule
+Lognormal SCV 16, N=32, load 0.9 & Messages/job & Mean & p99\\\midrule
+alpha, \nolinkurl{ll_total} & 0.556 & $2.15\pm0.13$ & $17.15\pm1.01$\\
+alpha, \nolinkurl{ll_updated} & 1.000 & $2.30\pm0.12$ & $23.04\pm1.10$\\
+alpha, \nolinkurl{ll_none} & 0.000 & $6.02\pm0.47$ & $55.65\pm5.98$\\
+exp, \nolinkurl{ll_total} & 0.556 & $3.71\pm0.10$ & $28.53\pm0.68$\\
+exp, \nolinkurl{ll_updated} & 1.000 & $5.54\pm0.32$ & $73.83\pm6.25$\\
+exp, \nolinkurl{ll_none} & 0.000 & $42.93\pm3.59$ & $283.61\pm32.44$\\
+\bottomrule\end{tabular}\end{center}
+
+Periodic rebuilding can retain or exceed the performance of completion-based rebuilding with fewer messages in selected settings. The result should not be read as universal dominance. Rebuilding only workers that complete differs from periodically refreshing workers held by long jobs. Regret and report-age profiles help interpret this, but do not by themselves establish the causal mechanism.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{heavy_final_ratios.pdf}\caption{Reviewed mean-response ratio: periodic predicted work divided by count record insert, both $T=2$. Only pairs passing duration checks are shown.}\end{figure}
+
+\section{Design details and diagnostics}
+
+\begin{center}\small\begin{tabular}{lrrrrr}
+\toprule
+N & Load & Fixed T=10 & Fixed T=1000 & Random T=1000 & Round robin\\\midrule
+32 & 0.7 & $1.70\pm0.00$ & $1.92\pm0.00$ & $2.00\pm0.00$ & $1.92\pm0.00$\\
+32 & 0.9 & $3.10\pm0.01$ & $5.20\pm0.03$ & $5.29\pm0.03$ & $5.31\pm0.03$\\
+32 & 0.95 & $4.19\pm0.02$ & $9.56\pm0.10$ & $9.61\pm0.08$ & $10.43\pm0.15$\\
+100 & 0.7 & $1.67\pm0.00$ & $1.89\pm0.00$ & $1.97\pm0.00$ & $1.89\pm0.00$\\
+100 & 0.9 & $3.01\pm0.00$ & $5.11\pm0.02$ & $5.21\pm0.01$ & $5.23\pm0.02$\\
+100 & 0.95 & $4.00\pm0.01$ & $9.38\pm0.07$ & $9.47\pm0.06$ & $10.26\pm0.06$\\
+\bottomrule\end{tabular}\end{center}
+
+Fixed and random ties were swept over $T=10,20,50,100,200,500,1000$ at all six exponential settings, with 50\,000/10\,000 baseline duration and warm-up before duration checks. Without any refresh, fixed-order record insert is exactly cyclic from an empty board; a deterministic test verifies this. Finite reports reset unequal counts, so finite-$T$ results need not equal round robin or approach it monotonically.
+
+\begin{center}\small\begin{tabular}{lrrr}
+\toprule
+\shortstack{Record insert, N=100, load 0.9,\\T=10} & Messages/job & Mean & p99\\\midrule
+sync & 0.111 & $3.06\pm0.01$ & $10.79\pm0.03$\\
+staggered & 0.111 & $6.07\pm0.02$ & $15.94\pm0.03$\\
+staggered + age & 0.111 & $2.98\pm0.01$ & $10.66\pm0.05$\\
+\bottomrule\end{tabular}\end{center}
+
+\begin{center}\small\begin{tabular}{lrrr}
+\toprule
+\shortstack{Overdue-head rule, lognormal SCV\\16, exponential noise} & Messages/job & Mean & p99\\\midrule
+floor & 0.556 & $3.71\pm0.10$ & $28.53\pm0.68$\\
+mean1 & 0.556 & $3.53\pm0.10$ & $27.43\pm0.70$\\
+\bottomrule\end{tabular}\end{center}
+
+The timing suite also compares shared and independent exponential clocks. Age correction reduces the bias toward recently refreshed count entries. The overdue-head comparison is narrower: it tests floor-at-zero versus retaining one predicted unit at reports for a head job whose prediction has expired, primarily at $N=32,\lambda=0.9$ under noisy lognormal service. It does not establish an optimal residual-life estimator.
+
+\begin{center}\small\begin{tabular}{lrr}
+\toprule
+\shortstack{Finite-window diagnostic,\\lognormal SCV 16} & Selected-worker error & All-worker error\\\midrule
+alpha, \nolinkurl{ll_total} & 0.57 & 3.81\\
+alpha, \nolinkurl{ll_updated} & 0.80 & 3.89\\
+exp, \nolinkurl{ll_total} & 2.08 & 10.49\\
+exp, \nolinkurl{ll_updated} & 3.99 & 11.33\\
+\bottomrule\end{tabular}\end{center}
+
+\begin{center}\small\begin{tabular}{lrr}
+\toprule
+\shortstack{Routing diagnostic, exponential\\N=100, load 0.9} & Global work regret & Candidate-pool regret\\\midrule
+Stale two-choice T=10 & $4.11\pm0.01$ & $1.64\pm0.00$\\
+Record insert T=10 & $2.06\pm0.01$ & $2.06\pm0.01$\\
+Fresh two-choice & $1.66\pm0.01$ & $0.36\pm0.00$\\
+Always-go-left & $1.63\pm0.01$ & $0.36\pm0.00$\\
+JIQ & $0.07\pm0.00$ & $0.00\pm0.00$\\
+LSQ-Sample(2) & $0.94\pm0.01$ & $0.94\pm0.01$\\
+\bottomrule\end{tabular}\end{center}
+
+Regret is the chosen worker\textquotesingle s true remaining work minus the smallest true work before assignment, either across all workers or among the policy\textquotesingle s eligible routing candidates. These values use each rule\textquotesingle s latest checked run. A random fallback with a single eligible candidate has zero candidate-pool regret even when global regret is high; pool regret is not a common-information ranking of all policies.
+
+The separate fixed-window observer finds distinct-worker minimum-score ties on 98.7\% of record-insert decisions and 20.4\% of fresh two-choice decisions. JIQ instead selects uniformly from multiple eligible workers on 87.8\% of arrivals. These have different denominators and are descriptive rates, not interchangeable tie measures.
+
+The historical \texttt{estimate\_error} is absolute work error at the selected worker on measured arrivals. It is choice-conditioned. The historical \texttt{tie\_rate} includes warm-up and may count repeated samples of one worker. The new observer measures errors at every worker on arrivals and groups them by time since the last actual report, not time since the last assignment. It also measures minimum-score ties among distinct workers after warm-up and separately counts uniform choices from multiple eligible workers. These observers never change routing. Diagnostic profiles use ten fixed-window seeds and are descriptive measurements, not additional stationary-latency claims. Seed-level averages, rather than worker observations, determine their intervals.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{report_age_error.pdf}\caption{Absolute work-estimation error across workers, grouped by report age. Diagnostic runs use lognormal SCV 16, $N=32,\lambda=0.9$, total horizon 10\,000 and warm-up 2\,000.}\end{figure}
+
+\subsection{Held-out exploratory trigger}
+
+\begin{center}\small\begin{tabular}{lrrr}
+\toprule
+\shortstack{Lognormal SCV 16, exponential\\noise} & Messages/job & Mean & p99\\\midrule
+\nolinkurl{ll_error} & 0.221 & $5.74\pm0.28$ & $72.00\pm4.10$\\
+\nolinkurl{ll_total} & 0.250 & $4.90\pm0.15$ & $33.69\pm0.79$\\
+\nolinkurl{ll_updated} & 1.000 & $5.58\pm0.31$ & $70.89\pm4.74$\\
+\nolinkurl{ll_none} & 0.000 & $44.06\pm3.64$ & $299.45\pm48.19$\\
+\bottomrule\end{tabular}\end{center}
+
+An earlier five-seed pilot selected work-error threshold 0.5 for a nominal 0.25-message/job cap. The new duration audit preserves disjoint test seeds 6--15 and keeps that threshold fixed. This implementation checks work error at actual completion events; it is not a continuously monitored error trigger. The periodic comparator uses a preselected interval $1/(0.9\times0.25)$. This is a near-budget comparison because the trigger need not use exactly the cap. Results do not establish a new reporting rule; growing or inconclusive policies retain their labels.
+
+\section{Optional extensions}
+
+\begin{center}\small\begin{tabular}{lrr}
+\toprule
+\shortstack{Dispatchers, approximately 0.1\\messages/job} & Local RI-2 mean & Local full-scan mean\\\midrule
+1 & 3.84 & 3.22\\
+2 & 5.53 & 5.04\\
+4 & 10.65 & 24.99\\
+8 & 18.65 & 91.76\\
+\bottomrule\end{tabular}\end{center}
+
+Each dispatcher sees its own assignments. A worker report to $D$ dispatchers costs $D$ messages, and the interval scales with $D$ to hold nominal cost fixed. All 28 multiple-dispatcher configurations pass a duration comparison in the saved check. Comparing two local entries can be preferable when full scans herd on partial histories; the result is scoped to the tested $N=32,\lambda=0.9$ fan-out model.
+
+\begin{center}\small\begin{tabular}{lrrrr}
+\toprule
+T & Stale two-choice ODE & Simulation & RI-2 ODE & Simulation\\\midrule
+2 & 3.221 & $3.27\pm0.01$ & 2.934 & $2.98\pm0.01$\\
+5 & 3.970 & $4.01\pm0.01$ & 3.279 & $3.32\pm0.01$\\
+10 & 5.059 & $5.11\pm0.02$ & 3.654 & $3.69\pm0.02$\\
+20 & 7.009 & $7.06\pm0.02$ & 4.063 & $4.11\pm0.02$\\
+\bottomrule\end{tabular}\end{center}
+
+The mean-field extension tracks true queue and posted count with a truncated state space, solves the stale two-choice equations, and adapts them to RI-2. The saved solver checks mass, positivity and boundary probability. Its agreement with finite $N=100$ supports this approximation at the tested load; it is not a finite-system error bound.

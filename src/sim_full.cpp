@@ -52,7 +52,7 @@ Args parse(int argc, char** argv) {
     else throw std::runtime_error("Unknown option: " + k);
   }
   const std::vector<std::string> policies = {"random", "round_robin", "fresh2", "fresh2_left",
-      "stale2", "record_insert", "ri2", "time_based", "jiq", "pull", "jiq_ri",
+      "stale2", "record_insert", "ri2", "time_based", "jiq", "pull", "pull_rcpb", "pull_rcpb_c1", "jiq_ri",
       "lsq_sample", "lsq_sample_d", "ll_total", "ll_none", "ll_updated", "ll_error", "count_report",
       "msr_dt", "msr_et"};
   if (std::find(policies.begin(), policies.end(), a.policy) == policies.end() ||
@@ -159,8 +159,16 @@ struct Result {
   double service_mean, service_max;
 };
 
+// Optional research-only observations; never feed back into routing.
+struct Diagnostics {
+  std::size_t arrivals=0, score_decisions=0, score_ties=0, uniform_multiple=0;
+  double all_worker_error=0;
+  std::vector<std::size_t> age_count=std::vector<std::size_t>(7,0);
+  std::vector<double> age_error=std::vector<double>(7,0), age_total=std::vector<double>(7,0);
+};
+
 Result simulate(const Args& a, const std::vector<Arrival>& arrivals,
-                std::vector<int>* route_trace = nullptr) {
+                std::vector<int>* route_trace = nullptr, Diagnostics* diagnostics = nullptr) {
   const bool periodic = a.policy == "stale2" || a.policy == "record_insert" ||
       a.policy == "ri2" || a.policy == "time_based" || a.policy == "jiq_ri" ||
       a.policy == "ll_total";
@@ -170,7 +178,9 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals,
       a.policy == "jiq_ri" || a.policy == "lsq_sample" || a.policy == "lsq_sample_d" ||
       a.policy == "count_report" || a.policy == "msr_dt" || a.policy == "msr_et";
   const bool msr = a.policy == "msr_dt" || a.policy == "msr_et";
-  const bool idle_policy = a.policy == "jiq" || a.policy == "jiq_ri" || a.policy == "pull";
+  const bool rcpb = a.policy == "pull_rcpb" || a.policy == "pull_rcpb_c1";
+  const int token_capacity = a.policy == "pull_rcpb_c1" ? 1 : a.n;
+  const bool idle_policy = a.policy == "jiq" || a.policy == "jiq_ri" || a.policy == "pull" || rcpb;
   std::vector<std::deque<Job>> queues(a.n);
   std::vector<double> last_departure(a.n, 0), board(a.n, 0), board_time(a.n, 0);
   std::vector<double> work_est(a.n, 0), work_time(a.n, 0);
@@ -193,7 +203,7 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals,
       events.push({first, 1, s, 0});
     }
   }
-  if (a.policy == "pull") {
+  if (a.policy == "pull" || rcpb) {
     std::fill(known_idle.begin(), known_idle.end(), false);
     if (a.pull_rate > 0) for (int s = 0; s < a.n; ++s)
       events.push({pull_wait(token_rng), 2, s, pull_generation[s]});
@@ -204,7 +214,7 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals,
   double early_queue = 0, late_queue = 0, service_sum = 0, service_max = 0;
   std::size_t probe_requests = 0, probe_replies = 0, status_messages = 0;
   std::size_t early_samples = 0, late_samples = 0;
-  int rr = 0;
+  int rr = 0, idle_workers = a.n;
   double phase_start = 0;
 
   auto true_work = [&](int s, double t) { return std::max(0.0, last_departure[s] - t); };
@@ -259,6 +269,7 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals,
         if (q.empty() || q.front().departure != e.time)
           throw std::runtime_error("Completion order invariant violated");
         q.pop_front(); --total_jobs;
+        if (q.empty()) ++idle_workers;
         if (a.policy == "count_report" && ++unreported[e.worker] == a.completions) {
           report(e.worker, e.time);
           unreported[e.worker] = 0;
@@ -273,7 +284,7 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals,
             std::abs(work_score(e.worker, e.time) - predicted_work(e.worker, e.time)) >=
                 a.error_threshold) report(e.worker, e.time);
         if (idle_policy && q.empty()) {
-          if (a.policy == "pull") schedule_pull(e.worker, e.time);
+          if (a.policy == "pull" || rcpb) schedule_pull(e.worker, e.time);
           else if (!known_idle[e.worker]) {
             known_idle[e.worker] = true;
             if (e.time >= a.warm) { ++messages; ++status_messages; }
@@ -298,7 +309,14 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals,
           events.push({next, 1, e.worker, 0});
         }
       } else if (e.kind == 2) {
-        if (e.generation == pull_generation[e.worker] &&
+        // RCPB Section 3.2.1: every idle worker keeps sending reminders.
+        // Duplicate and full-memory messages are charged before discarding.
+        if (rcpb && e.generation == pull_generation[e.worker] && queues[e.worker].empty()) {
+          if (e.time >= a.warm) { ++messages; ++status_messages; }
+          const int stored = std::count(known_idle.begin(), known_idle.end(), true);
+          if (!known_idle[e.worker] && stored < token_capacity) known_idle[e.worker] = true;
+          if (a.pull_rate > 0) events.push({e.time + pull_wait(token_rng), 2, e.worker, e.generation});
+        } else if (!rcpb && e.generation == pull_generation[e.worker] &&
             queues[e.worker].empty() && !known_idle[e.worker]) {
           known_idle[e.worker] = true;
           if (e.time >= a.warm) { ++messages; ++status_messages; }
@@ -351,7 +369,7 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals,
     int s = -1;
     if (a.policy == "random") { candidates = {job.a}; s = job.a; }
     else if (a.policy == "round_robin") { s = rr; rr = (rr + 1) % a.n; candidates = {s}; }
-    else if (a.policy == "jiq" || a.policy == "pull" || a.policy == "jiq_ri") {
+    else if (a.policy == "jiq" || a.policy == "pull" || rcpb || a.policy == "jiq_ri") {
       std::vector<int> idle;
       for (int i = 0; i < a.n; ++i) if (known_idle[i]) idle.push_back(i);
       if (!idle.empty()) {
@@ -384,6 +402,7 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals,
       candidates.resize(a.n); std::iota(candidates.begin(), candidates.end(), 0);
     }
 
+    const bool score_routing = s < 0 && a.policy != "time_based";
     std::vector<double> scores(a.n);
     if (s < 0) {
       for (int i : candidates) {
@@ -402,19 +421,56 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals,
       }
     }
     if (t >= a.warm) {
-      double global_min = std::numeric_limits<double>::infinity();
+      double global_min = idle_workers > 0 ? 0.0 : std::numeric_limits<double>::infinity();
       double examined_min = std::numeric_limits<double>::infinity();
-      for (int i = 0; i < a.n; ++i) global_min = std::min(global_min, true_work(i, t));
-      for (int i : candidates) examined_min = std::min(examined_min, true_work(i, t));
+      // Remaining work is nonnegative. Once zero is found the minimum
+      // cannot decrease; this saves evaluator work without changing routing.
+      for (int i = 0; i < a.n && global_min > 0; ++i) {
+        global_min = std::min(global_min, true_work(i, t));
+        if (global_min == 0) break;
+      }
+      // Full-board candidate lists contain every worker exactly once.
+      if (candidates.size() == static_cast<std::size_t>(a.n) &&
+          a.policy != "fresh2" && a.policy != "stale2" && a.policy != "ri2")
+        examined_min = global_min;
+      for (int i : candidates) {
+        if (examined_min == 0) break;
+        examined_min = std::min(examined_min, true_work(i, t));
+        if (examined_min == 0) break;
+      }
       regret_all += true_work(s, t) - global_min;
       regret_examined += true_work(s, t) - examined_min;
       if (use_work) estimate_error += std::abs(work_score(s, t) - true_work(s, t));
+      if (diagnostics) {
+        ++diagnostics->arrivals;
+        auto distinct=candidates;
+        std::sort(distinct.begin(),distinct.end());
+        distinct.erase(std::unique(distinct.begin(),distinct.end()),distinct.end());
+        if (score_routing) {
+          ++diagnostics->score_decisions;
+          double best=std::numeric_limits<double>::infinity();
+          for (int i:distinct) best=std::min(best,scores[i]);
+          int equal=0;
+          for (int i:distinct) equal+=std::abs(scores[i]-best)<1e-10;
+          diagnostics->score_ties+=equal>1;
+        } else diagnostics->uniform_multiple+=distinct.size()>1;
+        if (use_work) for (int i=0;i<a.n;++i) {
+          const double error=std::abs(work_score(i,t)-true_work(i,t));
+          diagnostics->all_worker_error+=error/a.n;
+          const double age=t-board_time[i];
+          int bucket=0;
+          for (double boundary:{1.,2.,5.,10.,20.,50.}) bucket+=age>=boundary;
+          ++diagnostics->age_count[bucket];
+          diagnostics->age_error[bucket]+=error;
+          diagnostics->age_total[bucket]+=age;
+        }
+      }
       ++measured;
     }
     if (route_trace) route_trace->push_back(s);
     if (idle_policy) {
       known_idle[s] = false;
-      if (a.policy == "pull") ++pull_generation[s];
+      if (a.policy == "pull" || rcpb) ++pull_generation[s];
     }
     if (a.age_correct && insert) {
       board[s] = count_score(s, t);
@@ -427,6 +483,7 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals,
     const double start = std::max(t, last_departure[s]);
     const double dep = start + job.size;
     last_departure[s] = dep;
+    if (queues[s].empty()) --idle_workers;
     queues[s].push_back({dep, start, job.prediction}); ++total_jobs;
     events.push({dep, 0, s, 0});
     if (insert) board[s] += 1;

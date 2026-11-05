@@ -10,6 +10,123 @@ The initial baseline below used exponential service only. The extended study
 is implemented separately in `src/sim_full.cpp`, preserving the original
 baseline and its saved figures while adding the remaining experiments.
 
+## Final validation and current report
+
+The final report is `docs/report.pdf`, generated from `docs/report.tex` and
+`docs/final_results.tex`. Current latency comparisons use
+`results/full/final_reviewed/`, which retains each configuration's latest
+checked duration and explicit `duration_status`. Frontiers exclude both
+repeated growth and results inconclusive at the declared duration cap.
+Historical CSVs remain unchanged.
+The duration audit covers 7,174 configuration labels: 6,942 pass, 207 show
+repeated finite-window growth, and 25 remain inconclusive at the cap.
+The [plot atlas](results/full/final_reviewed/budget_atlas.pdf) shows current
+mean and p99 budget curves for all 150 workload settings; exact-size work
+oracles are excluded.
+
+The completion work adds:
+
+- `final_convergence/`: duration checks for every configuration in the eight
+  saved single-dispatcher suites, including initially unflagged cells.
+- `pull_published/` and `pull_convergence/`: the paper's continuing idle
+  reminders, with token capacities N and one, charging duplicates and overflow.
+- `multi_convergence/` and `calibration_convergence/`: checks for all multiple-
+  dispatcher configurations and preserved held-out seeds 6–15.
+- `fig4_digitized/`: numerical extraction of six intervals per published curve,
+  source hash, reading allowance and explicit residual discrepancies.
+- `time_based_reference/`: an independent exponential-service implementation
+  checks the time-based rule at T=10 and T=25; its means agree with the main
+  simulator, while the discrepancy from the published plot remains unresolved.
+- `diagnostics_final/`: all-worker estimate error by time since actual report,
+  distinct-worker score ties after warm-up, and separate uniform-choice counts.
+
+`duration_check_pass` requires adjacent unflagged runs with mean and p99
+changes inside sums of seed-based 95% half-widths. Adjacent growth flags stop
+as `growth`; otherwise doubling continues up to 16 times the baseline horizon or a total
+horizon of 320,000, whichever is smaller.
+`unresolved_at_limit` does not pass. These are empirical diagnostics, not proofs
+of stationarity. The main audit limits estimated concurrent simulation memory
+to five GiB and checkpoints completed runs. Reusing caches assumes identical
+simulator semantics; evaluator-only shortcuts are checked for exact preservation
+of all 35 CSV fields against commit `da76156`.
+
+See [diagnostic definitions](docs/diagnostic_definitions.md) for the legacy
+columns, corrected observer measures, age bands and uncertainty units.
+
+The published pull modes are `pull_rcpb` and `pull_rcpb_c1`; the old `pull`
+remains the suppression variant. Unthrottled `lsq_sample_d` remains distinct
+from the old probabilistic one-worker approximation. New simulations preserve
+all per-seed results; repeating count-only prediction labels does not increase
+the number of independent seeds.
+
+To regenerate the simulation checks (the complete audit is substantial):
+
+```sh
+c++ -std=c++20 -O3 src/sim_full.cpp -o /tmp/cs224_final
+python3 scripts/run_full.py --mode pull --no-plots --workers 2 \
+  --output results/full/pull_published
+python3 scripts/final_convergence.py --workers 14 --binary /tmp/cs224_final \
+  --sources results/full/heavy_full_grid/summary.csv \
+    results/full/heavy_sparse_all/summary.csv results/full/exponential_all/summary.csv \
+    results/full/sparse_all/summary.csv results/full/lsq_faithful/summary.csv \
+    results/full/variants/summary.csv results/full/ties_large/summary.csv \
+    results/full/fig4_exact/summary.csv \
+  --cache results/full/heavy_full_grid/seed_results.csv \
+    results/full/growth_followup/seed_results.csv \
+    results/full/lsq_faithful/seed_results.csv results/full/ties_large/seed_results.csv \
+  --output results/full/final_convergence
+python3 scripts/final_convergence.py --workers 2 --binary /tmp/cs224_final \
+  --sources results/full/pull_published/summary.csv \
+  --cache results/full/pull_published/seed_results.csv \
+  --output results/full/pull_convergence
+python3 scripts/check_multi_duration.py
+python3 scripts/check_calibration_duration.py
+python3 scripts/check_time_based_reference.py
+python3 scripts/run_diagnostics.py
+```
+
+`final_convergence.py` automatically resumes its local completed-run journal.
+Use only semantically compatible caches. `run_full.py` requires `--resume`
+with identical code/manifest when its checkpoint already exists; fresh
+regenerations can use a new output folder. Simulation journals and executables
+are ignored by Git, while final seed data and summaries are committed.
+
+To regenerate the final analysis after the duration studies finish:
+
+```sh
+python3 scripts/review_duration_results.py
+python3 scripts/frontier.py \
+  results/full/final_reviewed/{heavy_full_grid,heavy_sparse_all,exponential_all,sparse_all,lsq_faithful,variants,ties_large,fig4_exact,pull_by_prediction}/summary.csv \
+  --output results/full/frontier_final.csv
+python3 scripts/summarize_diagnostics.py
+python3 scripts/plot_reviewed_grid.py
+python3 scripts/build_final_results.py
+python3 scripts/build_report.py
+```
+
+The analysis uses NumPy, SciPy and Matplotlib. The PDF requires LaTeX packages
+including enumitem and titlesec (for example a complete TeX Live installation
+with `texlive-latex-extra`). `build_report.py --texmf /path/to/tree` supports a
+local package tree. It runs three LaTeX passes and rejects unresolved references
+or overfull boxes. Figure extraction uses PyMuPDF 1.26.7:
+
+```sh
+python3 scripts/digitize_fig4.py --paper /path/to/oldinfo-jver-submit.pdf
+```
+
+The author PDF URL and SHA-256 are recorded in the extraction JSON. The 0.10-unit
+plot-reading allowance is not a confidence interval supplied by the paper.
+The time-based curve retains a numerical discrepancy, reported explicitly.
+
+To audit the completed artifacts without rerunning the studies:
+
+```sh
+python3 tests/validate_results.py results/full/final_convergence \
+  results/full/pull_published results/full/pull_convergence
+python3 tests/validate_convergence.py
+python3 tests/validate_final_artifacts.py
+```
+
 ## Run
 
 Requires a C++20 compiler, Python 3, and Matplotlib.
@@ -207,10 +324,11 @@ from latency interval changes. `growth_unresolved` means the last two
 runs show growth or fail the latency overlap check; these are transient
 diagnostics, not stationary latency estimates. Baseline growth points are
 excluded from the new latency plots and frontiers. An absent flag does not
-prove convergence, and the full new grid has not all been horizon-doubled.
+prove convergence. This earlier targeted study is superseded by the complete
+final duration audit for current latency comparisons.
 
 [Proposal fidelity assessment](docs/proposal_fidelity.md) distinguishes completed
-coverage from the remaining convergence and replication limits.
+coverage from the duration outcomes and replication limits.
 [Protocol fidelity](docs/protocol_fidelity.md) gives the paper-to-code audit.
 `--policy lsq_sample_d --sample-d d` samples **d distinct workers after routing**
 on every arrival, without age correction. It charges exactly **d requests + d
@@ -225,8 +343,9 @@ The historical `pull` policy is labeled **pull_suppressed**, a suppressed
 idle-token variant with capacity N. It stops an idle worker's clock after
 advertising it. The cited RCPB policy continues sending idle reminders, counting
 even duplicates or messages discarded for lack of token memory. Saved pull
-message costs and frontier statements apply only to the suppression variant,
-not the paper's finite-system communication tradeoff.
+message costs and frontier statements in the historical archives apply only
+to the suppression variant. The current published-pull results use
+`pull_rcpb` and `pull_rcpb_c1`.
 
 All modes use ten paired seeds by default. `heavy` covers both distributions,
 four SCVs and three prediction models at `N=32, λ=0.9`; add `--full-grid` to
@@ -244,10 +363,10 @@ finished grids, the held-out calibration, the multiple-dispatcher study, and
 the mean-field RI-2 approximation. The exploratory work-error trigger loses
 to periodic work reports in the tested noisy lognormal setting.
 
-The new report tables and figures are generated from the CSVs by
+The earlier proposal-gap tables and figures were generated from the CSVs by
 `scripts/summarize_gaps.py` into `docs/gap_results.tex`, `docs/figures/`, and
 `results/full/proposal_gaps/`. Paired fixed-tie minus round-robin differences
 and their intervals are in `proposal_gaps/ties_paired.csv`. Worker service
 means and maxima are preserved per seed for growth diagnosis. The
-historical report tables retain their original saved runs; new comparisons
-use paired observations generated together with the current toolchain.
+historical tables retain their original saved runs. The current report uses
+`build_final_results.py` and duration-reviewed summaries, as described above.

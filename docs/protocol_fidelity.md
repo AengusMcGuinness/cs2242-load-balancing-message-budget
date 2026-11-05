@@ -40,14 +40,22 @@ is already stored. The dispatcher retains at most c(N) distinct tokens;
 duplicate or overflow messages are discarded after transmission. Routing
 consumes a uniformly selected token, or chooses a uniform worker if none exists.
 
-The existing `--policy pull` is explicitly a **suppressed idle-token variant**:
-its token capacity is N; only idle, unadvertised workers run a rate
-`--pull-rate` clock. Sending a token stops that clock until the worker has
-received and completed more work. Every transmitted token costs one message.
-For c(N)=N, duplicate reminders would not change the stored token set, but
-suppressing their transmission changes the measured communication budget.
-With smaller memory, overflow behavior would also differ. Saved costs and
-frontier conclusions for `pull` apply only to this variant, not the cited
-RCPB policy. Heavy-tailed service is also outside that paper's exponential
-service model. We retain the implementation and historical CSV policy IDs,
-and label the variant in figures and the report.
+`--policy pull_rcpb` now implements the published finite-system protocol
+with logical token capacity N; `--policy pull_rcpb_c1` uses capacity one.
+Every idle worker keeps its Poisson reminder clock, whether advertised or
+not. Each transmission is charged before duplicate or full-memory discard.
+An assignment invalidates that worker's idle clock; a new clock starts when
+it becomes idle again. Token selection and empty-memory fallback are uniform.
+The capacity bound concerns stored identities, not measured C++ heap usage.
+
+The `pull_published` study covers all six exponential settings at rates
+0.1, 0.5, 2, 10 and 20, and the 48 distinct heavy-tailed settings at rates
+0.1, 0.5 and 2, for both capacities. Heavy-tailed service is an extension of
+the paper's exponential model; no asymptotic theorem is claimed. Tests charge
+duplicate and overflow reminders, check the zero-rate boundary, and compare
+stable exponential message rates with mu(1-lambda)/lambda per arrival.
+
+The historical `--policy pull` remains a **suppressed idle-token variant**:
+it stops an idle worker's clock after advertising it and has capacity N.
+Its archived costs cannot substitute for the published protocol's costs.
+New comparisons use the published implementation and measured messages.

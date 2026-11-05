@@ -22,7 +22,7 @@ FIELDS = ("policy dist prediction timing ties overtime n lambda horizon warm int
           "messages_per_job mean p99 regret_all regret_examined tie_rate estimate_error "
           "early_queue late_queue sample_d probe_requests probe_replies status_messages "
           "service_mean service_max").split()
-TEXT = {"policy", "dist", "prediction", "timing", "ties", "overtime"}
+TEXT = {"policy", "dist", "prediction", "timing", "ties", "overtime", "duration_status"}
 INTEGERS = {"n", "completions", "seed", "jobs", "messages", "sample_d", "probe_requests", "probe_replies", "status_messages"}
 METRICS = ("messages_per_job", "mean", "p99", "regret_all", "regret_examined",
            "tie_rate", "estimate_error", "early_queue", "late_queue", "service_mean", "service_max")
@@ -143,6 +143,19 @@ def manifest(mode, full_grid=False):
                 cases.append(("lsq", dict(n=n, lam=lam, dist="exp", prediction="exact",
                                           horizon=20000 if lam == .95 else 8000,
                                           warm=4000 if lam == .95 else 800), ps))
+    if mode in ("pull", "all"):
+        for n in (32, 100):
+            for lam in (.7, .9, .95):
+                ps = [policy_spec(p, pull_rate=r) for p in ("pull_rcpb", "pull_rcpb_c1")
+                      for r in (.1, .5, 2, 10, 20)]
+                cases.append(("pull", dict(n=n, lam=lam, dist="exp", prediction="exact",
+                    horizon=20000 if lam == .95 else 8000, warm=4000 if lam == .95 else 800), ps))
+                for dist in ("lognormal", "bounded_pareto"):
+                    for scv in (1, 4, 16, 64):
+                        ps = [policy_spec(p, pull_rate=r) for p in ("pull_rcpb", "pull_rcpb_c1")
+                              for r in (.1, .5, 2)]
+                        cases.append(("pull", dict(n=n, lam=lam, dist=dist, scv=scv,
+                            prediction="exact", horizon=10000, warm=2000), ps))
     if mode in ("ties", "all"):
         for n in (32, 100):
             for lam in (.7, .9, .95):
@@ -212,7 +225,7 @@ def render(summary, out):
         return critical * row[metric + "_se"]
     groups = defaultdict(list)
     for row in summary:
-        if row["suite"] in ("fig4", "exponential", "heavy", "heavy_sparse", "sparse", "lsq", "ties"):
+        if row["suite"] in ("fig4", "exponential", "heavy", "heavy_sparse", "sparse", "lsq", "ties", "pull"):
             key = tuple(row[k] for k in ("suite", "n", "lambda", "dist", "scv", "prediction"))
             groups[key].append(row)
     plotdir = out / "plots"; plotdir.mkdir(exist_ok=True)
@@ -247,8 +260,8 @@ def render(summary, out):
     markers = "os^vD<>pPX*h"
     for (suite, n, lam, dist, scv, pred), group in groups.items():
         fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.5))
-        flagged = sum(r["queue_growth_flag"] for r in group)
-        group = [r for r in group if not r["queue_growth_flag"]]
+        flagged = sum(r["queue_growth_flag"] or r.get("duration_status", "duration_check_pass") != "duration_check_pass" for r in group)
+        group = [r for r in group if not r["queue_growth_flag"] and r.get("duration_status", "duration_check_pass") == "duration_check_pass"]
         labels = sorted({series_label(r) for r in group})
         for i, label in enumerate(labels):
             series = sorted((r for r in group if series_label(r) == label),
@@ -276,7 +289,7 @@ def render(summary, out):
                    ylabel=f"{metric} response time")
             ax.grid(alpha=.2, which="both")
         axes[1].legend(fontsize=6, bbox_to_anchor=(1.02, 1), loc="upper left")
-        fig.suptitle(f"{suite}: N={n}, λ={lam}, {dist} SCV={scv}, {pred} predictions; {flagged} growth cells omitted")
+        fig.suptitle(f"{suite}: N={n}, λ={lam}, {dist} SCV={scv}, {pred} predictions; {flagged} growth/unresolved cells omitted")
         fig.tight_layout()
         name = f"{suite}_n{n}_l{lam}_{dist}_scv{scv}_{pred}.png"
         fig.savefig(plotdir / name, dpi=170, bbox_inches="tight")
@@ -286,7 +299,7 @@ def render(summary, out):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=("fig4", "exponential", "heavy", "heavy_sparse", "sparse",
-                                 "variants", "lsq", "ties", "all"),
+                                 "variants", "lsq", "ties", "pull", "all"),
                         default="exponential")
     parser.add_argument("--seeds", type=int, default=10)
     parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1))

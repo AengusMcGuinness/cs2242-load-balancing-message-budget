@@ -1,0 +1,33 @@
+{
+  "heavy_full_grid": {
+    "duration_check_pass": 5749,
+    "unresolved_at_limit": 25,
+    "growth": 130
+  },
+  "heavy_sparse_all": {
+    "duration_check_pass": 225,
+    "growth": 15
+  },
+  "exponential_all": {
+    "duration_check_pass": 276
+  },
+  "sparse_all": {
+    "duration_check_pass": 186
+  },
+  "lsq_faithful": {
+    "duration_check_pass": 72
+  },
+  "variants": {
+    "duration_check_pass": 32
+  },
+  "ties_large": {
+    "duration_check_pass": 90
+  },
+  "fig4_exact": {
+    "duration_check_pass": 26
+  },
+  "pull_published": {
+    "duration_check_pass": 286,
+    "growth": 62
+  }
+}

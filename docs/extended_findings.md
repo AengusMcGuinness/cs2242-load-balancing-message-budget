@@ -1,3 +1,9 @@
+The current report is regenerated from duration-reviewed summaries under
+`results/full/final_reviewed`. Its audit covers every saved single-dispatcher
+configuration, published pull, multiple dispatchers and the held-out trigger.
+Growth and inconclusive classifications supersede earlier latency claims.
+The detailed findings below preserve the earlier experiment stage.
+
 The original detailed findings below are retained for their saved experiments.
 The completed full-grid study, faithful LSQ comparison and larger-interval tie
 sweep are reported in [the report](report.tex), its generated

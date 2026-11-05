@@ -24,198 +24,43 @@
 \begin{document}
 \begin{center}
 {\Large\bfseries Load Balancing on a Message Budget}\\[4pt]
-Aengus McGuinness \quad CS 2242 results draft \quad November 4, 2026
+Aengus McGuinness \quad CS 2242 project
 \end{center}
 
 \section*{Summary}
-A dispatcher sends jobs to $N$ FIFO workers. It sees every job it sends but learns about completions only through messages, each of which costs one unit. I built a discrete-event simulator for the policies in the proposal and asked which messages are worth their cost. I compared mean and 99th-percentile (p99) response time against measured messages per job. The main findings so far are:
-\begin{itemize}
-\item \textbf{Exponential sizes.} No single kind of message wins. Below about $0.3$ messages per job, the best rule is the error-triggered scheme of Mendelson and Kuang \cit{ref:mk}, in which a worker reports only when the dispatcher's emulated queue length is off by $K$. From $0.3$ to $0.5$ messages per job, a report every $K$ completions is best. Join-Idle-Queue (JIQ) is best near its own cost of about one message per job, as the proposal predicted, but at $N=32,\lambda=0.95$ completion reports beat it at a lower cost. Periodic record insert is almost never on the frontier once these triggers are included.
-\item \textbf{Unsynchronized count refresh causes herding.} Record-insert count estimates make a newly refreshed worker look lighter than others whose unreported completions have accumulated. At the same $0.11$ messages per job, mean response is $3.05$ with synchronized reports, $6.07$ with staggered reports, $15.4$ with independent exponential report clocks, and $29.7$ for the one-worker probabilistic LSQ approximation, which is three times worse than random routing. Subtracting expected completions since each worker's last refresh (age correction) lowers the staggered and one-worker approximation results to $2.97$ and $3.98$.
-\item \textbf{Heavy tails.} Routing on predicted remaining work, rebuilt at periodic reports, is on the frontier when predictions are within $\pm50\%$ of the truth. With exponential prediction noise, completion-triggered count reports lead across most tested message budgets, though work-aware rules retain some low-budget frontier points. The proposal's second hypothesis therefore needs good predictions. Among count-only rules, the MSR error trigger leads at low budgets for most size distributions. The departure-triggered variant degrades because a worker stuck on a very long job never reports.
-\item \textbf{The exploratory trigger loses in a held-out test.} A predicted-work error trigger, calibrated on pilot seeds, has worse tail latency than periodic work reports at a similar cost on disjoint test seeds.
-\item \textbf{Several dispatchers.} With four or more dispatchers, record insert that compares two random workers beats record insert over all workers, as the proposal anticipated.
-\end{itemize}
+Which worker messages are worth their cost? I compare latency against measured communication for a dispatcher assigning jobs to FIFO replicas. The experiments cover exponential service, two heavy-tailed families, and noisy size predictions. No single feedback mechanism wins across all budgets. Count-based triggers are effective at low communication rates, idle messages can give low latency near their own cost, and periodic predicted-work estimates depend strongly on prediction quality. Faithful LSQ sampling and the published rate-limited pull protocol are evaluated separately from their earlier approximations. This is an implementation and comparison of existing ideas; it is not a claim of a new algorithm or theorem.
 
-\section{Model and accounting}
-Jobs arrive as a Poisson process with total rate $N\lambda$, and sizes have mean 1. Each worker serves its queue in FIFO order. The dispatcher must place each job on arrival. Every report, idle message, probe and probe reply costs one message. I report the measured message count, not the nominal rate. Fresh two-choice costs four messages per job: two probes and two replies. Mean and p99 response times are measured after a warm-up. Each setting uses ten paired seeds. Arrivals, sizes, prediction noise and routing draws come from separate random streams, so every policy, and every prediction model, sees the same jobs for a given seed. Intervals are $\pm 2.262$ standard errors across seeds, an approximate 95\% $t$ interval. A setting is flagged as growing if the mean queue in the last quarter of the run exceeds 1.2 times the first quarter plus 0.2. I report flagged settings as growth rather than as latencies.
+\section{Model, information, and accounting}
+A Poisson process of rate $N\lambda$ sends jobs to $N$ identical FIFO workers. Service requirements have mean one. The dispatcher observes its assignments but learns about actual completions through the policy's reports. The simulator's true state is also used for evaluation; these observations do not feed back into routing. Assignment bookkeeping is free. Every report, idle notification, probe request and reply costs one message. There is no network delay, prediction cost or byte-based message pricing in this model.
 
-Work-aware policies use the Least-Loaded-Total estimate of \cit{ref:md}. The dispatcher adds a job's predicted size when it sends the job, subtracts elapsed time, and clips at zero. At a report, a worker sends its queue length and the age of its current job. Because workers are FIFO, this tells the dispatcher which of its jobs remain, so it can rebuild the estimate. With exact sizes, this estimate is exact with no messages at all. In that case work-aware policies are oracles, and I leave them out of every frontier.
+Measured arrivals lie between warm-up and horizon. Their full response times include service extending past the horizon. Messages are counted in the measurement window, so reports per job are measured rather than assumed from a formula. Fresh two-choice costs four messages per job. The new CSVs separately record probe requests, probe replies and status messages and check their sum against the total.
 
-\section{Validation}
-\begin{itemize}
-\item With random routing each worker is an M/M/1 queue. The simulator gives $9.97$ at $\lambda=0.9$ against $1/(1-\lambda)=10$, and $20.15$ at $\lambda=0.95$ against $20$ \citp{ref:mu}{Ex.~8.27}. A run-length check at $\lambda=0.95$ gives a p99 of $91.3$ against the exact M/M/1 value $\ln(100)/(1-\lambda)=92.1$.
-\item Fresh two-choice at $N=100,\lambda=0.9$ gives $2.65$, against the large-$N$ limit $\sum_{i\ge1}\lambda^{2^i-2}\approx 2.61$ \cit{ref:pot}.
-\item Unit tests check bounded-Pareto moments, that streams stay paired across prediction models, message accounting, and two invariants. For completion-count reports, the board exceeds the true queue by exactly the completions since the last report. For MSR error triggers, the error stays below $K$. The multiple-dispatcher simulator with one dispatcher reproduces the main simulator exactly, matching message count, mean and p99 for four policies.
-\end{itemize}
+The main grids use $N\in\{32,100\}$ and $\lambda\in\{0.7,0.9,0.95\}$. Heavy-tailed sizes are lognormal or bounded Pareto (shape 1.5 with its range chosen to achieve the target variance), normalized to mean one, with squared coefficient of variation $C^2\in\{1,4,16,64\}$. Predictions are exact, uniform in $[0.5x,1.5x]$ for true size $x$, or exponential with mean $x$. Bounded Pareto is truncated; results should not be generalized to arbitrary unbounded power-law service.
 
-\textbf{Figure 4 of \cit{ref:mitz}.} At the paper's settings ($N=100$, $\lambda=0.9$, 50{,}000 total time units with the first 5{,}000 discarded), the four curves appear in the paper's order (Figure~\ref{fig:fig4}): record insert below the time-based rule, which is below two stale choices, all well below one choice. The separate tie-breaking variant also agrees with the paper's footnote that fixed order helps record insert slightly ($3.00$ versus $3.05$ at $T=10$). I could extract the paper's text but not its plotted values, so the figure checks ordering and shape, not exact numbers. As a second check, I solved the paper's mean-field differential equations for stale two-choice and adapted them to record insert over two workers (RI-2), as the proposal planned. Table~\ref{tab:mf} shows that the finite simulation at $N=100$ sits $0.02$--$0.04$ above the infinite-$N$ prediction at every $T$. Halving the integration step changes the predictions by less than $10^{-4}$.
+Each configuration uses ten seeds. Within a toolchain, separate streams preserve arrivals, sizes and routing draws across prediction choices. Count-only simulations are reused across prediction labels; those repeated labels are not additional independent observations. Reported uncertainty is approximately $\pm2.262$ standard errors across seed estimates, including the mean of the ten per-run p99 estimates. Intervals quantify finite-run variation, not deployment uncertainty or proof of stationarity. Duration comparisons use sums of marginal interval half-widths and do not assume exact pairing with older archived toolchains.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=.58\linewidth]{fig4_exact/plots/figure4_full.png}
-\caption{The policies of Figure 4 of \cit{ref:mitz}. Intervals are smaller than the markers.}
-\label{fig:fig4}
-\end{figure}
+\section{Policy fidelity}
+Random and round-robin use no feedback. Fresh two-choice probes two independently sampled workers; stale two-choice uses posted counts. Record insert chooses a minimum posted count and increments it on assignment \cit{ref:mitz}. The time-based/Aggressive Load Interpretation comparison \cit{ref:dahlin} uses the true arrival rate and posted-count histogram, a best case for a deployment that would have to estimate its arrival rate. JIQ advertises idle workers; its fallback is random routing. The combined JIQ/record-insert rule uses the board when no token is available.
 
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-& \multicolumn{2}{c}{Stale two-choice} & \multicolumn{2}{c}{RI-2}\\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-$T$ & ODE & Simulation & ODE & Simulation\\
-\midrule
-2 & 3.22 & 3.26 & 2.93 & 2.97\\
-5 & 3.97 & 4.00 & 3.28 & 3.31\\
-10 & 5.06 & 5.10 & 3.65 & 3.68\\
-20 & 7.01 & 7.05 & 4.06 & 4.09\\
-\bottomrule
-\end{tabular}
-\caption{Mean response time from the mean-field model and from simulation at $N=100$, $\lambda=0.9$.}
-\label{tab:mf}
-\end{table}
+The periodic work dispatcher adds predicted sizes, decays estimated work with elapsed time, and rebuilds it at reports from the queue count and the head job's age. FIFO ordering identifies the jobs remaining from the dispatcher's assignment history. Least-Loaded-Updated rebuilds after every completion \cit{ref:md}; the no-report variant never rebuilds. With exact sizes, predicted work is an oracle obtainable from assignments alone, so exact-prediction work policies are excluded from practical frontiers. Completion-count reports and the MSR departure/error-triggered rules are published sparse-feedback baselines \cit{ref:mk}. The exploratory work-error trigger is not claimed as novel.
 
-\section{Exponential job sizes}
-I ran 46 policy settings at each combination of $N\in\{32,100\}$ and $\lambda\in\{0.7,0.9,0.95\}$, plus a sparse-feedback suite of completion-count, MSR departure-triggered (MSR-DT) and MSR error-triggered (MSR-ET) rules \cit{ref:mk}, and four report clocks. The main grid at $\lambda=0.95$ uses 20{,}000 time units with a 4{,}000-unit warm-up; its other loads and the sparse-feedback suite use 8{,}000 and 800. None of these settings is flagged as growing. Table~\ref{tab:exp} gives one setting, and Figure~\ref{fig:exp} plots the main baselines and frontier rules.
+\textbf{LSQ-Sample($d$).} Algorithm 1 of \cit{ref:lsq} routes using the local board, increments the assignment, and then refreshes $d$ distinct uniformly sampled workers. The implementation preserves this order for one continuous-time arrival at a time and sends $d$ requests plus $d$ replies on every arrival. It does not reproduce the paper's full slotted heterogeneous multi-dispatcher experiment. The historical one-worker policy, which probes before routing with probability $p$, is labeled \texttt{lsq\_prob\_one}. Its approximate $2p$ cost and sparse-budget results are not attributed to unthrottled LSQ-Sample($d$).
 
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}llrrr@{}}
-\toprule
-Group & Rule & Msgs/job & Mean & p99\\
-\midrule
-None & Random & 0 & 9.97 & 46.0\\
- & Round-robin & 0 & 5.21 & 24.1\\
-Periodic, $T=10$ & Two stale choices \cit{ref:mitz} & 0.111 & 5.10 & 17.2\\
- & Time-based \cit{ref:mitz}, \cit{ref:dahlin} & 0.111 & 4.45 & 15.2\\
- & RI-2 & 0.111 & 3.68 & 12.1\\
- & Record insert, all $N$ \cit{ref:mitz} & 0.111 & 3.05 & 10.8\\
- & \quad staggered reports & 0.111 & 6.07 & 15.9\\
- & \quad staggered, age-corrected & 0.111 & 2.97 & 10.7\\
- & \quad independent exponential clocks & 0.111 & 15.37 & 31.1\\
-Sampling & One-worker probabilistic approximation & 0.111 & 29.66 & 54.4\\
- & \quad age-corrected & 0.111 & 3.98 & 17.0\\
-Completions & Every $K=9$ completions & 0.111 & 4.27 & 13.0\\
- & MSR-DT, $K=9$ \cit{ref:mk} & 0.111 & 3.18 & 12.3\\
- & MSR-ET, $K=3$ \cit{ref:mk} & 0.093 & 2.42 & 8.5\\
- & MSR-ET, $K=2$ & 0.311 & 1.81 & 6.9\\
- & Every $K=2$ completions & 0.500 & 1.34 & 5.7\\
-Idle & Suppressed idle-token variant, rate 2 & 0.216 & 3.47 & 16.2\\
- & JIQ \cit{ref:jiq} & 0.938 & 1.07 & 5.0\\
- & JIQ with record-insert fallback, $T=2$ & 1.491 & 1.07 & 4.9\\
-Probes & Fresh two-choice \cit{ref:pot} & 4 & 2.65 & 8.9\\
- & Always-go-left \citp{ref:mu}{Ex.~17.13} & 4 & 2.63 & 8.9\\
-\bottomrule
-\end{tabular}
-\caption{Exponential sizes, $N=100$, $\lambda=0.9$. 95\% half-widths are at most $0.27$ for the mean and $0.85$ for p99 (random routing); most mean half-widths are below $0.02$.}
-\label{tab:exp}
-\end{table}
+\textbf{Published pull.} Section 3.2.1 of \cit{ref:gtz} lets every idle worker send Poisson reminders at rate $\mu$, even if its token is stored or memory is full. Every transmitted reminder is charged. A new distinct token is retained only when space exists. An arrival consumes a uniformly selected stored token or falls back to a uniform worker. The implementation tests logical token capacities $c=1$ and $c=N$. These are finite-system instances of the published protocol; the experiment does not prove its asymptotic theorems or measure C++ memory efficiency. Heavy-tailed runs extend its exponential-service study. The earlier \texttt{pull} suppresses duplicate reminders and is retained as a labeled historical variant.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{exp_n100_l0.9.pdf}
-\caption{Mean and p99 response against measured messages per job, $N=100$, $\lambda=0.9$, for the frontier rules and the main baselines. Horizontal lines are zero-message rules. Work-aware rules are oracles with exact sizes and are not drawn. Plots of every rule are in \texttt{results/full/*\_all/plots}.}
-\label{fig:exp}
-\end{figure}
+\section{Validation and numerical replication}
+Tests check bounded-Pareto moments, paired workload streams, message decomposition, completion-count and MSR error invariants, distinct LSQ sampling and update order, fixed-order round robin without reports, and RCPB duplicate/overflow accounting. A zero pull rate reproduces random routing. For stable exponential runs, the RCPB message rate is checked against $\mu(1-\lambda)/\lambda$ per arriving job, since each server is idle a fraction $1-\lambda$. Optional diagnostic observers are tested not to affect routing or responses. Evaluator shortcuts stop a minimum scan once nonnegative remaining work reaches zero; all 35 CSV fields match the preceding implementation in 180 regression cases.
 
-\textbf{The frontier.} For each setting I listed the rules that no other rule beats at an equal or lower measured cost (\texttt{results/full/frontier\_exponential.csv}). This uses point estimates; nearby points with overlapping intervals should not be called distinct winners. The broad pattern is similar in all six settings.
-\begin{itemize}
-\item Below about $0.3$ messages per job, MSR-ET \cit{ref:mk} wins. The dispatcher emulates each worker serving at the mean rate. The worker repeats the same emulation and reports only when the emulated queue length is off by $K$. At $N=100,\lambda=0.9$ it reaches mean $2.42$ at $0.093$ messages per job, while periodic record insert needs $0.556$ messages per job to reach $2.14$.
-\item From about $0.3$ to $0.5$ messages per job, a report every $K$ completions wins.
-\item Near one message per job, JIQ wins, as the proposal predicted. It loses ground as load rises: at $N=32,\lambda=0.95$, JIQ uses $0.565$ messages per job for mean $2.00$ and p99 $10.6$. Reports every two completions use $0.500$ for mean $1.88$ and p99 $7.35$.
-\item Adding record-insert estimates to JIQ for when no worker is known idle matters mainly at high load. At $N=32,\lambda=0.95$ it lowers p99 from $10.6$ to $7.6$ at $1.05$ messages per job. At $\lambda=0.9$ it lowers the mean by at most $0.06$ for about $0.5$ more messages per job.
-\item The suppressed idle-token variant is never on this historical frontier; this does not evaluate the cited RCPB message cost. Below JIQ's cost, the idle tokens arrive too rarely to replace knowing the queue lengths.
-\end{itemize}
+The original exponential study gives random-routing means 9.97 and 20.15 at loads 0.9 and 0.95, against M/M/1 references 10 and 20. Fresh two-choice at $N=100,\lambda=0.9$ gives approximately 2.65, close to the many-server value 2.61. These are simulation checks within tolerances, rather than a proof of every policy.
 
-\textbf{Herding from unsynchronized refresh.} The worst results in Table~\ref{tab:exp} all come from refreshing workers at different times. Record-insert estimates count every job sent since a worker's last report, but none of the completions. A worker that has just reported therefore looks lighter than one whose count has been growing for longer, and new jobs pile onto it. The effect grows with how far apart the refresh times are. Staggered reports at fixed offsets double the mean ($6.07$). Independent exponential clocks quintuple it ($15.4$). The one-worker probabilistic approximation refreshes a random worker at selected arrivals, and its mean grows linearly with the sampling interval: $6.9$, $15.4$, $29.7$ and $58.0$ at matched $T=2,5,10,20$. A shared exponential clock that refreshes all workers at once costs only $0.24$ over fixed synchronized reports. Age correction removes the effect in every case I tested. LSQ's authors note that they do not model queues draining \cit{ref:lsq}, and the results are consistent with staleness causing herding in this throttled approximation. The faithful, unthrottled policy is evaluated separately below.
+\input{final_results.tex}
 
-\section{Heavy-tailed sizes and noisy predictions}
-The original detailed slice below fixes $N=32$ and $\lambda=0.9$. The new full-grid study later in this report covers both worker counts and all three loads. For both lognormal and bounded-Pareto sizes with mean one, I used $C^2\in\{1,4,16,64\}$ and three prediction models: exact, $\alpha=0.5$ (uniform within $\pm50\%$), and exponential with mean equal to the true size. Runs have a total horizon of 10{,}000 time units, including a 2{,}000-unit warm-up. Count-based rules do not use predictions, so they give the same results under every prediction model. Tables~\ref{tab:heavycount} and~\ref{tab:heavywork} show lognormal $C^2=16$.
+\section{Claims, reproducibility, and limits}
+The original expectation that JIQ would win under exponential service holds near its own budget, not at every reporting rate or high load. The heavy-tail prediction depends on prediction quality. A negative or conditional result fulfills the experimental question; it does not establish an improved algorithm. Related sparse-feedback work already covers completion triggers, asynchronous feedback, and state approximation \cit{ref:mk}, \cit{ref:vdb}. Neither the JIQ fallback combination nor periodic predicted work is claimed as new.
 
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Rule & Msgs/job & Mean & p99\\
-\midrule
-Random & 0 & \multicolumn{2}{c}{queue growth flagged}\\
-Record insert, $T=2$ & 0.556 & 4.56 & 40.9\\
-MSR-ET, $K=5$ & 0.124 & 5.65 & 47.9\\
-MSR-ET, $K=3$ & 0.298 & 3.91 & 37.0\\
-MSR-DT, $K=2$ & 0.500 & 15.37 & 219\\
-Every $K=5$ completions & 0.200 & 3.46 & 32.2\\
-Every $K=2$ completions & 0.500 & 2.41 & 26.2\\
-JIQ & 0.757 & 4.16 & 64.8\\
-JIQ with record-insert fallback, $T=2$ & 1.267 & 2.58 & 30.2\\
-Fresh two-choice & 4 & 8.22 & 66.8\\
-\bottomrule
-\end{tabular}
-\caption{Count-based rules, lognormal sizes, $C^2=16$, $N=32$, $\lambda=0.9$. Mean half-widths are at most $0.7$. p99 half-widths reach $10$ for JIQ and $49$ for MSR-DT.}
-\label{tab:heavycount}
-\end{table}
+The model has synthetic arrivals and sizes, identical workers and instantaneous feedback. The finite grids do not establish an optimal policy, universal ranking, stability theorem, or production performance. Duration checks are empirical stopping diagnostics. Growing and inconclusive cells retain their classifications and are excluded from stationary-latency comparisons. Point-estimate frontiers do not establish statistical significance among nearby rules.
 
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}lrrrrrrr@{}}
-\toprule
-& & \multicolumn{2}{c}{Exact} & \multicolumn{2}{c}{$\alpha=0.5$} & \multicolumn{2}{c}{Exponential}\\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
-Rule & Msgs/job & Mean & p99 & Mean & p99 & Mean & p99\\
-\midrule
-Least-Loaded-Total, no reports & 0 & 1.65 & 14.1 & 5.91 & 54.7 & 41.6 & 292\\
-Least-Loaded-Total, $T=10$ & 0.111 & 1.65 & 14.1 & 2.64 & 19.4 & 6.79 & 42.1\\
-Least-Loaded-Total, $T=2$ & 0.556 & 1.65 & 14.1 & 2.12 & 16.8 & 3.68 & 28.5\\
-Least-Loaded-Updated & 1.000 & 1.65 & 14.1 & 2.24 & 22.7 & 5.24 & 68.4\\
-Work-error trigger, $e=1$ & see note & --- & --- & 2.36 & 23.0 & 5.64 & 69.8\\
-\bottomrule
-\end{tabular}
-\caption{Rules that route on predicted remaining work, same setting. With exact sizes, every one of them is the same zero-message oracle. The work-error trigger sends $0.051$ messages per job under $\alpha$ predictions and $0.138$ under exponential ones. Mean half-widths are at most $0.7$, except Least-Loaded-Total without reports under exponential noise ($3.4$). p99 half-widths reach $77$ for that rule and $10$ for the others.}
-\label{tab:heavywork}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{heavy_lognormal_scv16_exp.pdf}\\[4pt]
-\includegraphics[width=\linewidth]{heavy_lognormal_scv16_alpha.pdf}
-\caption{Lognormal sizes, $C^2=16$, with exponential (top) and $\alpha=0.5$ (bottom) prediction noise. Random and round-robin routing are flagged for queue growth and are not drawn.}
-\label{fig:heavy}
-\end{figure}
-
-\textbf{Prediction quality decides the comparison.} With $\alpha=0.5$ predictions, rules that route on predicted work hold nearly the whole frontier in all eight size settings. The work-error trigger leads below about $0.05$ messages per job. Periodic Least-Loaded-Total leads above that: it is on the mean frontier at $T=2$ in every $\alpha$ setting, and on the p99 frontier at every tested interval for $C^2\ge16$. At $0.556$ messages per job and lognormal $C^2=16$, it has mean $2.12$. Count-based record insert at the same cost has $4.56$, and reports every two completions at a slightly lower cost have $2.41$. This is the result the proposal expected. With exponential noise, rules that count jobs win almost everywhere (Figure~\ref{fig:heavy}). At bounded Pareto $C^2=16$, Least-Loaded-Total at $T=2$ has mean $2.95$, while reports every two completions give $1.83$. Work-aware rules appear on these frontiers only at a few points, mostly the work-error trigger below $0.1$ messages per job or at $C^2\le4$.
-
-\textbf{Which count reports pay.} Among count-only rules, the exponential-size pattern mostly carries over. MSR-ET is on the frontier at low budgets for every bounded-Pareto setting and for lognormal $C^2\le4$, and reports every $K$ completions take over from about $0.06$--$0.3$ messages per job. At bounded Pareto $C^2=16$, MSR-ET reaches mean $2.92$ at $0.154$ messages per job. For lognormal $C^2\ge16$, reports every $K$ completions are better from $0.056$ messages per job up. The departure-triggered MSR rule degrades as size variance grows. Across its five thresholds, its mean is $2.2$--$3.6$ at $C^2=1$, $4.9$--$8.0$ at $C^2=4$ and $15$--$21$ at $C^2=16$. At $C^2=64$ it reaches $67$--$76$ for bounded Pareto, and the lognormal cells are flagged for growth. Its dispatcher emulates service at the mean rate, so a worker held by a very long job soon looks empty and attracts new jobs. A departure-triggered report never corrects this, because that worker has no departures. Under the error trigger, the gap between emulated and real departures triggers the report.
-
-\textbf{Why more updates can hurt.} Under noisy predictions, Least-Loaded-Updated, which hears about every completion, is worse than Least-Loaded-Total with reports every two time units. Under exponential noise its p99 is $68.4$ against $28.5$, and its routing regret is $4.15$ against $2.57$. No new prediction is drawn at a completion: each job keeps its original prediction. A completion report refreshes only the worker that just finished; a worker held by a long job sends no report, while a periodic report refreshes every worker. This difference in which workers report is consistent with the regret gap. At the same $0.556$-message periodic budget, fixed staggering gives mean $3.64$ versus $3.68$ for synchronization, while independent exponential clocks give $4.51$. Thus update timing alone does not explain the completion-triggered result.
-
-\textbf{Herding by JIQ under heavy tails.} JIQ's p99 ($64.8$) is worse than that of every message-using rule in Table~\ref{tab:heavycount} except MSR-DT and fresh two-choice. An idle token says nothing about the long jobs queued at other workers, so when no worker is idle, JIQ falls back to random routing. Adding record-insert estimates for that case lowers p99 to $30.2$, at $1.27$ messages per job with $T=2$.
-
-\textbf{The exploratory work-error trigger.} A worker reports when its own reconstruction of predicted remaining work differs from the dispatcher's by a threshold. With $\alpha$ predictions it is the best rule below about $0.05$ messages per job, for example mean $2.36$ at $0.051$ messages per job for lognormal $C^2=16$. Under exponential noise it is weaker. I chose its threshold on five pilot seeds to target $0.25$ messages per job for lognormal $C^2=16$ with exponential noise, then evaluated it on ten new seeds over 16{,}000 time units. It used $0.220$ messages per job for mean $5.61$ and p99 $70.8$. Periodic Least-Loaded-Total at $0.250$ messages per job gave mean $4.84$ and p99 $33.6$. Thresholding the size of an estimation error does not target the errors that change routing decisions.
-
-\textbf{Queue growth.} The flag marks 15 of 117 cells for lognormal $C^2=16$, 19 for lognormal $C^2=64$ and 18 for bounded Pareto $C^2=64$, plus 15 of the 240 MSR cells. The flagged cells include random and round-robin routing under lognormal $C^2=16$. They should be read as transient, and the frontiers leave them out. No cell quoted in this section is flagged.
-
-\section{Run-length check of the original grid}
-The proposal said to double run lengths until the p99 estimates stopped moving. I reran all six exponential settings and all 24 heavy-tailed settings at twice the horizon and warm-up, and compared all 1{,}212 policy cells with the originals. Every cell's mean and p99 change was within the sum of the two 95\% half-widths. The stopping rule also requires neither run to show queue growth: 1{,}154 cells pass that full rule, while 58 heavy-tailed cells have a growth flag in at least one run. Most flagged cells use random routing, round-robin, the suppressed idle-token variant, or JIQ under high variance. Their finite-horizon latencies remain transient diagnostics; doubling once does not establish stationarity for them. The complete cell-by-cell comparison is in \texttt{results/full/horizon\_doubling.csv}.
-
-\input{gap_results.tex}
-
-\section{Several dispatchers}
-Each of $D$ dispatchers sees only its own assignments. A worker report goes to every dispatcher and costs $D$ messages, and the report interval scales with $D$ to keep the cost per job fixed. At $N=32,\lambda=0.9$ and $0.1$ messages per job, local RI-2 rises from mean $3.83$ with one dispatcher to $5.52$, $10.7$ and $18.6$ with two, four and eight. Local record insert over all workers rises from $3.22$ to $5.04$, $25.0$ and $89.8$. At $0.5$ messages per job, RI-2 goes from $3.10$ to $6.41$ at $D=8$, while record insert over all workers goes from $2.30$ to $20.8$. With one dispatcher, scanning all workers is better. From $D=4$ onward, comparing only two random workers is better, because each dispatcher's partial picture makes a full scan herd. The proposal anticipated this. Under a different message model, such as one report reaching all dispatchers for one message, the comparison could change.
-
-\section{Prior work and claims}
-A literature check changed some framing from the proposal.
-\begin{itemize}
-\item Reporting every $K$ completions is the basic departure-triggered scheme of Mendelson and Kuang \cit{ref:mk}. It is a published baseline, not a new rule. Their MSR variants are now in the comparison. The error-triggered one is the strongest low-budget rule in the exponential study and in most count-only heavy-tailed settings.
-\item Staggered and exponential report clocks correspond to the asynchronous variants of van der Boor, Borst and van Leeuwaarden \cit{ref:vdb}.
-\item The proposal called JIQ with a record-insert fallback new. I have not done a search thorough enough to support that, and the combination is rarely on the frontier, so the final report should not claim it.
-\item The proposal's periodic predicted-work estimate, Least-Loaded-Total rebuilt at reports, is on the frontier only with good predictions. The work-error trigger loses on held-out seeds. Neither result is a claim of a better algorithm. The defensible contribution is the comparison itself: one simulator, measured message counts, paired seeds, and the conditions under which each kind of message pays.
-\end{itemize}
-
-\clearpage
-\section{Limitations and remaining work}
-The model has no network delay, identical workers, Poisson arrivals and synthetic sizes. The six-setting heavy-tailed grid and larger-$T$ tie sweep are now complete. Flagged cells have duration follow-ups but some remain unresolved; unflagged cells in the new grid have not all been checked at doubled duration. The LSQ implementation preserves Algorithm 1's distinct sampling and update order in a continuous-time single-dispatcher specialization, rather than replicating the original slotted heterogeneous experiment. Pull results are explicitly for the suppression variant, whose message cost differs from the cited policy. Measuring per-worker report age and arrival concentration could further test the interpretation of completion-triggered work estimates. Routing-relevant work triggers remain future research, not an established improvement.
-
-\textbf{Reproducibility.} The code, manifests and per-seed results are in \url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}. The README lists one command per study.
+Code, manifests, per-seed data, numerical figure extraction and current reviewed summaries are in \url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}. The README documents regeneration and validation. Historical CSVs are preserved. Current figures and comparisons use \texttt{results/full/final\_reviewed}, including a plot atlas with mean and p99 budget curves for all 150 workload settings; the diagnostic profiles explicitly describe finite measurement windows. Rebuilding this PDF requires a C++20 compiler for simulations, Python with NumPy, SciPy and Matplotlib for analysis, and a LaTeX installation including enumitem and titlesec. Figure extraction additionally uses PyMuPDF.
 
 \section*{References}
 \begin{enumerate}[leftmargin=*,label={[\arabic*]},ref={\arabic*},topsep=0pt,itemsep=0pt]

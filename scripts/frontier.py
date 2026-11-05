@@ -23,10 +23,12 @@ def label(row):
     if row["policy"] == "lsq_sample_d": p += f" d={row['sample_d']}"
     if row["policy"] in PERIODIC: p += f" T={float(row['interval']):g}"
     if row["policy"] in ("count_report", "msr_dt", "msr_et"): p += f" K={row['completions']}"
-    if row["policy"] == "pull": p += f" rate={float(row['pull_rate']):g}"
+    if row["policy"] in ("pull", "pull_rcpb", "pull_rcpb_c1"): p += f" rate={float(row['pull_rate']):g}"
     if row["policy"] == "ll_error": p += f" e={float(row['error_threshold']):g}"
     if row["timing"] != "sync": p += f" {row['timing']}"
     if row["age_correct"] == "1": p += " age"
+    if row.get("ties", "random") != "random": p += f" ties={row['ties']}"
+    if row.get("overtime", "floor") != "floor": p += f" overtime={row['overtime']}"
     return p
 
 
@@ -48,7 +50,6 @@ def main():
     groups = defaultdict(list)
     for path in a.summaries:
         for r in csv.DictReader(path.open()):
-            if r["queue_growth_flag"] == "1": continue
             if not a.include_oracle and r["policy"] in WORK and r["prediction"] == "exact":
                 continue
             groups[tuple(r[k] for k in SETTING)].append(r)
@@ -59,12 +60,14 @@ def main():
         for r in rows:
             if label(r) not in longest or float(r["horizon"]) > float(longest[label(r)]["horizon"]):
                 longest[label(r)] = r
-        rows = list(longest.values())
+        rows = [r for r in longest.values() if r["queue_growth_flag"] != "1"
+                and r.get("duration_status", "duration_check_pass") == "duration_check_pass"]
         for metric in ("mean", "p99"):
             for r in frontier(rows, metric):
                 out.append({**dict(zip(SETTING, key)), "metric": metric, "rule": label(r),
                             "messages_per_job": r["messages_per_job"], "value": r[metric],
-                            "se": r[metric + "_se"]})
+                            "se": r[metric + "_se"], "horizon": r["horizon"], "warm": r["warm"],
+                            "duration_status": r.get("duration_status", "not_audited")})
     with a.output.open("w", newline="") as f:
         w = csv.DictWriter(f, out[0].keys()); w.writeheader(); w.writerows(out)
     print(f"Saved {len(out)} frontier points for {len(groups)} settings in {a.output}")

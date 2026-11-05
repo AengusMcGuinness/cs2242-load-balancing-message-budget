@@ -23,3 +23,5 @@ docs/*.out
 
 # Reconstructable execution journals; final per-seed CSVs are committed.
 results/full/**/checkpoint.csv
+
+results/**/sim_diagnostics

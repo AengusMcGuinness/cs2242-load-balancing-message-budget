@@ -1,0 +1,16 @@
+{
+  "fingerprint": "43c7f22a72cbb81bdb4c40af9dba43dcfc3e5809f2d0993cb2df043723799270",
+  "command": [
+    "scripts/run_full.py",
+    "--mode",
+    "pull",
+    "--workers",
+    "2",
+    "--no-plots",
+    "--output",
+    "results/full/pull_published"
+  ],
+  "unique_runs": 3480,
+  "per_seed_rows": 3480,
+  "count_only_prediction_reuse": true
+}
