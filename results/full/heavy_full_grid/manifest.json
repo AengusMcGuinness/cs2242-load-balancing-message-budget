@@ -1,0 +1,17 @@
+{
+  "fingerprint": "b6a8d6d57e68b286f9b46d1fba33ab40ed2dd74b8cf8ed5cdb1d1ca230ba3166",
+  "command": [
+    "scripts/run_full.py",
+    "--mode",
+    "heavy",
+    "--full-grid",
+    "--workers",
+    "12",
+    "--no-plots",
+    "--output",
+    "results/full/heavy_full_grid"
+  ],
+  "unique_runs": 27360,
+  "per_seed_rows": 59040,
+  "count_only_prediction_reuse": true
+}

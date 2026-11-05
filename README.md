@@ -166,6 +166,68 @@ manifests in one process. The exponential manifest uses 20,000/4,000 for
 `λ=0.95` and 8,000/800 for the other loads. The separate sparse-feedback
 manifest uses 8,000/800 at every load.
 
+The completed proposal-gap studies are saved separately so the historical
+results remain available:
+
+```sh
+python3 scripts/run_full.py --mode heavy --full-grid --workers 12 --no-plots \
+  --output results/full/heavy_full_grid
+python3 scripts/run_full.py --mode lsq --workers 2 --output results/full/lsq_faithful
+python3 scripts/run_full.py --mode ties --workers 2 --output results/full/ties_large
+python3 scripts/investigate_growth.py --base results/full/heavy_full_grid \
+  --output results/full/growth_followup --workers 12
+python3 scripts/summarize_gaps.py
+python3 tests/validate_driver.py
+python3 tests/validate_legacy.py
+```
+
+Each output includes `seed_results.csv` and `summary.csv`. The full heavy grid
+has **144 workload settings × 41 policy configurations × 10 seeds = 59,040
+per-seed rows**, including faithful LSQ-Sample(1) and (2). Its horizon is
+10,000 total time units with the first 2,000 discarded. The separate MSR heavy
+suite still covers only `N=32, λ=0.9`; it was not silently extended.
+The LSQ suite compares `d=1,2,4`, the old approximation, fresh two-choice and
+periodic reports at the same nominal costs across all six exponential
+settings. The tie suite covers `T=10,20,50,100,200,500,1000`, fixed and random
+ties, and round robin, with 50,000 total time units and 10,000 warm-up.
+
+The driver checkpoints each completed simulation; use `--resume` with the
+same manifest and code to continue an interrupted run. Regenerate saved
+studies in a new output folder, or resume an existing local checkpoint.
+Count-only simulations are reused across prediction labels because those
+policies never read predictions; all per-seed rows remain in the output and
+there is no reuse across seeds. `manifest.json` records the command and code/
+manifest fingerprint. Local `checkpoint.csv` journals and compiled binaries
+are reconstructable and excluded from Git. Final CSVs are committed.
+
+`investigate_growth.py` extends **every baseline growth-flagged cell** to
+20,000/4,000 and 40,000/8,000 total/warm-up time units, preserving ten seeds
+at each duration. Its `comparisons.csv` distinguishes persistent queue flags
+from latency interval changes. `growth_unresolved` means the last two
+runs show growth or fail the latency overlap check; these are transient
+diagnostics, not stationary latency estimates. Baseline growth points are
+excluded from the new latency plots and frontiers. An absent flag does not
+prove convergence, and the full new grid has not all been horizon-doubled.
+
+[Proposal fidelity assessment](docs/proposal_fidelity.md) distinguishes completed
+coverage from the remaining convergence and replication limits.
+[Protocol fidelity](docs/protocol_fidelity.md) gives the paper-to-code audit.
+`--policy lsq_sample_d --sample-d d` samples **d distinct workers after routing**
+on every arrival, without age correction. It charges exactly **d requests + d
+replies = 2d messages/job**. The CSV exposes `probe_requests`, `probe_replies`,
+and `status_messages` and checks their sum. The legacy `lsq_sample` is labeled
+**lsq_prob_one** in new plots: it probes at most one worker, with probability
+`sample_prob`, before routing, for approximately `2p` messages/job. The two
+models are evaluated separately; sparse-budget results from the approximation
+are not attributed to faithful LSQ-Sample(d).
+
+The historical `pull` policy is labeled **pull_suppressed**, a suppressed
+idle-token variant with capacity N. It stops an idle worker's clock after
+advertising it. The cited RCPB policy continues sending idle reminders, counting
+even duplicates or messages discarded for lack of token memory. Saved pull
+message costs and frontier statements apply only to the suppression variant,
+not the paper's finite-system communication tradeoff.
+
 All modes use ten paired seeds by default. `heavy` covers both distributions,
 four SCVs and three prediction models at `N=32, λ=0.9`; add `--full-grid` to
 repeat it over the six `N,λ` settings in the exponential study. Use
@@ -182,3 +244,10 @@ finished grids, the held-out calibration, the multiple-dispatcher study, and
 the mean-field RI-2 approximation. The exploratory work-error trigger loses
 to periodic work reports in the tested noisy lognormal setting.
 
+The new report tables and figures are generated from the CSVs by
+`scripts/summarize_gaps.py` into `docs/gap_results.tex`, `docs/figures/`, and
+`results/full/proposal_gaps/`. Paired fixed-tie minus round-robin differences
+and their intervals are in `proposal_gaps/ties_paired.csv`. Worker service
+means and maxima are preserved per seed for growth diagnosis. The
+historical report tables retain their original saved runs; new comparisons
+use paired observations generated together with the current toolchain.

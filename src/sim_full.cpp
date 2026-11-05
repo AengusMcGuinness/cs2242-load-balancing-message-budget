@@ -17,7 +17,7 @@
 struct Args {
   std::string policy = "random", dist = "exp", prediction = "exact";
   std::string timing = "sync", ties = "random", overtime = "floor";
-  int n = 100, completions = 9;
+  int n = 100, completions = 9, sample_d = 2;
   double lambda = .9, horizon = 4000, warm = 400, interval = 10;
   double scv = 1, alpha = .5, sample_prob = .1, pull_rate = .5, error_threshold = 2;
   bool age_correct = false;
@@ -25,6 +25,7 @@ struct Args {
 };
 Args parse(int argc, char** argv) {
   Args a;
+  bool sample_prob_given = false;
   for (int i = 1; i < argc; i += 2) {
     if (i + 1 == argc) throw std::runtime_error("Every option requires a value");
     std::string k = argv[i], v = argv[i + 1];
@@ -35,6 +36,7 @@ Args parse(int argc, char** argv) {
     else if (k == "--ties") a.ties = v;
     else if (k == "--overtime") a.overtime = v;
     else if (k == "--n") a.n = std::stoi(v);
+    else if (k == "--sample-d") a.sample_d = std::stoi(v);
     else if (k == "--completions") a.completions = std::stoi(v);
     else if (k == "--lambda") a.lambda = std::stod(v);
     else if (k == "--horizon") a.horizon = std::stod(v);
@@ -42,7 +44,7 @@ Args parse(int argc, char** argv) {
     else if (k == "--interval") a.interval = std::stod(v);
     else if (k == "--scv") a.scv = std::stod(v);
     else if (k == "--alpha") a.alpha = std::stod(v);
-    else if (k == "--sample-prob") a.sample_prob = std::stod(v);
+    else if (k == "--sample-prob") { a.sample_prob = std::stod(v); sample_prob_given = true; }
     else if (k == "--pull-rate") a.pull_rate = std::stod(v);
     else if (k == "--error-threshold") a.error_threshold = std::stod(v);
     else if (k == "--age-correct") a.age_correct = v == "1" || v == "true";
@@ -51,7 +53,7 @@ Args parse(int argc, char** argv) {
   }
   const std::vector<std::string> policies = {"random", "round_robin", "fresh2", "fresh2_left",
       "stale2", "record_insert", "ri2", "time_based", "jiq", "pull", "jiq_ri",
-      "lsq_sample", "ll_total", "ll_none", "ll_updated", "ll_error", "count_report",
+      "lsq_sample", "lsq_sample_d", "ll_total", "ll_none", "ll_updated", "ll_error", "count_report",
       "msr_dt", "msr_et"};
   if (std::find(policies.begin(), policies.end(), a.policy) == policies.end() ||
       (a.dist != "exp" && a.dist != "lognormal" && a.dist != "bounded_pareto") ||
@@ -63,10 +65,17 @@ Args parse(int argc, char** argv) {
       a.lambda <= 0 || a.lambda >= 1 || a.horizon <= a.warm || a.warm < 0 ||
       a.interval <= 0 || a.scv <= 0 || a.alpha < 0 || a.alpha >= 1 ||
       a.sample_prob < 0 || a.sample_prob > 1 || a.pull_rate < 0 ||
-      a.error_threshold < 0 || a.completions < 1)
+      a.error_threshold < 0 || a.completions < 1 || a.sample_d < 1 || a.sample_d > a.n)
     throw std::runtime_error("Invalid policy or model parameter");
   if (a.policy == "time_based" && a.timing != "sync")
     throw std::runtime_error("time_based requires synchronous reports");
+  if (a.policy == "lsq_sample_d") {
+    if (sample_prob_given && a.sample_prob != 1)
+      throw std::runtime_error("LSQ-Sample(d) samples on every arrival; sample-prob must be 1");
+    a.sample_prob = 1;
+  }
+  if (a.policy == "lsq_sample_d" && a.age_correct)
+    throw std::runtime_error("Faithful LSQ-Sample(d) does not age-correct estimates");
   return a;
 }
 
@@ -120,6 +129,20 @@ std::vector<Arrival> workload(const Args& a) {
   return jobs;
 }
 
+// Algorithm 1, Vargaftik et al.: a uniform sample of d DISTINCT workers.
+// Partial Fisher-Yates gives an ordered sample without replacement.
+std::vector<int> sample_distinct(int n, int d, std::mt19937_64& rng) {
+  if (d < 1 || d > n) throw std::runtime_error("Invalid sample size");
+  std::vector<int> pool(n);
+  std::iota(pool.begin(), pool.end(), 0);
+  for (int i = 0; i < d; ++i) {
+    std::uniform_int_distribution<int> pick(i, n - 1);
+    std::swap(pool[i], pool[pick(rng)]);
+  }
+  pool.resize(d);
+  return pool;
+}
+
 struct Job { double departure, start, predicted; };
 struct Event {
   double time;
@@ -132,17 +155,19 @@ struct Event {
 struct Result {
   double mean, p99, messages_per_job, regret_all, regret_examined, tie_rate;
   double estimate_error, early_queue, late_queue;
-  std::size_t jobs, messages;
+  std::size_t jobs, messages, probe_requests, probe_replies, status_messages;
+  double service_mean, service_max;
 };
 
-Result simulate(const Args& a, const std::vector<Arrival>& arrivals) {
+Result simulate(const Args& a, const std::vector<Arrival>& arrivals,
+                std::vector<int>* route_trace = nullptr) {
   const bool periodic = a.policy == "stale2" || a.policy == "record_insert" ||
       a.policy == "ri2" || a.policy == "time_based" || a.policy == "jiq_ri" ||
       a.policy == "ll_total";
   const bool use_work = a.policy == "ll_total" || a.policy == "ll_none" ||
       a.policy == "ll_updated" || a.policy == "ll_error";
   const bool insert = a.policy == "record_insert" || a.policy == "ri2" ||
-      a.policy == "jiq_ri" || a.policy == "lsq_sample" ||
+      a.policy == "jiq_ri" || a.policy == "lsq_sample" || a.policy == "lsq_sample_d" ||
       a.policy == "count_report" || a.policy == "msr_dt" || a.policy == "msr_et";
   const bool msr = a.policy == "msr_dt" || a.policy == "msr_et";
   const bool idle_policy = a.policy == "jiq" || a.policy == "jiq_ri" || a.policy == "pull";
@@ -154,6 +179,7 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals) {
   std::vector<std::deque<double>> emulated(a.n);
   std::vector<bool> known_idle(a.n, idle_policy);
   std::priority_queue<Event, std::vector<Event>, std::greater<Event>> events;
+  std::mt19937_64 sample_rng(a.seed ^ 0x94d049bb133111ebULL);
   std::mt19937_64 token_rng(a.seed ^ 0x9e3779b97f4a7c15ULL);
   std::mt19937_64 report_rng(a.seed ^ 0xd1b54a32d192ed03ULL);
   std::exponential_distribution<double> pull_wait(a.pull_rate > 0 ? a.pull_rate : 1);
@@ -175,7 +201,8 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals) {
   std::vector<double> responses;
   std::size_t messages = 0, measured = 0, ties = 0, total_jobs = 0;
   double regret_all = 0, regret_examined = 0, estimate_error = 0;
-  double early_queue = 0, late_queue = 0;
+  double early_queue = 0, late_queue = 0, service_sum = 0, service_max = 0;
+  std::size_t probe_requests = 0, probe_replies = 0, status_messages = 0;
   std::size_t early_samples = 0, late_samples = 0;
   int rr = 0;
   double phase_start = 0;
@@ -199,7 +226,7 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals) {
   auto count_score = [&](int s, double t) {
     return a.age_correct ? std::max(0.0, board[s] - (t - board_time[s])) : board[s];
   };
-  auto report = [&](int s, double t) {
+  auto report = [&](int s, double t, bool reply = false) {
     board[s] = static_cast<double>(queues[s].size());
     board_time[s] = t;
     if (use_work) refresh_work(s, t);
@@ -214,7 +241,10 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals) {
       unreported[s] = 0;
     }
     if (a.policy == "jiq_ri" && queues[s].empty()) known_idle[s] = true;
-    if (t >= a.warm) ++messages;
+    if (t >= a.warm) {
+      ++messages;
+      if (reply) ++probe_replies; else ++status_messages;
+    }
   };
   auto schedule_pull = [&](int s, double t) {
     ++pull_generation[s];
@@ -246,7 +276,7 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals) {
           if (a.policy == "pull") schedule_pull(e.worker, e.time);
           else if (!known_idle[e.worker]) {
             known_idle[e.worker] = true;
-            if (e.time >= a.warm) ++messages;
+            if (e.time >= a.warm) { ++messages; ++status_messages; }
           }
         }
         if (a.policy == "count_report" &&
@@ -271,7 +301,7 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals) {
         if (e.generation == pull_generation[e.worker] &&
             queues[e.worker].empty() && !known_idle[e.worker]) {
           known_idle[e.worker] = true;
-          if (e.time >= a.warm) ++messages;
+          if (e.time >= a.warm) { ++messages; ++status_messages; }
         }
       } else if (e.generation == emulation_generation[e.worker]) {
         auto& eq = emulated[e.worker];
@@ -306,14 +336,16 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals) {
   for (const auto& job : arrivals) {
     const double t = job.time;
     process_through(t);
+    service_sum += job.size;
+    service_max = std::max(service_max, job.size);
     if (t >= a.warm) {
       const double fraction = (t - a.warm) / (a.horizon - a.warm);
       if (fraction < .25) { early_queue += static_cast<double>(total_jobs) / a.n; ++early_samples; }
       if (fraction >= .75) { late_queue += static_cast<double>(total_jobs) / a.n; ++late_samples; }
     }
     if (a.policy == "lsq_sample" && job.sample_u < a.sample_prob) {
-      report(job.a, t);
-      if (t >= a.warm) ++messages; // request + report
+      report(job.a, t, true);
+      if (t >= a.warm) { ++messages; ++probe_requests; } // request + reply
     }
     std::vector<int> candidates;
     int s = -1;
@@ -379,6 +411,7 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals) {
       if (use_work) estimate_error += std::abs(work_score(s, t) - true_work(s, t));
       ++measured;
     }
+    if (route_trace) route_trace->push_back(s);
     if (idle_policy) {
       known_idle[s] = false;
       if (a.policy == "pull") ++pull_generation[s];
@@ -397,6 +430,15 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals) {
     queues[s].push_back({dep, start, job.prediction}); ++total_jobs;
     events.push({dep, 0, s, 0});
     if (insert) board[s] += 1;
+    // The paper updates sampled entries at the end of the arrival slot,
+    // AFTER routing and the assignment increment (Algorithm 1 / Section IV).
+    // Our continuous-time specialization has one arrival per slot and no delay.
+    if (a.policy == "lsq_sample_d") {
+      for (int i : sample_distinct(a.n, a.sample_d, sample_rng)) {
+        report(i, t, true);
+        if (t >= a.warm) { ++messages; ++probe_requests; }
+      }
+    }
     if (msr) {
       double emulated_departure = std::max(t, emulated[s].empty() ? t : emulated[s].back()) + 1;
       emulated[s].push_back(emulated_departure);
@@ -406,10 +448,12 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals) {
         static_cast<int>(board[s]) - static_cast<int>(queues[s].size()) != unreported[s])
       throw std::runtime_error("Assignment-report invariant violated");
     if ((a.policy == "fresh2" || a.policy == "fresh2_left") && t >= a.warm)
-      messages += 4;
+      { messages += 4; probe_requests += 2; probe_replies += 2; }
     if (t >= a.warm) responses.push_back(dep - t);
   }
   process_through(a.horizon);
+  if (messages != probe_requests + probe_replies + status_messages)
+    throw std::runtime_error("Message decomposition invariant violated");
   if (responses.empty()) throw std::runtime_error("No measured jobs");
   double sum = std::accumulate(responses.begin(), responses.end(), 0.0);
   const auto p = static_cast<std::size_t>(std::ceil(.99 * responses.size()) - 1);
@@ -418,7 +462,9 @@ Result simulate(const Args& a, const std::vector<Arrival>& arrivals) {
           regret_all / measured, regret_examined / measured, static_cast<double>(ties) / arrivals.size(),
           use_work ? estimate_error / measured : 0,
           early_queue / std::max<std::size_t>(1, early_samples),
-          late_queue / std::max<std::size_t>(1, late_samples), measured, messages};
+          late_queue / std::max<std::size_t>(1, late_samples), measured, messages,
+          probe_requests, probe_replies, status_messages,
+          service_sum / arrivals.size(), service_max};
 }
 
 #ifndef SIM_FULL_NO_MAIN
@@ -434,7 +480,9 @@ int main(int argc, char** argv) {
               << ',' << a.completions << ',' << a.seed << ',' << r.jobs << ',' << r.messages
               << ',' << r.messages_per_job << ',' << r.mean << ',' << r.p99 << ','
               << r.regret_all << ',' << r.regret_examined << ',' << r.tie_rate << ','
-              << r.estimate_error << ',' << r.early_queue << ',' << r.late_queue << '\n';
+              << r.estimate_error << ',' << r.early_queue << ',' << r.late_queue
+              << ',' << a.sample_d << ',' << r.probe_requests << ',' << r.probe_replies
+              << ',' << r.status_messages << ',' << r.service_mean << ',' << r.service_max << '\n';
   } catch (const std::exception& e) {
     std::cerr << e.what() << '\n'; return 1;
   }

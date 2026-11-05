@@ -1,0 +1,15 @@
+{
+  "fingerprint": "b126acdb7228ffa168d5d7b9c50eaf934f79b19ae4c7b3f2fbe639ca002ca7fe",
+  "command": [
+    "scripts/run_full.py",
+    "--mode",
+    "lsq",
+    "--workers",
+    "2",
+    "--output",
+    "results/full/lsq_faithful"
+  ],
+  "unique_runs": 720,
+  "per_seed_rows": 720,
+  "count_only_prediction_reuse": true
+}

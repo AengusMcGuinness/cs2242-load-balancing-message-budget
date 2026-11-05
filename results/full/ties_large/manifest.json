@@ -1,0 +1,15 @@
+{
+  "fingerprint": "ee95402becbf8d0f79c1d1af44af46edfaed144a394ac8b6ab89539d483a65fa",
+  "command": [
+    "scripts/run_full.py",
+    "--mode",
+    "ties",
+    "--workers",
+    "2",
+    "--output",
+    "results/full/ties_large"
+  ],
+  "unique_runs": 900,
+  "per_seed_rows": 900,
+  "count_only_prediction_reuse": true
+}

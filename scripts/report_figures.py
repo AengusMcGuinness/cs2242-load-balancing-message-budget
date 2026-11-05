@@ -25,11 +25,11 @@ EXPONENTIAL = [
     ("Staggered, age corrected", lambda r: r["policy"] == "record_insert"
      and r["timing"] == "staggered" and r["age_correct"] == "1"
      and r["ties"] == "random", "#006d2c", "X"),
-    ("LSQ-Sample", lambda r: r["policy"] == "lsq_sample" and r["suite"] == "exponential", "#8c564b", "s"),
+    ("One-worker probabilistic sampling", lambda r: r["policy"] == "lsq_sample" and r["suite"] == "exponential", "#8c564b", "s"),
     ("Every K completions", lambda r: r["policy"] == "count_report" and r["suite"] == "sparse", "#1f77b4", "^"),
     ("MSR-DT", lambda r: r["policy"] == "msr_dt", "#17becf", "<"),
     ("MSR-ET", lambda r: r["policy"] == "msr_et", "#d62728", ">"),
-    ("Rate-limited pull", lambda r: r["policy"] == "pull", "#ff9896", "x"),
+    ("Suppressed idle-token variant", lambda r: r["policy"] == "pull", "#ff9896", "x"),
     ("JIQ", lambda r: r["policy"] == "jiq", "#9467bd", "*"),
     ("JIQ + record insert", lambda r: r["policy"] == "jiq_ri", "#c5b0d5", "*"),
     ("Fresh two-choice", lambda r: r["policy"] == "fresh2", "#ff7f0e", "P"),

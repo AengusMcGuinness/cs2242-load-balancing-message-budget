@@ -1,3 +1,11 @@
+The original detailed findings below are retained for their saved experiments.
+The completed full-grid study, faithful LSQ comparison and larger-interval tie
+sweep are reported in [the report](report.tex), its generated
+[gap tables](gap_results.tex), and `results/full/proposal_gaps/`. See
+[protocol fidelity](protocol_fidelity.md) for the corrected attribution of
+sampling and pull results. The new full heavy grid has 59,040 per-seed rows;
+the separate MSR heavy grid below still covers only the original setting.
+
 # Extended experiment results
 
 This is a reproducible simulation study, not a claim that any of the routing
@@ -81,18 +89,18 @@ example mean 2.42 at 0.093 messages/job at `N=100, λ=0.9`. Reports every `K`
 completions lead from 0.3 to 0.5, and JIQ leads near one message/job. At
 `N=32, λ=0.95`, reports every two completions (0.500 messages/job, mean 1.88,
 p99 7.35) beat JIQ (0.565, mean 2.00, p99 10.6). Periodic record insert is on
-the frontier only at `λ=0.95, N=100`. Rate-limited pull is never on it.
+the frontier only at `λ=0.95, N=100`. The suppressed idle-token variant is never on it; its measured costs do not replicate the cited RCPB policy.
 
 ### Herding from unsynchronized refresh
 
 At 0.111 messages/job (`N=100, λ=0.9`), mean response is 3.05 with
 synchronized reports, 3.29 with a shared exponential clock, 6.07 with
 staggered reports, 15.37 with independent exponential clocks, and 29.66 for
-LSQ-Sample. LSQ-Sample's mean grows linearly with its sampling interval:
+the one-worker probabilistic LSQ approximation. Its mean grows linearly with its sampling interval:
 6.9, 15.4, 29.7 and 58.0 at matched `T=2,5,10,20`. Its queues are stable (no
 growth flag), so this is herding onto just-refreshed workers rather than
 instability. Age correction gives 2.97 for staggered reports and 3.98, 3.32,
-2.68 and 4.64 for LSQ-Sample at `T=10,5,2,20` (`results/full/variants`,
+2.68 and 4.64 for the one-worker probabilistic LSQ approximation at `T=10,5,2,20` (`results/full/variants`,
 suite `lsq_age`).
 
 ## Heavy tails and prediction error

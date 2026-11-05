@@ -20,3 +20,6 @@ docs/*.fdb_latexmk
 docs/*.fls
 docs/*.log
 docs/*.out
+
+# Reconstructable execution journals; final per-seed CSVs are committed.
+results/full/**/checkpoint.csv

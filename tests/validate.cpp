@@ -24,6 +24,60 @@ int main() {
   auto two = simulate(a, jobs);
   if (std::abs(two.mean - 2.61) > .25)
     throw std::runtime_error("Fresh two-choice reference failed");
+  if (two.probe_requests != 2 * two.jobs || two.probe_replies != 2 * two.jobs ||
+      two.status_messages != 0) throw std::runtime_error("Fresh probe decomposition failed");
+  for (int d : {1, 2, 4, 100}) {
+    Args sampled = a;
+    sampled.policy = "lsq_sample_d"; sampled.sample_d = d;
+    sampled.horizon = 50; sampled.warm = 10;
+    auto result = simulate(sampled, workload(sampled));
+    if (result.messages != 2 * d * result.jobs || result.status_messages != 0 ||
+        result.probe_requests != d * result.jobs || result.probe_replies != d * result.jobs)
+      throw std::runtime_error("LSQ-Sample(d) measured-window accounting failed");
+  }
+  // Exact post-routing refresh order: at the second arrival worker 0 has
+  // completed, but the stale board still routes to worker 1 before sampling.
+  Args trace_args;
+  trace_args.n = 2; trace_args.policy = "lsq_sample_d"; trace_args.sample_d = 2;
+  trace_args.ties = "fixed"; trace_args.horizon = 1; trace_args.warm = 0;
+  std::vector<Arrival> trace_jobs = {{.1, .05, .05, 0, 0, 0, 1, 0, 1},
+                                    {.2, .5, .5, 0, 0, 0, 1, 0, 1}};
+  std::vector<int> route;
+  simulate(trace_args, trace_jobs, &route);
+  if (route != std::vector<int>({0, 1}))
+    throw std::runtime_error("LSQ sample/route ordering failed");
+  std::mt19937_64 sampling_rng(42);
+  std::vector<int> inclusions(5);
+  for (int trial = 0; trial < 20000; ++trial) {
+    auto sample = sample_distinct(5, 3, sampling_rng);
+    auto sorted = sample; std::sort(sorted.begin(), sorted.end());
+    if (std::adjacent_find(sorted.begin(), sorted.end()) != sorted.end())
+      throw std::runtime_error("LSQ sampled duplicate workers");
+    for (int worker : sample) ++inclusions.at(worker);
+  }
+  for (int count : inclusions)
+    if (std::abs(count - 12000) > 350) throw std::runtime_error("Nonuniform LSQ sampling");
+  // With no refresh, fixed-order record insert is exactly cyclic, despite
+  // arbitrary service completions. Random tie order does not have this invariant.
+  Args cyclic = a;
+  cyclic.policy = "record_insert"; cyclic.ties = "fixed"; cyclic.interval = 1e9;
+  cyclic.horizon = 100; cyclic.warm = 10;
+  route.clear(); simulate(cyclic, workload(cyclic), &route);
+  for (std::size_t i = 0; i < route.size(); ++i)
+    if (route[i] != static_cast<int>(i % cyclic.n))
+      throw std::runtime_error("Fixed ties without reports are not round robin");
+  Args legacy = a;
+  legacy.policy = "lsq_sample"; legacy.sample_prob = 0;
+  auto no_samples = simulate(legacy, jobs);
+  if (no_samples.messages != 0) throw std::runtime_error("Legacy zero-sampling budget failed");
+  legacy.sample_prob = 1;
+  auto one_sample = simulate(legacy, jobs);
+  if (one_sample.messages != 2 * one_sample.jobs)
+    throw std::runtime_error("Legacy one-probe budget failed");
+  legacy.policy = "pull"; legacy.pull_rate = 0;
+  auto no_pull = simulate(legacy, jobs);
+  if (no_pull.messages != 0 || no_pull.mean != random.mean)
+    throw std::runtime_error("Zero-rate suppressed pull must equal random routing");
   a.policy = "count_report"; a.completions = 3;
   auto counted = simulate(a, jobs); // also checks B_i-Q_i invariant at each event
   if (std::abs(counted.messages_per_job - 1. / 3) > .01)
@@ -56,5 +110,5 @@ int main() {
   for (const auto& job : workload(a))
     if (job.size <= 0 || job.prediction <= 0)
       throw std::runtime_error("Heavy-tail generation failed");
-  std::cout << "Validated Pareto moments, paired predictions, M/M/1, JSQ(2), and report accounting\n";
+  std::cout << "Validated Pareto moments, paired predictions, M/M/1, JSQ(2), LSQ distinct sampling/order, fixed ties, pull boundary, and message accounting\n";
 }

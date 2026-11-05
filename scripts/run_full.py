@@ -6,6 +6,9 @@ the default uses ten seeds and the durations recorded in each mode.
 """
 import argparse
 import csv
+import hashlib
+import json
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import math
 import os
 import statistics
@@ -17,11 +20,12 @@ ROOT = Path(__file__).resolve().parents[1]
 FIELDS = ("policy dist prediction timing ties overtime n lambda horizon warm interval scv "
           "alpha sample_prob pull_rate error_threshold completions seed jobs messages "
           "messages_per_job mean p99 regret_all regret_examined tie_rate estimate_error "
-          "early_queue late_queue").split()
+          "early_queue late_queue sample_d probe_requests probe_replies status_messages "
+          "service_mean service_max").split()
 TEXT = {"policy", "dist", "prediction", "timing", "ties", "overtime"}
-INTEGERS = {"n", "completions", "seed", "jobs", "messages"}
+INTEGERS = {"n", "completions", "seed", "jobs", "messages", "sample_d", "probe_requests", "probe_replies", "status_messages"}
 METRICS = ("messages_per_job", "mean", "p99", "regret_all", "regret_examined",
-           "tie_rate", "estimate_error", "early_queue", "late_queue")
+           "tie_rate", "estimate_error", "early_queue", "late_queue", "service_mean", "service_max")
 
 
 def policy_spec(policy, **opts):
@@ -52,6 +56,7 @@ def manifest(mode, full_grid=False):
                         ps.append(policy_spec(p, interval=t))
                     ps.append(policy_spec("lsq_sample", interval=t,
                                           sample_prob=min(1, 1 / (2 * lam * t))))
+                ps += [policy_spec("lsq_sample_d", sample_d=d) for d in (1, 2)]
                 cases.append(("exponential", dict(n=n, lam=lam, dist="exp", prediction="exact",
                                                   horizon=20000 if lam == .95 else 8000,
                                                   warm=4000 if lam == .95 else 800), ps))
@@ -75,6 +80,7 @@ def manifest(mode, full_grid=False):
                             ps.append(policy_spec("lsq_sample", interval=t,
                                                   sample_prob=min(1, 1 / (2 * lam * t))))
                         ps += [policy_spec("ll_error", error_threshold=e) for e in (1, 2, 4)]
+                        ps += [policy_spec("lsq_sample_d", sample_d=d) for d in (1, 2)]
                         cases.append(("heavy", dict(n=n, lam=lam, dist=dist, scv=scv,
                                                      prediction=prediction, horizon=10000,
                                                      warm=2000), ps))
@@ -124,6 +130,28 @@ def manifest(mode, full_grid=False):
         ps += [policy_spec("ll_updated"), policy_spec("ll_none")]
         cases.append(("ll_timing", dict(n=32, lam=.9, dist="lognormal", scv=16,
                                         prediction="exp", horizon=10000, warm=2000), ps))
+    if mode in ("lsq", "all"):
+        for n in (32, 100):
+            for lam in (.7, .9, .95):
+                ps = [policy_spec("lsq_sample_d", sample_d=d) for d in (1, 2, 4)]
+                ps += [policy_spec("lsq_sample", sample_prob=1)]
+                ps += [policy_spec("lsq_sample", interval=t, sample_prob=1 / (2 * lam * t))
+                       for t in (2, 5, 10, 20)]
+                ps += [policy_spec("record_insert", interval=1 / (2 * d * lam))
+                       for d in (1, 2, 4)]
+                ps += [policy_spec("fresh2")]
+                cases.append(("lsq", dict(n=n, lam=lam, dist="exp", prediction="exact",
+                                          horizon=20000 if lam == .95 else 8000,
+                                          warm=4000 if lam == .95 else 800), ps))
+    if mode in ("ties", "all"):
+        for n in (32, 100):
+            for lam in (.7, .9, .95):
+                ps = [policy_spec("record_insert", interval=t, ties=ties)
+                      for t in (10, 20, 50, 100, 200, 500, 1000)
+                      for ties in ("random", "fixed")]
+                ps += [policy_spec("round_robin")]
+                cases.append(("ties", dict(n=n, lam=lam, dist="exp", prediction="exact",
+                                           horizon=50000, warm=10000), ps))
     return cases
 
 
@@ -151,7 +179,7 @@ def run_case(binary, base, policy, seed):
 def summarize(rows):
     labels = ("suite", "policy", "dist", "prediction", "timing", "ties", "overtime",
               "age_correct", "n", "lambda", "horizon", "warm", "interval", "scv",
-              "alpha", "sample_prob", "pull_rate", "error_threshold", "completions")
+              "alpha", "sample_prob", "pull_rate", "error_threshold", "completions", "sample_d")
     groups = defaultdict(list)
     for row in rows:
         groups[tuple(row[k] for k in labels)].append(row)
@@ -160,10 +188,13 @@ def summarize(rows):
         item = dict(zip(labels, key))
         item["seeds"] = len(group)
         for metric in METRICS:
+            # Historical CSVs predate service-size diagnostics; do not invent them.
+            if any(metric not in r for r in group): continue
             vals = [r[metric] for r in group]
             item[metric] = statistics.mean(vals)
             item[metric + "_se"] = (statistics.stdev(vals) / math.sqrt(len(vals))
                                     if len(vals) > 1 else 0)
+        item["growth_seed_count"] = sum(r["late_queue"] > 1.2 * r["early_queue"] + .2 for r in group)
         item["queue_growth_flag"] = int(item["late_queue"] > 1.2 * item["early_queue"] + .2)
         output.append(item)
     return sorted(output, key=lambda r: (r["suite"], r["dist"], r["scv"], r["prediction"],
@@ -181,7 +212,7 @@ def render(summary, out):
         return critical * row[metric + "_se"]
     groups = defaultdict(list)
     for row in summary:
-        if row["suite"] in ("fig4", "exponential", "heavy", "heavy_sparse", "sparse"):
+        if row["suite"] in ("fig4", "exponential", "heavy", "heavy_sparse", "sparse", "lsq", "ties"):
             key = tuple(row[k] for k in ("suite", "n", "lambda", "dist", "scv", "prediction"))
             groups[key].append(row)
     plotdir = out / "plots"; plotdir.mkdir(exist_ok=True)
@@ -206,7 +237,8 @@ def render(summary, out):
         fig.savefig(plotdir / "figure4_full.png", dpi=170)
         plt.close(fig)
     def series_label(r):
-        label = r["policy"]
+        label = {"lsq_sample": "lsq_prob_one", "pull": "pull_suppressed"}.get(r["policy"], r["policy"])
+        if r["policy"] == "lsq_sample_d": label += f" d={r['sample_d']}"
         if r["timing"] != "sync": label += f" {r['timing']}"
         if r["age_correct"]: label += " age"
         return label
@@ -215,6 +247,8 @@ def render(summary, out):
     markers = "os^vD<>pPX*h"
     for (suite, n, lam, dist, scv, pred), group in groups.items():
         fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.5))
+        flagged = sum(r["queue_growth_flag"] for r in group)
+        group = [r for r in group if not r["queue_growth_flag"]]
         labels = sorted({series_label(r) for r in group})
         for i, label in enumerate(labels):
             series = sorted((r for r in group if series_label(r) == label),
@@ -242,7 +276,7 @@ def render(summary, out):
                    ylabel=f"{metric} response time")
             ax.grid(alpha=.2, which="both")
         axes[1].legend(fontsize=6, bbox_to_anchor=(1.02, 1), loc="upper left")
-        fig.suptitle(f"{suite}: N={n}, λ={lam}, {dist} SCV={scv}, {pred} predictions")
+        fig.suptitle(f"{suite}: N={n}, λ={lam}, {dist} SCV={scv}, {pred} predictions; {flagged} growth cells omitted")
         fig.tight_layout()
         name = f"{suite}_n{n}_l{lam}_{dist}_scv{scv}_{pred}.png"
         fig.savefig(plotdir / name, dpi=170, bbox_inches="tight")
@@ -252,9 +286,12 @@ def render(summary, out):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=("fig4", "exponential", "heavy", "heavy_sparse", "sparse",
-                                 "variants", "all"),
+                                 "variants", "lsq", "ties", "all"),
                         default="exponential")
     parser.add_argument("--seeds", type=int, default=10)
+    parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1))
+    parser.add_argument("--resume", action="store_true", help="Resume matching checkpoint.csv")
+    parser.add_argument("--no-plots", action="store_true", help="Save data without rendering figures")
     parser.add_argument("--quick", action="store_true")
     parser.add_argument("--full-grid", action="store_true")
     parser.add_argument("--case", type=int, help="Run only one 1-based setting from the mode")
@@ -269,23 +306,24 @@ def main():
             summary = list(csv.DictReader(f))
         for row in summary:
             for key, value in row.items():
-                if key in INTEGERS or key in ("seeds", "age_correct", "queue_growth_flag"):
+                if key in INTEGERS or key in ("seeds", "age_correct", "queue_growth_flag", "growth_seed_count"):
                     row[key] = int(value)
                 elif key not in TEXT and key != "suite": row[key] = float(value)
         render(summary, args.output)
         return
+    if args.workers < 1: raise ValueError("workers must be positive")
     if args.seeds < 2: raise ValueError("At least two seeds are required for intervals")
     args.output.mkdir(parents=True, exist_ok=True)
     binary = args.output / "sim_full"
     subprocess.run(["c++", "-std=c++20", "-O3", "-Wall", "-Wextra", "-pedantic",
                     str(ROOT / "src/sim_full.cpp"), "-o", str(binary)], check=True)
-    rows = []
     cases = manifest(args.mode, args.full_grid)
     if args.case is not None:
         if args.case < 1 or args.case > len(cases): raise ValueError("Invalid case index")
         cases = [cases[args.case - 1]]
-    for number, (suite, setting, policies) in enumerate(cases, 1):
-        base = {**setting, "suite": suite}
+    requests, tasks = [], {}
+    for suite, setting, policies in cases:
+        base = dict(setting)
         if args.horizon is not None: base["horizon"] = args.horizon
         if args.warm is not None: base["warm"] = args.warm
         if args.quick:
@@ -294,13 +332,56 @@ def main():
             policies = policies[:min(8, len(policies))]
         for seed in range(1, args.seeds + 1):
             for policy in policies:
-                # suite is output metadata, not a simulator option.
-                call_base = {k: v for k, v in base.items() if k != "suite"}
-                row = run_case(binary, call_base, policy, seed)
-                row["suite"] = suite
-                rows.append(row)
-        print(f"{suite} setting {number}/{len(cases)}: {len(policies)} policies × "
-              f"{args.seeds} seeds", flush=True)
+                canonical = dict(base)
+                # Count-only routing never reads predictions. Reuse the EXACT
+                # same deterministic simulation across prediction labels, never
+                # across seeds. Preserve every requested per-seed row.
+                if not policy["policy"].startswith("ll_"):
+                    canonical["prediction"] = "exact"
+                key = json.dumps([canonical, policy, seed], sort_keys=True)
+                tasks[key] = (canonical, policy, seed)
+                requests.append((key, suite, base["prediction"]))
+    fingerprint = hashlib.sha256((
+        (ROOT / "src/sim_full.cpp").read_text() + Path(__file__).read_text() +
+        json.dumps(requests)).encode()).hexdigest()
+    metadata = args.output / "manifest.json"
+    checkpoint = args.output / "checkpoint.csv"
+    completed = {}
+    if args.resume:
+        saved = json.loads(metadata.read_text())
+        if saved["fingerprint"] != fingerprint:
+            raise ValueError("Checkpoint code or manifest differs; use a new output folder")
+        with checkpoint.open() as f:
+            for record in csv.DictReader(f):
+                key = record.pop("task_key")
+                for k, v in record.items():
+                    if k in INTEGERS or k == "age_correct": record[k] = int(v)
+                    elif k not in TEXT and k != "suite": record[k] = float(v)
+                completed[key] = record
+    else:
+        if checkpoint.exists():
+            raise ValueError("Output already contains a checkpoint; use --resume or a new folder")
+        metadata.write_text(json.dumps({"fingerprint": fingerprint,
+            "command": __import__("sys").argv, "unique_runs": len(tasks),
+            "per_seed_rows": len(requests), "count_only_prediction_reuse": True}, indent=2) + "\n")
+    columns = ["suite", "age_correct", *FIELDS]
+    with checkpoint.open("a" if args.resume else "w", newline="") as f:
+        writer = csv.DictWriter(f, ["task_key", *columns])
+        if not args.resume: writer.writeheader()
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            pending = {pool.submit(run_case, binary, *spec): key
+                       for key, spec in tasks.items() if key not in completed}
+            print(f"{len(requests)} per-seed rows; {len(tasks)} distinct runs; "
+                  f"{len(completed)} resumed; {args.workers} workers", flush=True)
+            for future in as_completed(pending):
+                key = pending[future]
+                row = future.result()
+                completed[key] = row
+                writer.writerow({"task_key": key, **row}); f.flush()
+                if len(completed) % 100 == 0 or len(completed) == len(tasks):
+                    print(f"Completed {len(completed)}/{len(tasks)} simulations", flush=True)
+    rows = [{**completed[key], "suite": suite, "prediction": prediction}
+            for key, suite, prediction in requests]
     with (args.output / "seed_results.csv").open("w", newline="") as f:
         columns = ["suite", "age_correct", *FIELDS]
         w = csv.DictWriter(f, columns); w.writeheader(); w.writerows(rows)
@@ -308,7 +389,7 @@ def main():
     with (args.output / "summary.csv").open("w", newline="") as f:
         columns = list(summary[0])
         w = csv.DictWriter(f, columns); w.writeheader(); w.writerows(summary)
-    render(summary, args.output)
+    if not args.no_plots: render(summary, args.output)
     print(f"Saved {len(rows)} paired runs in {args.output}")
 
 

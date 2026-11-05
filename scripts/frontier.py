@@ -18,8 +18,10 @@ PERIODIC = {"stale2", "record_insert", "ri2", "time_based", "jiq_ri", "ll_total"
 
 
 def label(row):
-    p = row["policy"]
-    if p in PERIODIC: p += f" T={float(row['interval']):g}"
+    p = {"lsq_sample": "lsq_prob_one", "pull": "pull_suppressed"}.get(row["policy"], row["policy"])
+    if row["policy"] == "lsq_sample": p += f" p={float(row['sample_prob']):g}"
+    if row["policy"] == "lsq_sample_d": p += f" d={row['sample_d']}"
+    if row["policy"] in PERIODIC: p += f" T={float(row['interval']):g}"
     if row["policy"] in ("count_report", "msr_dt", "msr_et"): p += f" K={row['completions']}"
     if row["policy"] == "pull": p += f" rate={float(row['pull_rate']):g}"
     if row["policy"] == "ll_error": p += f" e={float(row['error_threshold']):g}"

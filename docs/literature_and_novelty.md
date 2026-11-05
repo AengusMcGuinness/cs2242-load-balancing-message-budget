@@ -23,9 +23,19 @@ search. The same applies to the predicted-work trigger. The current goal is to
 measure its performance fairly against the published baselines above at equal
 *actual* messages per arriving job.
 
-The `pull` policy here is a concrete rate-limited idle-token model: while idle
-and unadvertised, each worker waits on an exponential clock with rate
-`--pull-rate` to send a token. It is motivated by
-[Gamarnik, Tsitsiklis and Zubeldia (2018)](https://arxiv.org/abs/1709.04102),
-but its finite-system details should be checked before claiming an exact
-replication of that paper's implementation.
+The protocol audit is now complete: see [protocol fidelity](protocol_fidelity.md).
+`lsq_sample_d` implements Algorithm 1 of [Vargaftik et al.](https://arxiv.org/html/2003.02368v2#S5.SS1)
+for one continuous-time arrival at a time: route/increment, then refresh a
+uniform sample of d distinct workers. Its cost is 2d messages/job. This is
+an implementation of a published policy, not a new algorithm. The legacy
+`lsq_sample` is a one-worker probabilistic approximation with a different
+update order and must not be described as faithful LSQ-Sample(d).
+
+The historical `pull` is a **suppressed idle-token variant**, with capacity N.
+[Gamarnik, Tsitsiklis and Zubeldia, Section 3.2.1](https://arxiv.org/html/1709.04102v1#S3.SS2.SSS1)
+continues idle Poisson reminders even for stored tokens, and discards duplicate
+or overflow messages only after transmission. The implementation suppresses
+these transmissions, changing measured message cost. Its saved comparisons
+therefore apply to this explicitly modeled variant, not an exact RCPB
+replication. No stability or communication theorem is claimed from these
+finite-horizon experiments, particularly under heavy-tailed service.

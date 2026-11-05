@@ -12,7 +12,7 @@ from pathlib import Path
 
 KEY = ("suite", "policy", "dist", "prediction", "timing", "ties", "overtime",
        "age_correct", "n", "lambda", "interval", "scv", "alpha", "sample_prob",
-       "pull_rate", "error_threshold", "completions")
+       "pull_rate", "error_threshold", "completions", "sample_d")
 T = 2.262
 
 
@@ -20,7 +20,7 @@ def load(paths):
     rows = {}
     for path in paths:
         for r in csv.DictReader(path.open()):
-            rows[tuple(r[k] for k in KEY)] = r
+            rows[tuple(r.get(k, "2") for k in KEY)] = r
     return rows
 
 
