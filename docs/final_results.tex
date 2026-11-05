@@ -33,9 +33,11 @@ Full heavy grid: N & Load & Pass & Growth & Inconclusive\\\midrule
 
 Among the 155 nonpassing configuration labels in this grid, 149 have SCV 64 and 77 have load 0.95. These concentrations describe the observed diagnostics, not their cause. The saved growth-diagnostic CSV includes first/last-quarter occupancy, service means and mean per-seed service maxima at each cell's final duration. The nominal load times sampled service mean is only an offered-work proxy, because the sample includes warm-up and does not measure the actual arrival rate.
 
-\section{Numerical Figure 4 comparison}
+\section{Figure 4 replication and targeted audit}\label{sec:fig4audit}
 
-I extracted vector-stroke centre lines from page 15 of the author PDF of \cit{ref:mitz}, calibrated its axes from tick coordinates, and interpolated across dash gaps. The comparison uses $T=2,5,10,15,20,25$, $N=100,\lambda=0.9$, and the saved 50\,000/5\,000 horizon/warm-up runs. A 0.10-unit plot-reading allowance is distinct from the simulation confidence interval; it is not an uncertainty bound supplied by the paper. Source SHA-256, coordinates, code and extracted values are retained. The original simulation data are unavailable.
+The earlier comparison extracts vector-stroke centre lines from the 28-page author manuscript of \cit{ref:mitz}, printed page 15. The proposal instead links to the final journal PDF, whose Figure 4 is on printed page 13 (PDF page 8). That figure adds round robin and differs slightly numerically. The audit distinguishes these sources and retains their hashes. Original simulation code and numeric run data are not in hand.
+
+The historical manuscript comparison below uses $T=2,5,10,15,20,25$, $N=100,\lambda=0.9$, and saved 50\,000/5\,000 horizon/warm-up runs. Axis calibration and interpolation across dash gaps give approximate curve readings. The 0.10-unit reading allowance is chosen by this project; it is neither uncertainty supplied by the paper nor a formal equality test. Section 3.4 reports 50\,000 steps with 5\,000 discarded and, in the journal version, three simulations for Figures 1 and 2. Section 3.6 does not separately state Figure 4\textquotesingle s duration or seed count. Our runs use continuous simulation-time units; applying the earlier duration to Figure 4 is a replication assumption.
 
 \begin{center}\small\begin{tabular}{lrr}
 \toprule
@@ -46,11 +48,49 @@ Policy & Maximum absolute discrepancy & \shortstack{Within reading allowance +\\
 \nolinkurl{record_insert} & 0.065 & 6/6\\
 \bottomrule\end{tabular}\end{center}
 
-Ordering and broad shape agree. Random routing and record insert agree at all six sampled intervals within the stated reading allowance. Stale two-choice and especially the time-based rule have residual discrepancies. The latter reaches about 0.202 time units. The implementation follows the published phase thresholds, but the numerical evidence does not establish exact agreement or identify the cause of the remaining difference. This is a quantified replication check with a stated limitation, not a claim of an exact reproduction.
+Ordering and broad shape agree. Random routing and record insert agree at all six manuscript intervals within the stated allowance; the historical time-based discrepancy reaches 0.202 time units. These values describe the archived comparison, including its with-replacement two-choice baseline. They are not results for the paper\textquotesingle s distinct-sampling convention.
 
-An independent exponential-service implementation checks the time-based rule at $T=10$ and $T=25$, using renewal service clocks and queue-area estimates through Little\textquotesingle s law instead of pre-generated job sizes and per-job departure times. Ten reference runs with separate random streams at the same 50\,000/5\,000 duration agree with the main simulator within the sums of their 95\% half-widths; the mean differences are 0.0047, 0.0097. Finite-window boundary effects can affect the queue-area estimate. This cross-check supports the implementation but does not resolve the residual against the published plot.
+\begin{figure}[t]\centering\includegraphics[width=.9\linewidth]{fig4_numerical.pdf}\caption{Historical author-manuscript comparison: approximate extracted curves (dashes) and archived simulation (solid markers). The two-choice simulation samples with replacement; the distinct-sampling audit is reported separately. Error bars are simulation 95\% seed half-widths.}\end{figure}
 
-\begin{figure}[t]\centering\includegraphics[width=.9\linewidth]{fig4_numerical.pdf}\caption{Extracted approximate published curves (dashes) versus simulation (solid markers). Simulation error bars are 95\% half-widths.}\end{figure}
+\subsection{Sampling convention and source extraction}
+
+The simulation footnotes in both sources specify sampling without replacement (manuscript p.~4; journal p.~10). The main grids draw the two candidates independently, permitting duplicates. This is a confirmed fidelity mismatch for the Figure 4 two-choice comparison. An isolated wrapper corrects only duplicate second candidates using a separate random stream, preserving arrivals, sizes, first candidates and tie draws. It leaves the production model and main-grid results unchanged.
+
+The bounded audit preserves 70 seed rows: ten paired seeds for each sampling convention at $T=2,10,25$, plus ten time-based runs at $T=25$, all at $N=100,\lambda=0.9$ and 50\,000/5\,000 duration/warm-up. These are fixed-duration replication measurements, not additional duration-reviewed budget points. The table reports seed half-widths and paired half-widths; changes are distinct minus with replacement.
+
+\begin{center}\small\begin{tabular}{lrrr}
+\toprule
+T & With replacement & Distinct candidates & Paired change\\\midrule
+2 & $3.2588\pm0.0033$ & $3.2494\pm0.0035$ & $-0.0094\pm0.0014$\\
+10 & $5.0956\pm0.0051$ & $5.1070\pm0.0046$ & $0.0114\pm0.0047$\\
+25 & $7.9746\pm0.0109$ & $8.0129\pm0.0084$ & $0.0384\pm0.0062$\\
+\bottomrule\end{tabular}\end{center}
+
+At $T=25$, the journal two-choice curve reads approximately 8.047, versus 8.013 with distinct candidates, a gap of 0.034. Sampling convention and source version account for part of the historical discrepancy. Distinct sampling changes performance in both directions in these stale-board runs; it is not a universal improvement. It cannot explain the time-based gap because that rule does not use the two candidate draws.
+
+An independent extraction uses Poppler rasterization at 600 dpi, pixel-detected axis ticks and local black-pixel centroid fits. It uses neither the legacy MuPDF stroke indices nor their curve coordinates. Across all four manuscript curves at $T=10,25$, its largest difference from the vector readings is 0.0096. A separate calibration reads the scanned journal figure at $T=25$. Nine fits per point vary the pixel threshold and window width; their spread measures method sensitivity, not uncertainty in the original experiments. Plot readings below retain extra decimals for arithmetic, not equivalent source precision.
+
+\subsection{Time-based logic and remaining discrepancy}
+
+For report fractions $b_i$, the published rule is $t_0=0$, $t_k=t_{k-1}+\lambda^{-1}\sum_{i<k}b_i$; at age in $[t_k,t_{k+1})$, eligible workers have posted count at most $k$. With $N=4,\lambda=1/2$ and posted counts $[0,0,1,3]$, the first thresholds are $1,2.5,4$. Counts $[2,2,4,4]$ instead give $t_1=t_2=0,t_3=1,t_4=2$, requiring empty low bins to be skipped immediately.
+
+Tests construct report snapshots through actual assignments and exercise the production routing branch. All 1,728 routing probes over 27 hand-calculated snapshot/age cases pass, including exact boundaries, empty bins, worker permutations and phase reset. A control verifies that correcting two-choice samples leaves time-based routes unchanged. These finite checks identify no threshold bug; they are not a proof for every state or a check of the original author\textquotesingle s code.
+
+\begin{center}\small\begin{tabular}{lr}
+\toprule
+Time-based, T=25 & Mean or approximate plot reading\\\midrule
+Author-manuscript curve (raster) & 5.835\\
+Journal curve (raster) & 5.824\\
+New audit, 50,000/5,000 & $5.6386\pm0.0063$\\
+Main simulator, 100,000/10,000 & $5.6446\pm0.0071$\\
+Independent service-clock engine & $5.6466\pm0.0143$\\
+\bottomrule\end{tabular}\end{center}
+
+The audit independently replays FIFO departures from the recorded routes; complete-response means match the simulator within $10^{-8}$. Including only measured arrivals completed by the horizon changes the mean by -0.000629; capping responses at the horizon changes it by -0.000751. Both tested effects are below 0.001 and move the mean farther from the journal reading. They do not rule out every possible original measurement convention.
+
+The independent engine uses renewal service clocks and queue-area estimates through Little\textquotesingle s law. Its checks at $T=10,25$ agree with the main simulator within sums of seed half-widths, but both engines share the same interpretation of the phase rule. Queue-area measurements also have finite-window boundary effects. Neither engine agreement nor a duration check proves exact replication.
+
+The journal time-based reading remains about 0.186 above the new audit mean at $T=25$. The audit confirms a two-choice sampling mismatch and passes the tested time-based logic, extraction and replay checks, while leaving the cause of this numerical gap unresolved. It supplies no basis for changing the thresholds, widening tolerances, or attributing an error to the paper. Source hashes, per-seed data and the full audit are retained in \nolinkurl{results/full/fig4_audit} and \nolinkurl{docs/figure4_audit.md}.
 
 \section{Exponential service and communication budgets}
 

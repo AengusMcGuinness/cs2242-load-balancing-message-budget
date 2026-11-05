@@ -4,10 +4,10 @@
   "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
   "platform": "Linux-7.0.0-31-generic-x86_64-with-glibc2.43",
   "files_sha256": {
-    "docs/final_results.tex": "7c0f37e101445c24f5d3fd0a16b6dd5bec9d7a8181b36d1fea79fabdd50a26d7",
+    "docs/final_results.tex": "d59a49ab4013b103a0dd1ab2163cbc208fd84e704230c35bf2194c2e339e2cad",
     "docs/proposal.tex": "ff5b83b033b85892b900b6f0f054fa392a92e8c8240962f860593280e554f6bb",
-    "docs/report.tex": "1ba39c17d926b6ffafb6a1246305c6d514edeb418c1009d94cc11d5e606a9b6e",
-    "scripts/build_final_results.py": "ac0a59ca9c5666dcedd66d4c22b2782b4a842e597252c278186ad67586aa4792",
+    "docs/report.tex": "047d19349f25e43a0833647863f53f2a6c6c5fdbb71485294e1cf11699dc122b",
+    "scripts/build_final_results.py": "94bc0ac6108b4455b245d858525acc6f0b9bd417b419a99b0e0d2fef9c170c37",
     "scripts/build_report.py": "d83871162531f0ad2458acb7408fb9e223155f9ff44eb06ec47f06d6670504f2",
     "scripts/calibrate_trigger.py": "cce160988bb94bd74328c6b0648701cb40913498b9fce09672bcae6764782d4a",
     "scripts/check_calibration_duration.py": "e0aa05a811e5d8ad465420ad1cb159cabb0ce8c968681bbeae1214a01686966c",
@@ -77,7 +77,7 @@
     "results/full/pull_published/seed_results.csv": "9bf593afb1b3dfaa3c6693d8da162022a2bc710daa0c7832cd480a3daf337f61"
   },
   "outputs_sha256": {
-    "docs/report.pdf": "e3bfa730cf9619aea9d7f61b708adb153da3742f982cdc5ca94aa86bb563c131",
+    "docs/report.pdf": "2b2dbdfe152d540956b38ee21069e692acefa3efdf9223d7c0b59a5a53d5d94e",
     "results/full/calibration_convergence/outcomes.csv": "7510f401176d28750bfafe96026470831e53ee37d8f13c212e513688f051e6e2",
     "results/full/calibration_convergence/per_seed.csv": "e80c278460d561d51966d652de3b2b47ebd672d5ddaed2cf574a1920eca4cbba",
     "results/full/calibration_convergence/summary.csv": "3b46574eeb42b8dafc20bc1bcb5941eaa487247284ff83002534531c64389f58",
@@ -119,5 +119,19 @@
     "multiple_dispatcher_checks": 28,
     "heldout_policy_checks": 4
   },
-  "csv_hash_line_endings": "LF; normalize CRLF to LF before hashing CSVs, matching Git text normalization"
+  "csv_hash_line_endings": "LF; normalize CRLF to LF before hashing CSVs, matching Git text normalization",
+  "report_audit_revision": "cb0faf301451832b8514b03489e07e93e50ac177",
+  "report_audit_inputs_sha256": {
+    "results/full/fig4_audit/journal_extraction.csv": "5bc8a6ab1d44239eb0d806dbde49c2726cfd26e7cc67734191632bc67e38721f",
+    "results/full/fig4_audit/journal_fits.csv": "d2aa532208f8acbeb88bba52c2c8772d0f4e069f82f52665fcff10ad78b90ade",
+    "results/full/fig4_audit/journal_method.json": "8dadb531009c4244dc5c32714fcbb5764679dad67619648249e7b4c869302e12",
+    "results/full/fig4_audit/manifest.json": "c2377e1c175aadd15c119e4148e88ac189405e8ea881fce00aed2abbf34d5232",
+    "results/full/fig4_audit/per_seed.csv": "f08404694651ee78451c9874641cc72a2f3305565b2eb11dea9fcfb7f0da502e",
+    "results/full/fig4_audit/raster_extraction.csv": "bf11a3c657e7659eeb804e193f2944c2dbdd378322ec674bae2499db877938d7",
+    "results/full/fig4_audit/raster_fits.csv": "87ea0fdcf9de7c2f25535b97fa23ee32e59243f46070cdf26dfe629fbfc91412",
+    "results/full/fig4_audit/raster_method.json": "2e157edbd7d6f0f472851228cb7c390b23da9a604eac59e504c7627b3cee2360",
+    "results/full/fig4_audit/summary.csv": "afa0b8ba56bce3a5e1f36f845fed701528ec1f87cdfedf6e5cb117a07fe1c6f1",
+    "docs/figure4_audit.md": "361ae7a79b1854e315128c27a45c9afcea794f887676edc3ba8905df721a2346"
+  },
+  "report_audit_scope": "Fixed-duration Figure 4 audit; 70 seed rows and 1728 routing probes; excluded from the duration-reviewed configuration counts"
 }
