@@ -12,8 +12,12 @@ baseline and its saved figures while adding the remaining experiments.
 
 ## Final validation and current report
 
-The final report is `docs/report.pdf`, generated from `docs/report.tex` and
-`docs/final_results.tex`. Current latency comparisons use
+The final report is `docs/report.pdf`, written as a single-column theoretical
+computer science paper with an abstract, formal model, contributions, and
+validation appendices. Its source is `docs/report.tex`, with generated result
+sections in `docs/final_results.tex` and `docs/report_appendix.tex`.
+`scripts/build_final_results.py` regenerates both result files from saved data;
+`scripts/build_report.py` compiles the PDF. Current latency comparisons use
 `results/full/final_reviewed/`, which retains each configuration's latest
 checked duration and explicit `duration_status`. Frontiers exclude both
 repeated growth and results inconclusive at the declared duration cap.
@@ -34,6 +38,10 @@ The completion work adds:
   dispatcher configurations and preserved held-out seeds 6–15.
 - `fig4_digitized/`: numerical extraction of six intervals per published curve,
   source hash, reading allowance and explicit residual discrepancies.
+- Report Figure 4 uses `fig4_audit/` distinct-worker two-choice results at
+  T=2,10,25, with the other policy series and published manuscript readings
+  from `fig4_digitized/`. `scripts/plot_fig4_corrected.py` regenerates this
+  figure from the saved CSVs; the historical with-replacement plot is preserved.
 - `time_based_reference/`: an independent exponential-service implementation
   checks the time-based rule at T=10 and T=25; its means agree with the main
   simulator, while the discrepancy from the published plot remains unresolved.
@@ -104,9 +112,10 @@ python3 scripts/build_final_results.py
 python3 scripts/build_report.py
 ```
 
-The analysis uses NumPy, SciPy and Matplotlib. The PDF requires LaTeX packages
-including enumitem and titlesec (for example a complete TeX Live installation
-with `texlive-latex-extra`). `build_report.py --texmf /path/to/tree` supports a
+The analysis uses NumPy, SciPy and Matplotlib. The final PDF uses the standard
+LaTeX article class with Latin Modern fonts, AMS mathematics, booktabs,
+microtype, graphicx, geometry, and hyperref.
+`build_report.py --texmf /path/to/tree` supports a
 local package tree. It runs three LaTeX passes and rejects unresolved references
 or overfull boxes. Figure extraction uses PyMuPDF 1.26.7:
 

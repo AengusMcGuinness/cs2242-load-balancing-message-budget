@@ -1,80 +1,228 @@
-\documentclass[10pt]{article}
-\usepackage[margin=0.78in]{geometry}
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{amsmath}
+\usepackage{amsmath,amssymb}
 \usepackage{microtype}
-\usepackage{enumitem}
 \usepackage{booktabs}
-\usepackage{titlesec}
 \usepackage{graphicx}
-\usepackage{xcolor}
+\usepackage{flafter}
 \usepackage[hidelinks]{hyperref}
-\titleformat*{\section}{\large\bfseries}
-\titleformat*{\subsection}{\normalsize\bfseries}
-\titlespacing*{\section}{0pt}{8pt plus 2pt}{2pt}
-\titlespacing*{\subsection}{0pt}{5pt plus 2pt}{1pt}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt}
-\setlist[itemize]{leftmargin=*,topsep=2pt,itemsep=1pt}
+\hypersetup{pdftitle={Load Balancing on a Message Budget},pdfauthor={Aengus McGuinness},pdfsubject={CS 2242 project: sparse feedback and predicted work}}
 \graphicspath{{figures/}{../results/full/}}
-\newcommand{\cit}[1]{[\ref{#1}]}
-\newcommand{\citp}[2]{[\ref{#1}, #2]}
+\newcommand{\cit}[1]{\cite{#1}}
+\newcommand{\citp}[2]{\cite[#2]{#1}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pos}[1]{\left[#1\right]_{+}}
+\title{Load Balancing on a Message Budget:\\An Empirical Study of Sparse Feedback and Predicted Work}
+\author{Aengus McGuinness\\CS 2242 Project}
+\date{}
 
 \begin{document}
-\begin{center}
-{\Large\bfseries Load Balancing on a Message Budget}\\[4pt]
-Aengus McGuinness \quad CS 2242 project
-\end{center}
+\maketitle
 
-\section*{Summary}
-Which worker messages are worth their cost? I compare latency against measured communication for a dispatcher assigning jobs to FIFO replicas. The experiments cover exponential service, two heavy-tailed families, and noisy size predictions. No single feedback mechanism wins across all budgets. Count-based triggers are effective at low communication rates, idle messages can give low latency near their own cost, and periodic predicted-work estimates depend strongly on prediction quality. Faithful LSQ sampling and the published rate-limited pull protocol are evaluated separately from their earlier approximations. A targeted Figure 4 audit identifies a two-choice sampling mismatch; the time-based numerical discrepancy remains unresolved. This is an implementation and comparison of existing ideas; it is not a claim of a new algorithm or theorem.
+\begin{abstract}
+A load balancer must decide where to send each job, but learning which workers are busy requires messages. We study how to use those messages effectively. A single dispatcher assigns jobs to identical workers, each of which serves its jobs in arrival order. We compare periodic queue reports, notifications from idle workers, reports triggered by completions or estimation error, and requests for fresh queue information. We measure average and 99th-percentile response time against messages per job. No method is best across all tested budgets. With exponential job sizes, sparse count updates are effective at low message rates, while idle notifications give low delay at a higher reporting cost. When sizes vary widely, estimating remaining work helps if size predictions are reasonably accurate; very noisy predictions make the advantage less consistent. The timing of reports also matters: staggering reports can roughly double delay, and accounting for their age removes most of this penalty. We check whether results change in longer runs and exclude growing or inconclusive cases from latency comparisons. We also document an unresolved discrepancy in reproducing a published time-based policy. The contribution is a reproducible experimental comparison of existing methods under common communication accounting.
+\end{abstract}
 
-\section{Model, information, and accounting}
-A Poisson process of rate $N\lambda$ sends jobs to $N$ identical FIFO workers. Service requirements have mean one. The dispatcher observes its assignments but learns about actual completions through the policy's reports. The simulator's true state is also used for evaluation; these observations do not feed back into routing. Assignment bookkeeping is free. Every report, idle notification, probe request and reply costs one message. There is no network delay, prediction cost or byte-based message pricing in this model.
+\section{Introduction}\label{sec:introduction}
+Consider a service with one dispatcher and many worker replicas. Each incoming request becomes a job, and the dispatcher must choose a worker immediately. A worker handles one job at a time while later jobs wait in its queue. Sending a job to a busy worker increases its response time, but asking every worker for its current queue length would require substantial communication. The dispatcher must therefore make decisions using a mixture of old reports and its own assignment history.
 
-Measured arrivals lie between warm-up and horizon. Their full response times include service extending past the horizon. Messages are counted in the measurement window, so reports per job are measured rather than assumed from a formula. Fresh two-choice costs four messages per job. The new CSVs separately record probe requests, probe replies and status messages and check their sum against the total.
+Randomized load balancing shows that even limited information can help. Choosing the shorter of two randomly selected queues can greatly improve on uniform random routing \cit{ref:pot}. Yet fresh queue information costs messages. A useful comparison must therefore ask both how quickly jobs finish and how much communication the policy requires.
 
-The main grids use $N\in\{32,100\}$ and $\lambda\in\{0.7,0.9,0.95\}$. Heavy-tailed sizes are lognormal or bounded Pareto (shape 1.5 with its range chosen to achieve the target variance), normalized to mean one, with squared coefficient of variation $C^2\in\{1,4,16,64\}$. Predictions are exact, uniform in $[0.5x,1.5x]$ for true size $x$, or exponential with mean $x$. Bounded Pareto is truncated; results should not be generalized to arbitrary unbounded power-law service.
+The dispatcher already knows which jobs it has assigned. Record insert uses this information by adding one to a worker's stored queue estimate on each assignment \cit{ref:mitz}. Another option is to estimate the worker's remaining work using predictions of job sizes. Queue length and remaining work can disagree: a worker with one long job may have more work than a worker with several short jobs. Predictions can help distinguish these cases, but inaccurate predictions can also mislead routing.
 
-Each configuration uses ten seeds. Within a toolchain, separate streams preserve arrivals, sizes and routing draws across prediction choices. Count-only simulations are reused across prediction labels; those repeated labels are not additional independent observations. Reported uncertainty is approximately $\pm2.262$ standard errors across seed estimates, including the mean of the ten per-run p99 estimates. Intervals quantify finite-run variation, not deployment uncertainty or proof of stationarity. Duration comparisons use sums of marginal interval half-widths and do not assume exact pairing with older archived toolchains.
+We ask which worker messages give the lowest average and 99th-percentile response times for a given number of messages per job. The 99th percentile, or p99, describes slow jobs: about 99\% of measured jobs finish within that response time. All policies use the same model and message accounting. Comparisons use the same generated arrivals and job sizes whenever possible, so a policy is not favored by receiving an easier workload. The results describe the finite systems we simulate; they do not establish a new load-balancing theorem.
 
-\section{Policy fidelity}
-Random and round-robin use no feedback. Fresh two-choice probes two independently sampled workers; stale two-choice uses posted counts. The main grids sample these candidates with replacement, whereas the Figure 4 paper's simulations use distinct candidates \citp{ref:mitz}{p.~10}. Section~\ref{sec:fig4audit} evaluates that difference separately; the main-grid data retain their declared convention. Record insert chooses a minimum posted count and increments it on assignment \cit{ref:mitz}. The time-based/Aggressive Load Interpretation comparison \cit{ref:dahlin} uses the true arrival rate and posted-count histogram, a best case for a deployment that would have to estimate its arrival rate. JIQ advertises idle workers; its fallback is random routing. The combined JIQ/record-insert rule uses the board when no token is available.
+\subsection{Project contributions}
+The work completed for this project has three parts.
+\begin{itemize}
+\item \textbf{Implementation.} A C++20 discrete-event simulator puts periodic reports, idle notifications, completion triggers, fresh probes, sampled updates, and predicted-work estimates in one model. It charges each request, reply, and report explicitly, and keeps published protocols separate from earlier approximations.
+\item \textbf{Experimental design and comparison.} The study compares mean and p99 response time against measured messages per job across 150 workload settings. It varies system size, load, service-size distribution, and prediction quality, and separately tests report timing, tie breaking, and age correction. These controlled comparisons identify when each feedback mechanism helps and when it fails.
+\item \textbf{Validation and interpretation.} Tests check queue updates, message accounting, and preserved workloads. Longer-run checks cover 7,174 configuration labels, and the Figure~4 audit tests sampling, routing thresholds, plot extraction, and response measurement. The report retains negative results and unresolved cases rather than treating them as successful replications. Additional experiments examine multiple dispatchers and a mean-field approximation.
+\end{itemize}
+The routing ideas are drawn from the cited papers. The project's contribution is their implementation, comparison under common accounting, and analysis of the resulting tradeoffs; it does not claim a new routing algorithm or theorem.
 
-The periodic work dispatcher adds predicted sizes, decays estimated work with elapsed time, and rebuilds it at reports from the queue count and the head job's age. FIFO ordering identifies the jobs remaining from the dispatcher's assignment history. Least-Loaded-Updated rebuilds after every completion \cit{ref:md}; the no-report variant never rebuilds. With exact sizes, predicted work is an oracle obtainable from assignments alone, so exact-prediction work policies are excluded from practical frontiers. Completion-count reports and the MSR departure/error-triggered rules are published sparse-feedback baselines \cit{ref:mk}. The exploratory work-error trigger is not claimed as novel.
+\subsection{Main findings}
+Three findings answer the project's main question.
+\begin{itemize}
+\item \textbf{The best feedback depends on the budget.} Reports triggered by queue-estimation error can give low delay with roughly one message per ten jobs. Notifications from idle workers can give still lower delay, but use close to one message per job in a representative exponential-service setting. Section~\ref{sec:exponential} gives the measured tradeoffs.
+\item \textbf{Work estimates need useful size predictions.} Periodic work estimates have lower measured average response time than count estimates in all 48 heavy-tail comparisons with predictions within $\pm50\%$ of the actual size. With much noisier exponential predictions, this holds in 22 of 48 comparisons. These are comparisons of measured averages, not tests that every difference is statistically significant; see Section~\ref{sec:heavy}.
+\item \textbf{Report timing affects routing.} In one exponential-service setting, staggering reports raises average response time from 3.06 to 6.07 at the same message cost. Accounting for the age of each estimate lowers it to 2.98; see Section~\ref{sec:diagnostics}.
+\end{itemize}
+The study also checks published protocol details and tests whether estimates change in longer simulations. Growing and inconclusive runs are reported separately. An attempt to reproduce Mitzenmacher's Figure~4 remains only partly successful: the broad ranking agrees, but a time-based policy has an unexplained numerical gap. Appendices~\ref{sec:finalvalidation} and~\ref{sec:fig4audit} document these checks.
 
-\textbf{LSQ-Sample($d$).} Algorithm 1 of \cit{ref:lsq} routes using the local board, increments the assignment, and then refreshes $d$ distinct uniformly sampled workers. The implementation preserves this order for one continuous-time arrival at a time and sends $d$ requests plus $d$ replies on every arrival. It does not reproduce the paper's full slotted heterogeneous multi-dispatcher experiment. The historical one-worker policy, which probes before routing with probability $p$, is labeled \texttt{lsq\_prob\_one}. Its approximate $2p$ cost and sparse-budget results are not attributed to unthrottled LSQ-Sample($d$).
+\subsection{Related work}
+Mitzenmacher \cit{ref:mitz} studies routing with old queue information, including record insert and a policy that interprets old reports using the arrival rate. Dahlin's Aggressive Load Interpretation takes a related approach \cit{ref:dahlin}. Join-Idle-Queue (JIQ) \cit{ref:jiq} routes using notifications from workers that become idle. Gamarnik, Tsitsiklis, and Zubeldia \cit{ref:gtz} study a pull policy in which idle workers send reminders at a tunable rate. LSQ \cit{ref:lsq} keeps local queue estimates and refreshes randomly sampled workers; its original model has several dispatchers, different worker speeds, and discrete time slots.
 
-\textbf{Published pull.} Section 3.2.1 of \cit{ref:gtz} lets every idle worker send Poisson reminders at rate $\mu$, even if its token is stored or memory is full. Every transmitted reminder is charged. A new distinct token is retained only when space exists. An arrival consumes a uniformly selected stored token or falls back to a uniform worker. The implementation tests logical token capacities $c=1$ and $c=N$. These are finite-system instances of the published protocol; the experiment does not prove its asymptotic theorems or measure C++ memory efficiency. Heavy-tailed runs extend its exponential-service study. The earlier \texttt{pull} suppresses duplicate reminders and is retained as a labeled historical variant.
+Other sparse-feedback schemes use synchronized or independently timed reports \cit{ref:vdb}, or send a report after enough jobs complete or an estimate becomes sufficiently inaccurate \cit{ref:mk}. Mitzenmacher and Dell'Amico \cit{ref:md} study routing with predicted job sizes, including work estimates rebuilt at completions. Our study implements these ideas in one model and compares their measured communication costs. We also evaluate rebuilding predicted work only at periodic reports. These implementations and comparisons are the contribution; we do not claim that completion triggers, periodic work estimates, or the JIQ/record-insert combination are new algorithms.
 
-\section{Validation and numerical replication}
-Tests check bounded-Pareto moments, paired workload streams, message decomposition, completion-count and MSR error invariants, distinct LSQ sampling and update order, fixed-order round robin without reports, and RCPB duplicate/overflow accounting. A zero pull rate reproduces random routing. For stable exponential runs, the RCPB message rate is checked against $\mu(1-\lambda)/\lambda$ per arriving job, since each server is idle a fraction $1-\lambda$. Optional diagnostic observers are tested not to affect routing or responses. Evaluator shortcuts stop a minimum scan once nonnegative remaining work reaches zero; all 35 CSV fields match the preceding implementation in 180 regression cases.
+\section{Model and performance criteria}\label{sec:model}
+There are $N$ identical workers. Each serves one job at a time in first-in, first-out (FIFO) order. Worker $i$ belongs to $[N]=\{1,\ldots,N\}$; the index $j$ identifies a job. All workers share one global simulation clock $t$.
 
-The original exponential study gives random-routing means 9.97 and 20.15 at loads 0.9 and 0.95, against M/M/1 references 10 and 20. Fresh two-choice at $N=100,\lambda=0.9$ gives approximately 2.65, close to the many-server value 2.61. These are simulation checks within tolerances, rather than a proof of every policy.
+Jobs arrive as a Poisson process of total rate $N\lambda$: successive arrival gaps are independent exponential random variables with mean $1/(N\lambda)$. We normalize the average job service time to one. The load $\lambda$ is therefore the incoming work as a fraction of total service capacity; $\lambda=0.9$ means 90\% offered load. It does not require every worker to be equally busy.
+
+Job $j$ arrives at time $a_j$ and requires $X_j$ units of service, where $\E[X_j]=1$. It is immediately assigned to worker $s_j$ and finishes at time $f_j$. Its response time is $R_j=f_j-a_j$, including both waiting and service. In prediction experiments, it also has a predicted size $\widehat X_j$. The dispatcher knows its assignments but learns actual completions only through the policy's messages. We omit differences in worker speed, network delay, and the cost of generating predictions.
+
+Let $Q_i(t)$ be the actual number of jobs at worker $i$, including any job in service. Let $W_i(t)$ be its remaining work: the time needed to finish the jobs already there if no more arrived. The dispatcher estimates these quantities with $\widehat Q_i(t)$ and $\widehat W_i(t)$. Hats consistently indicate estimates or predictions. The simulator knows the actual state to evaluate decisions; the dispatcher receives only the information its policy permits. Queues and estimates start at zero. Age correction can produce fractional count estimates.
+
+At an event time $t$, the superscripts $-$ and $+$ distinguish the state just before and just after the event. In arrival expressions, $a_j^{-}$ means after earlier scheduled completions and reports have been processed but before job $j$ is assigned. Table~\ref{tab:notation} collects the principal notation; policy-specific parameters are defined where they are used.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Principal notation. Times are simulated time, in units of mean job service time.}
+\label{tab:notation}
+\begin{tabular}{@{}p{0.28\linewidth}p{0.66\linewidth}@{}}
+\toprule
+Symbol & Meaning\\\midrule
+$N$, $i\in[N]$, $j$ & Number of workers, worker index, and job index.\\
+$t$, $\lambda$ & Global time and normalized offered load; total arrival rate is $N\lambda$.\\
+$a_j$, $f_j$, $s_j$, $R_j$ & Job $j$'s arrival time, completion time, assigned worker, and response time $f_j-a_j$.\\
+$X_j$, $\widehat X_j$ & Actual and predicted service requirement of job $j$.\\
+$Q_i(t)$, $\widehat Q_i(t)$ & Actual and estimated queue length at worker $i$.\\
+$W_i(t)$, $\widehat W_i(t)$ & Actual and estimated remaining work at worker $i$.\\
+$w$, $H$, $\mathcal J$ & End of warm-up, simulation horizon, and set of measured jobs.\\
+$\pi$, $M_\pi([w,H])$ & Dispatch policy and its number of messages during measurement.\\
+$\overline R_\pi$, $\widehat m_\pi$ & Mean response time and messages per job in one run.\\
+$T$, $r_i(t)$ & Periodic reporting interval and worker $i$'s last actual report time.\\
+$\delta$, $[z]_+$ & Elapsed time in an update-free interval and $\max\{z,0\}$.\\
+$\mathcal C_j$, $g_j$, $g_j^{\mathcal C}$ & Routing candidate set, global regret, and candidate-pool regret for job $j$.\\
+$C^2$, $\alpha$ & Squared coefficient of variation of service sizes and relative prediction-error parameter.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Measurement and communication.}
+The warm-up ends at time $w$, and $H>w$ is the simulation horizon. For example, $w=2{,}000$ and $H=10{,}000$ measure arrivals during the last 8,000 simulated time units. Empty queues initially give unusually short waits, so we discard a warm-up period before measuring performance. Define
+\[
+ \mathcal J=\{j:w\le a_j\le H\},
+\]
+the set of jobs arriving during the measurement window; $|\mathcal J|$ is its size. For one run of dispatch policy $\pi$, let $M_\pi([w,H])$ count its messages in that window. The empirical mean response and communication cost are
+\begin{equation}\label{eq:metrics}
+ \overline R_\pi=\frac{1}{|\mathcal J|}\sum_{j\in\mathcal J}R_j,
+ \qquad
+ \widehat m_\pi=\frac{M_\pi([w,H])}{|\mathcal J|}.
+\end{equation}
+We also record p99, the empirical 0.99-quantile of the measured response times: approximately 99\% of those jobs have response no larger than this value. Responses include service after $H$ for jobs arriving within the measurement window; messages are counted only in that window. Each status report, idle notification, probe request, and probe reply costs one message. Local assignment bookkeeping is free. Thus fresh two-choice costs four messages per job. If every worker reports once per $T$ time units, the nominal cost is $N/T$ messages per time unit divided by $N\lambda$ arrivals per time unit, or $1/(\lambda T)$ messages per job. This is a target rate; plots use the actual number of messages sent.
+
+For a fixed workload, a configuration is empirically dominated if another eligible configuration has no greater measured message cost and no greater latency for the chosen metric, with at least one strict inequality. A frontier consists of the configurations not dominated in this way. A point estimate is a single estimated value, such as an average response time of 2.42; its uncertainty is reported separately. The plotted frontiers show the best measured tradeoffs among tested configurations; small differences may reflect simulation noise, and untested configurations may perform better.
+
+\paragraph{Workloads and predictions.}
+The primary experiment suites use $N\in\{32,100\}$ and $\lambda\in\{0.7,0.9,0.95\}$. The setting $N=100$, $\lambda=0.9$ matches the published Figure~4 comparison; the other settings test sensitivity to system size and load. Exponential service is a memoryless baseline: the time a job has already run does not change its expected remaining service. We also use mean-one lognormal and bounded-Pareto service with squared coefficient of variation $C^2=\operatorname{Var}(X_j)/\E[X_j]^2\in\{1,4,16,64\}$, where $\operatorname{Var}$ denotes variance; this ratio is abbreviated SCV in tables. Larger SCV means greater variation in job sizes. Lognormal and bounded-Pareto service create workloads with many short jobs and occasional long jobs. The bounded Pareto uses shape 1.5 and a finite range chosen to obtain the target variance; its sizes have an upper limit.
+
+We use three prediction models. Predictions are exact ($\widehat X_j=X_j$), uniform in $[(1-\alpha)X_j,(1+\alpha)X_j]$ with $\alpha=0.5$, or exponential with conditional mean $X_j$. In the uniform model, a size-10 job is predicted between 5 and 15. Exponential predictions can fall much farther from the true size. We call these latter two models bounded noise and exponential noise. Older diagnostic plots and saved data abbreviate them as \texttt{alpha} and \texttt{exp}. These labels describe prediction error; the actual job sizes can still be lognormal or bounded Pareto. Exact sizes allow remaining work to be reconstructed from assignments alone under the stated model. These policies are retained as idealized, or oracle, comparisons but excluded from practical frontiers because exact sizes may be unavailable at dispatch time. They are reference cases, not proved performance bounds.
+
+\paragraph{Routing diagnostics.}
+Let $\mathcal C_j\subseteq[N]$ be the distinct workers eligible for the routing decision at arrival $j$, and let $s_j\in\mathcal C_j$ be the chosen worker. Global regret $g_j$ and candidate-pool regret $g_j^{\mathcal C}$ measure how much more actual remaining work that worker has than the best alternative in the whole system or in the candidate set, respectively:
+\begin{equation}\label{eq:regret}
+ g_j=W_{s_j}(a_j^{-})-\min_{i\in[N]}W_i(a_j^{-}),\qquad
+ g_j^{\mathcal C}=W_{s_j}(a_j^{-})-\min_{i\in\mathcal C_j}W_i(a_j^{-}).
+\end{equation}
+A fallback that draws only one candidate has $\mathcal C_j=\{s_j\}$, so its candidate-pool regret is automatically zero even if its global regret is large. If the chosen worker has work 3, the other candidate has work 5, and the system-wide minimum is 1, then $g_j=2$ but $g_j^{\mathcal C}=0$. These are work differences in time units, not response-time differences. Additional observers measure distinct-worker score ties after warm-up and all-worker work error grouped by actual report age $t-r_i(t)$, where $r_i(t)$ is worker $i$'s last report time (zero before any report). Assignment bookkeeping does not reset this report age. Seed-level averages determine uncertainty; individual worker observations are not independent replicates.
+
+\section{Dispatch policies}\label{sec:policies}
+\subsection{Queue-count and idle-state policies}
+Uniform random sends each job to a randomly chosen worker; round robin cycles through workers in a fixed order. Neither uses reports. Fresh two-choice asks two sampled workers for their current queue lengths and chooses the shorter queue, costing two requests and two replies. Stale two-choice instead compares stored queue estimates and does not update them on assignment. Record insert routes to a worker with minimum estimated count $\widehat Q_i(a_j^{-})$ and increments that estimate. Its updates are
+\begin{align*}
+ \widehat Q_{s_j}(a_j^{+})&=\widehat Q_{s_j}(a_j^{-})+1
+ &&\text{on assignment},\\
+ \widehat Q_i(t^{+})&=Q_i(t)
+ &&\text{on a report from worker }i.
+\end{align*}
+An unreported actual completion does not change the ordinary record-insert estimate. The full-scan variant compares all $N$ stored estimates, whereas the two-candidate variant, denoted RI-2, compares only two sampled workers. Reading stored estimates costs no messages in this model; full scan does not mean probing every worker. Unless otherwise specified, score ties are broken uniformly. The primary experiment suites draw two candidates with replacement, so both draws can identify the same worker; the published Figure~4 simulations instead use distinct candidates. Appendix~\ref{sec:fig4audit} isolates this difference. Always-go-left samples one worker from each half of the pool and favors the left on a tie \citp{ref:mu}{Chapter~17}.
+
+Reports are synchronous by default: all workers report at global times $T,2T,3T,\ldots$. Variants stagger reports by worker or use shared or independent exponential reporting clocks at the same nominal rate. Different reporting schedules use the same global time $t$; they differ in the report times $r_i(t)$, not in their time units.
+
+\paragraph{Age-corrected count estimate.}
+The age-corrected variant estimates queue draining at one job per time unit between updates. If no report or assignment to worker $i$ occurs over an interval of length $\delta\ge0$, its estimate evolves as
+\begin{equation}\label{eq:age-correction}
+ \widehat Q_i(t+\delta)=\pos{\widehat Q_i(t)-\delta},
+ \qquad [z]_+=\max\{z,0\}.
+\end{equation}
+An assignment first evaluates this decayed estimate, then adds one and stores a new baseline at that time. A report replaces the estimate with $Q_i(t)$ and likewise stores a new baseline. The implementation's baseline timestamp is therefore the last report or assignment update; it need not equal the actual report time $r_i(t)$. The timestamp records where to resume the estimate's decay after that update. For example, a reported count of 5 followed by two time units without further reports or assignments gives score 3. This is a heuristic service estimate, not an observation of two actual completions. Routing compares the resulting estimates $\widehat Q_i(t)$.
+
+The time-based policy uses a different rule. It counts how many workers reported each queue length and, as time passes, allows routing to workers with progressively larger posted counts. It uses the true arrival rate to determine when to expand this candidate set. Its use of the true rate is a best case for a deployment that must estimate it; Appendix~\ref{sec:fig4audit} defines its phase thresholds.
+
+JIQ stores an idle-worker token, meaning the identity of a worker that has reported being idle. An arrival consumes a token and goes to that worker. If no token is available, the job goes to a uniformly random worker. The combined policy instead falls back to record insert. In the rate-limited pull protocol \cit{ref:gtz}, every idle worker sends Poisson reminders at rate $\mu$, including when its token is already stored or memory is full. Here $\mu$ is the reminder rate per idle worker, not a service rate. Duplicate and overflow transmissions are charged before being discarded. The token capacity $c$ is the maximum number of distinct stored worker identities; the experiment tests $c=1$ and $c=N$. A historical variant that suppresses reminders after advertising idleness is separately labeled and does not substitute for this protocol.
+
+\subsection{Reconstructing predicted work from reports}
+The periodic work dispatcher minimizes estimated remaining work $\widehat W_i(t)$. Over an interval of length $\delta$ without a report or assignment to worker $i$, its estimate decays as $\widehat W_i(t+\delta)=\pos{\widehat W_i(t)-\delta}$. At an assignment, it adds the incoming job's predicted size: $\widehat W_{s_j}(a_j^+)=\widehat W_{s_j}(a_j^-)+\widehat X_j$. As with the age-corrected count, the implementation stores the updated value and timestamp together.
+
+At a report time $r$, let $\mathcal L_i(r)$ be the ordered list of jobs remaining at worker $i$. When this list is nonempty, let $h$ be its head job and let $u_h(r)$ be the amount of service that job has already received, as supplied by the report. The default reconstruction is
+\begin{equation}\label{eq:reconstruction}
+ \widehat W_i(r^{+})=
+ \begin{cases}
+ 0,&\mathcal L_i(r)=\varnothing,\\
+ \pos{\widehat X_h-u_h(r)}+
+ \displaystyle\sum_{j\in\mathcal L_i(r)\setminus\{h\}}\widehat X_j,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+The report stores the rebuilt value with baseline time $r$. The head term is its predicted residual service, truncated at zero; the sum contains the full predictions of jobs waiting behind it. FIFO order and the dispatcher's assignment history identify the remaining jobs from the reported queue length. A variant retains one predicted unit for an overdue head instead of truncating its residual prediction to zero. Least-Loaded-Updated rebuilds at every completion; the no-report variant never rebuilds \cit{ref:md}. Tables call these policies Periodic work, Completion work, and No-report work. Their code identifiers, also used in older diagnostic plots, are \texttt{ll\_total}, \texttt{ll\_updated}, and \texttt{ll\_none}, respectively. The exploratory work-error trigger, \texttt{ll\_error}, checks reconstruction error at actual completions, rather than continuously, and reports when a calibrated threshold is reached.
+
+\subsection{Completion triggers and sampled refreshes}
+A completion-count policy sends a true-count report after every $K$ completions at that worker, where $K$ is a positive integer threshold. Its basic estimate increments on assignments and does not emulate unreported departures. Let $U_i(t)$ count actual completions at worker $i$ since its last report. Its state satisfies
+\begin{equation}\label{eq:count-invariant}
+ \widehat Q_i(t)-Q_i(t)=U_i(t),\qquad 0\le U_i(t)\le K-1
+\end{equation}
+after each processed event, including any report it triggers. An assignment increments both queue counts, an unreported completion decreases only $Q_i$, and a report resets their difference and $U_i$ to zero. This invariant applies to the basic completion-count policy, not to every estimation rule. It is the known basic departure-triggered scheme \cit{ref:mk}, not a new bound.
+
+Mean Service Requirement (MSR) maintains a virtual queue in which every job takes the mean service time, one time unit here. Unlike ordinary record insert, it decreases $\widehat Q_i(t)$ at virtual completions between reports. MSR-DT (departure-triggered) reports after $K$ actual completions; MSR-ET (error-triggered) reports when $|\widehat Q_i(t)-Q_i(t)|$ reaches $K$. The worker runs the same virtual-queue calculation and compares it with its actual queue, allowing it to detect the error without first sending a message. MSR uses average service, not the individual predictions $\widehat X_j$. A report corrects the count and restarts the virtual service schedule.
+
+LSQ-Sample($d$) routes using the estimated counts $\widehat Q_i$, increments the destination, then refreshes $d$ distinct uniformly sampled workers \cit{ref:lsq}. Here the integer $d$ is the number of workers sampled per arrival. Each arrival costs $d$ requests and $d$ replies, or $2d$ messages. This is a single-dispatcher continuous-time specialization, not a replication of the paper's slotted heterogeneous experiment. A legacy rule probes one worker before routing with probability $p\in[0,1]$ and costs approximately $2p$ messages per job. It remains explicitly labeled as a different approximation. Consequently, faithful unthrottled LSQ has no operating point below two messages per job in this accounting.
+
+\section{Experimental methodology}\label{sec:methodology}
+A configuration specifies a workload, a routing policy, and its parameters. Each configuration uses ten independent random seeds, each producing a separate simulation run. We average the per-run measurements from Equation~\ref{eq:metrics}. Reported p99 is the average of the ten per-run p99 values, rather than a percentile computed after pooling all jobs.
+
+We keep the random choices for arrivals, actual sizes, predictions, and routing in separate streams. This lets paired policy runs see the same generated jobs even when their routing decisions differ. Count-only policies do not read size predictions, so their simulations can be reused across prediction labels; those repeated labels are not additional independent runs.
+
+An interval such as $2.42\pm0.01$ reports an estimated average and its uncertainty. We compute approximate 95\% intervals as $2.262$ times the standard error across ten run estimates; 2.262 is the Student-$t$ multiplier for nine degrees of freedom. The standard error measures uncertainty in the average across runs, not variation among individual jobs. A displayed $\pm0.00$ is an uncertainty margin too small to appear at the table's rounding precision; it does not mean zero uncertainty. These intervals do not account for differences between the simulation model and a real deployment.
+
+\paragraph{Eligibility for latency comparisons.}
+We compare successive run lengths to check whether the empty starting state or long jobs are still strongly affecting the results. A configuration passes only if both runs have no queue-growth flag and changes in mean and p99 fit within the sums of their uncertainty margins. Other cases continue with doubled durations until growth persists across two checks or a declared duration cap is reached. The cap is 16 times the original horizon or 320\,000 total time units, whichever is smaller.
+
+Of 7,174 configuration labels, 6,942 pass, 207 show repeated growth, and 25 reach the cap without a conclusion. Growing and inconclusive cases are omitted from the latency frontiers. Passing this finite check does not prove that the long-run distribution has settled, and a growth flag does not prove that a policy is unstable. Appendix~\ref{sec:finalvalidation} gives the exact rule and coverage.
+
+\paragraph{Implementation checks.}
+Tests check that generated job sizes have the intended mean and variance, paired runs preserve their input jobs, and the total message count equals the sum of requests, replies, and status reports. They also check queue-estimation invariants, sampling order, and idle-reminder accounting. Adding diagnostic measurements does not change routing or response times. A simulator optimization was checked against the preceding implementation: all 35 output fields agree in 180 regression cases.
+
+We also compare against known queueing results. With random routing and exponential service, each worker is an M/M/1 queue: Poisson arrivals, exponential service times, and one server. Its theoretical mean response is $1/(1-\lambda)$. Measured means of 9.97 and 20.15 at loads 0.9 and 0.95 are close to the reference values 10 and 20. Fresh two-choice at $N=100,\lambda=0.9$ gives approximately 2.65, near the many-worker reference 2.61. The Figure~4 replication checks are reported separately because the time-based result retains an unexplained discrepancy.
 
 \input{final_results.tex}
+\section{Discussion and limitations}\label{sec:discussion}
+The results distinguish reporting often from reporting useful information. A worker blocked by a long job may send no completion report for a long time. A periodic report can still reveal its state. This is consistent with the observed advantage of periodic work rebuilding in some heavy-tail experiments, although the diagnostics do not prove that this mechanism causes the difference. Similarly, the staggered-report experiment shows why comparing estimates of different ages can mislead routing.
 
-\section{Claims, reproducibility, and limits}
-The original expectation that JIQ would win under exponential service holds near its own budget, not at every reporting rate or high load. The heavy-tail prediction depends on prediction quality. A negative or conditional result fulfills the experimental question; it does not establish an improved algorithm. Related sparse-feedback work already covers completion triggers, asynchronous feedback, and state approximation \cit{ref:mk}, \cit{ref:vdb}. Neither the JIQ fallback combination nor periodic predicted work is claimed as new.
+The proposal's policy comparisons, workload combinations, and diagnostic studies are implemented. Its predicted winners are conditional: idle notifications perform well near their own message cost, and work estimates depend on prediction quality. Some commitments require qualification. Figure~4 replication remains partial; duration checks stop at a stated cap; and faithful LSQ sampling cannot match arbitrary sparse budgets, so a throttled approximation is labeled separately. The final report also withdraws the proposal's unsupported novelty claims.
 
-The model has synthetic arrivals and sizes, identical workers and instantaneous feedback. The finite grids do not establish an optimal policy, universal ranking, stability theorem, or production performance. Duration checks are empirical stopping diagnostics. Growing and inconclusive cells retain their classifications and are excluded from stationary-latency comparisons. Point-estimate frontiers do not establish statistical significance among nearby rules.
+The model uses generated workloads, identical workers, and immediate message delivery. It counts messages rather than bytes and does not charge for producing size predictions. Real workloads, network delay, or different worker speeds could change the ranking. Testing a finite set of policies cannot identify a universally optimal policy, and duration checks do not prove stability. The additional models in Appendix~\ref{sec:extensions} are likewise limited to the settings evaluated.
 
-Code, manifests, per-seed data, numerical figure extraction and current reviewed summaries are in \url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}. The README documents regeneration and validation. Historical CSVs are preserved. Duration-reviewed budget comparisons use \nolinkurl{results/full/final_reviewed}, including a plot atlas for all 150 workload settings. The separate Figure 4 audit uses fixed-duration results in \nolinkurl{results/full/fig4_audit}; diagnostic profiles also explicitly describe finite measurement windows. Rebuilding this PDF requires a C++20 compiler for simulations, Python with NumPy, SciPy and Matplotlib for analysis, and a LaTeX installation including enumitem and titlesec. The vector extraction uses PyMuPDF; the independent raster audit uses Poppler and Pillow.
+\section{Conclusion}
+No feedback method wins across the tested communication budgets. Count-based triggers can work well with very few messages, idle notifications can give low delay near one message per job, and periodic work estimates can benefit from useful size predictions. A fair comparison must measure the messages actually sent and account for how old the estimates are. The unsettled duration checks and incomplete replication remain explicit limits on these conclusions.
 
-\section*{References}
-\begin{enumerate}[leftmargin=*,label={[\arabic*]},ref={\arabic*},topsep=0pt,itemsep=0pt]
+\appendix
+\clearpage
+\input{report_appendix.tex}
+
+\section{Reproducibility}\label{sec:reproducibility}
+Code, manifests, per-seed results, and regeneration commands are available at \url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}. Current comparisons use \nolinkurl{results/full/final_reviewed}, including the 150-setting atlas; historical CSVs are preserved. Fixed-duration replication data are in \nolinkurl{results/full/fig4_audit}.
+
+The simulator uses C++20; analysis uses Python, NumPy, SciPy, and Matplotlib. Extraction uses PyMuPDF, Poppler, and Pillow. The README documents validation. Run \nolinkurl{scripts/build_final_results.py} to regenerate result sections and appendices, then \nolinkurl{scripts/build_report.py} to compile this paper. Fixed seeds preserve streams within a toolchain, but not necessarily across standard-library implementations.
+
+\begin{thebibliography}{10}
 \small
-\item\label{ref:mitz} M. Mitzenmacher, ``How Useful Is Old Information?'' \emph{IEEE Trans.\ Parallel and Distributed Systems}, 11(1):6--20, 2000. \href{https://www.eecs.harvard.edu/~michaelm/postscripts/tpds2000.pdf}{Journal PDF}; \href{https://www.eecs.harvard.edu/~michaelm/NEWWORK/postscripts/oldinfo-jver-submit.pdf}{author manuscript}.
-\item\label{ref:jiq} Y. Lu, Q. Xie, G. Kliot, A. Geller, J. R. Larus, and A. Greenberg, ``Join-Idle-Queue: A Novel Load Balancing Algorithm for Dynamically Scalable Web Services,'' \emph{Performance Evaluation}, 68(11):1056--1071, 2011.
-\item\label{ref:pot} M. Mitzenmacher, ``The Power of Two Choices in Randomized Load Balancing,'' \emph{IEEE Trans.\ Parallel and Distributed Systems}, 12(10):1094--1104, 2001.
-\item\label{ref:md} M. Mitzenmacher and M. Dell'Amico, ``The Supermarket Model with Known and Predicted Service Times,'' \emph{IEEE Trans.\ Parallel and Distributed Systems}, 2022. \url{https://arxiv.org/abs/1905.12155}
-\item\label{ref:gtz} D. Gamarnik, J. N. Tsitsiklis, and M. Zubeldia, ``Delay, Memory, and Messaging Tradeoffs in Distributed Service Systems,'' \emph{Stochastic Systems}, 8(1):45--74, 2018.
-\item\label{ref:lsq} S. Vargaftik, I. Keslassy, and A. Orda, ``LSQ: Load Balancing in Large-Scale Heterogeneous Systems with Multiple Dispatchers,'' \emph{IEEE/ACM Trans.\ Networking}, 28(3):1186--1198, 2020.
-\item\label{ref:mu} M. Mitzenmacher and E. Upfal, \emph{Probability and Computing}, 2nd ed., Cambridge University Press, 2017.
-\item\label{ref:dahlin} M. Dahlin, ``Interpreting Stale Load Information,'' \emph{IEEE Trans.\ Parallel and Distributed Systems}, 11(10):1033--1047, 2000.
-\item\label{ref:mk} G. Mendelson and X. Kuang, ``Load Balancing Using Sparse Communication,'' arXiv:2206.02410, 2022 (revised 2024).
-\item\label{ref:vdb} M. van der Boor, S. Borst, and J. van Leeuwaarden, ``Hyper-Scalable JSQ with Sparse Feedback,'' \emph{Proc.\ ACM on Measurement and Analysis of Computing Systems}, 3(1), 2019. \url{https://arxiv.org/abs/1903.02337}
-\end{enumerate}
-
+\bibitem{ref:mitz} M. Mitzenmacher. How Useful Is Old Information? \emph{IEEE Transactions on Parallel and Distributed Systems}, 11(1):6--20, 2000. \href{https://www.eecs.harvard.edu/~michaelm/postscripts/tpds2000.pdf}{Journal version}; \href{https://www.eecs.harvard.edu/~michaelm/NEWWORK/postscripts/oldinfo-jver-submit.pdf}{author manuscript}.
+\bibitem{ref:jiq} Y. Lu, Q. Xie, G. Kliot, A. Geller, J. R. Larus, and A. Greenberg. Join-Idle-Queue: A Novel Load Balancing Algorithm for Dynamically Scalable Web Services. \emph{Performance Evaluation}, 68(11):1056--1071, 2011.
+\bibitem{ref:pot} M. Mitzenmacher. The Power of Two Choices in Randomized Load Balancing. \emph{IEEE Transactions on Parallel and Distributed Systems}, 12(10):1094--1104, 2001.
+\bibitem{ref:md} M. Mitzenmacher and M. Dell'Amico. The Supermarket Model with Known and Predicted Service Times. \emph{IEEE Transactions on Parallel and Distributed Systems}, 2022. \url{https://arxiv.org/abs/1905.12155}.
+\bibitem{ref:gtz} D. Gamarnik, J. N. Tsitsiklis, and M. Zubeldia. Delay, Memory, and Messaging Tradeoffs in Distributed Service Systems. \emph{Stochastic Systems}, 8(1):45--74, 2018.
+\bibitem{ref:lsq} S. Vargaftik, I. Keslassy, and A. Orda. LSQ: Load Balancing in Large-Scale Heterogeneous Systems with Multiple Dispatchers. \emph{IEEE/ACM Transactions on Networking}, 28(3):1186--1198, 2020.
+\bibitem{ref:mu} M. Mitzenmacher and E. Upfal. \emph{Probability and Computing}. Second edition. Cambridge University Press, 2017.
+\bibitem{ref:dahlin} M. Dahlin. Interpreting Stale Load Information. \emph{IEEE Transactions on Parallel and Distributed Systems}, 11(10):1033--1047, 2000.
+\bibitem{ref:mk} G. Mendelson and X. Kuang. Load Balancing Using Sparse Communication. arXiv:2206.02410, 2022 (revised 2024).
+\bibitem{ref:vdb} M. van der Boor, S. Borst, and J. van Leeuwaarden. Hyper-Scalable JSQ with Sparse Feedback. \emph{Proceedings of the ACM on Measurement and Analysis of Computing Systems}, 3(1), 2019. \url{https://arxiv.org/abs/1903.02337}.
+\end{thebibliography}
 \end{document}
+
+%%% Local Variables:
+%%% mode: LaTeX
+%%% TeX-master: t
+%%% End:
