@@ -5,6 +5,7 @@ A policy setting is on the frontier for a metric if no other setting has both
 no more measured messages per job and a strictly lower metric. Settings with a
 queue-growth flag are excluded. Work-aware policies given exact sizes are
 oracles in this model, so they are excluded unless --include-oracle is passed.
+Earlier protocol variants are excluded unless --include-legacy is passed.
 """
 import argparse
 import csv
@@ -13,6 +14,8 @@ from pathlib import Path
 
 SETTING = ("n", "lambda", "dist", "scv", "prediction")
 WORK = {"ll_total", "ll_none", "ll_updated", "ll_error"}
+# Retained in raw data and code, but excluded from current comparisons.
+LEGACY_POLICIES = frozenset({"lsq_sample", "pull"})
 PERIODIC = {"stale2", "record_insert", "ri2", "time_based", "jiq_ri", "ll_total",
             "lsq_sample"}
 
@@ -45,11 +48,15 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("summaries", type=Path, nargs="+")
     p.add_argument("--include-oracle", action="store_true")
+    p.add_argument("--include-legacy", action="store_true",
+                   help="Include earlier protocol variants for historical analysis")
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
     groups = defaultdict(list)
     for path in a.summaries:
         for r in csv.DictReader(path.open()):
+            if not a.include_legacy and r["policy"] in LEGACY_POLICIES:
+                continue
             if not a.include_oracle and r["policy"] in WORK and r["prediction"] == "exact":
                 continue
             groups[tuple(r[k] for k in SETTING)].append(r)

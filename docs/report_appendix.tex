@@ -20,7 +20,7 @@ Study & Pass & Growth & Inconclusive\\\midrule
 \nolinkurl{pull_published} & 286 & 62 & 0\\
 \bottomrule\end{tabular}\end{table}
 
-Across 7,174 configuration labels, 6,942 pass the empirical duration check, 207 show repeated growth, and 25 remain inconclusive at the cap. Some count-only simulations are listed under several prediction labels; those labels reuse the same runs. Current latency figures and frontiers exclude both growth and inconclusive cells. Passing a finite check is not proof of stationarity or stability.
+Across 7,174 configuration labels, 6,942 pass the empirical duration check, 207 show repeated growth, and 25 remain inconclusive at the cap. Some count-only simulations are listed under several prediction labels; those labels reuse the same runs. These counts cover the full saved audit archive, including the two earlier protocol variants. Current latency figures and frontiers exclude those variants as well as growth and inconclusive cells. Passing a finite check is not proof of stationarity or stability.
 
 The growth flag is a check for increasing queues within the measurement window. At each arrival we record the average number of jobs per worker. We flag growth if the average in the last quarter of the window exceeds $1.2$ times the first-quarter average plus $0.2$. This rule detects a persistent increase over the observed window; it does not prove instability. For example, random routing in our model has a stable long-run queue distribution whenever $\lambda<1$ and service sizes have a finite second moment. Each worker is an M/G/1 queue: Poisson arrivals, a general service-time distribution, and one server. Its mean response is
 \[

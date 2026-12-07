@@ -19,14 +19,20 @@ sections in `docs/final_results.tex` and `docs/report_appendix.tex`.
 `scripts/build_final_results.py` regenerates both result files from saved data;
 `scripts/build_report.py` compiles the PDF. Current latency comparisons use
 `results/full/final_reviewed/`, which retains each configuration's latest
-checked duration and explicit `duration_status`. Frontiers exclude both
-repeated growth and results inconclusive at the declared duration cap.
+checked duration and explicit `duration_status`. Final plots and frontiers exclude both
+repeated growth and results inconclusive at the declared duration cap. They also
+exclude the earlier `lsq_sample` (`lsq_prob_one`) and `pull`
+(`pull_suppressed`) variants. Their implementations, manifests, and saved
+measurements remain available for historical reproducibility; no raw rows are
+deleted. Published `lsq_sample_d`, `pull_rcpb`, and `pull_rcpb_c1` remain eligible.
+The atlas index separately records `excluded_legacy_rules`; `omitted_rules`
+counts legacy exclusions plus growing or inconclusive rules.
 Historical CSVs remain unchanged.
 The duration audit covers 7,174 configuration labels: 6,942 pass, 207 show
 repeated finite-window growth, and 25 remain inconclusive at the cap.
 The [plot atlas](results/full/final_reviewed/budget_atlas.pdf) shows current
 mean and p99 budget curves for all 150 workload settings; exact-size work
-oracles are excluded.
+oracles and the two earlier protocol variants are excluded.
 
 The completion work adds:
 
@@ -99,6 +105,11 @@ with identical code/manifest when its checkpoint already exists; fresh
 regenerations can use a new output folder. Simulation journals and executables
 are ignored by Git, while final seed data and summaries are committed.
 
+The frontier script excludes the earlier variants by default. Use
+`--include-legacy` only when intentionally reproducing a historical analysis.
+The complete duration-audit counts still cover all saved configurations,
+including those variants.
+
 To regenerate the final analysis after the duration studies finish:
 
 ```sh
@@ -133,6 +144,7 @@ To audit the completed artifacts without rerunning the studies:
 python3 tests/validate_results.py results/full/final_convergence \
   results/full/pull_published results/full/pull_convergence
 python3 tests/validate_convergence.py
+python3 tests/validate_final_policy_scope.py
 python3 tests/validate_final_artifacts.py
 ```
 
@@ -343,12 +355,13 @@ coverage from the duration outcomes and replication limits.
 on every arrival, without age correction. It charges exactly **d requests + d
 replies = 2d messages/job**. The CSV exposes `probe_requests`, `probe_replies`,
 and `status_messages` and checks their sum. The legacy `lsq_sample` is labeled
-**lsq_prob_one** in new plots: it probes at most one worker, with probability
+**lsq_prob_one** in historical plots: it probes at most one worker, with probability
 `sample_prob`, before routing, for approximately `2p` messages/job. The two
 models are evaluated separately; sparse-budget results from the approximation
 are not attributed to faithful LSQ-Sample(d).
 
-The historical `pull` policy is labeled **pull_suppressed**, a suppressed
+The historical `pull` policy, excluded from final comparisons, is labeled
+**pull_suppressed**, a suppressed
 idle-token variant with capacity N. It stops an idle worker's clock after
 advertising it. The cited RCPB policy continues sending idle reminders, counting
 even duplicates or messages discarded for lack of token memory. Saved pull

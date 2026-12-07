@@ -57,7 +57,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.7,bounded_pareto,16.0,alpha,p99,jiq,0.9998445295865,7.33764854717,0.01773521891208647,20000.0,4000.0,duration_check_pass
 100,0.7,bounded_pareto,16.0,exact,mean,round_robin,0.0,18.29763200686,0.8186908427430475,20000.0,4000.0,duration_check_pass
 100,0.7,bounded_pareto,16.0,exact,mean,pull_rcpb_c1 rate=0.1,0.04293098825642,17.13113776641,0.5520089944577219,20000.0,4000.0,duration_check_pass
-100,0.7,bounded_pareto,16.0,exact,mean,pull_suppressed rate=0.1,0.04297457428096,17.05416727151,0.542814020891797,20000.0,4000.0,duration_check_pass
 100,0.7,bounded_pareto,16.0,exact,mean,pull_rcpb rate=0.1,0.04301201854719,17.002511866349998,0.5401337456617658,20000.0,4000.0,duration_check_pass
 100,0.7,bounded_pareto,16.0,exact,mean,count_report K=18,0.05555649572393,7.324975788273,0.0184315459638776,20000.0,4000.0,duration_check_pass
 100,0.7,bounded_pareto,16.0,exact,mean,count_report K=9,0.11111156938570001,3.923647961069,0.009888790701238437,20000.0,4000.0,duration_check_pass
@@ -261,7 +260,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.7,lognormal,16.0,alpha,p99,ll_total T=2,0.7141596015182,13.81552034974,0.02991478634552552,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,16.0,alpha,p99,jiq,0.9998581657614,12.18273612243,0.01579051276753789,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,16.0,exact,mean,round_robin,0.0,19.38090544981,0.48506736376635534,20000.0,4000.0,duration_check_pass
-100,0.7,lognormal,16.0,exact,mean,pull_suppressed rate=0.1,0.04276416115259,18.77453918933,0.4288890807923339,20000.0,4000.0,duration_check_pass
+100,0.7,lognormal,16.0,exact,mean,pull_rcpb_c1 rate=0.1,0.04286326714503,18.85335515608,0.4310580133253392,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,16.0,exact,mean,pull_rcpb rate=0.1,0.04295353707633,18.68125558603,0.4207572945753198,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,16.0,exact,mean,count_report K=18,0.0555566782414,8.336172220564,0.011914262310758724,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,16.0,exact,mean,count_report K=9,0.1111120129641,4.306601548749001,0.006112031630684879,20000.0,4000.0,duration_check_pass
@@ -270,7 +269,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.7,lognormal,16.0,exact,mean,count_report K=2,0.5000005338949,1.320024776028,0.0019657498649221124,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,16.0,exact,mean,jiq,0.9998581657614,1.000541846567,0.0011493225242486245,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,16.0,exact,p99,round_robin,0.0,229.1189665541,11.350551654868804,20000.0,4000.0,duration_check_pass
-100,0.7,lognormal,16.0,exact,p99,pull_suppressed rate=0.1,0.04276416115259,229.1119099768,12.595196669359666,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,16.0,exact,p99,pull_rcpb rate=0.1,0.04295353707633,226.5930323859,12.7278356644859,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,16.0,exact,p99,count_report K=18,0.0555566782414,52.93569931171,0.1879187810945024,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,16.0,exact,p99,count_report K=9,0.1111120129641,34.80722998905,0.11204331837453836,20000.0,4000.0,duration_check_pass
@@ -365,7 +363,8 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.7,lognormal,64.0,alpha,p99,ll_total T=2,0.7141596015182,18.28898115099,0.048431687469226395,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,64.0,alpha,p99,jiq,0.9998662903116999,14.41190284368,0.025381451773407452,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,64.0,exact,mean,round_robin,0.0,70.44498032508,4.658860741460132,20000.0,4000.0,duration_check_pass
-100,0.7,lognormal,64.0,exact,mean,pull_suppressed rate=0.1,0.04278756427941,64.36694491437,2.2090178761869907,40000.0,8000.0,duration_check_pass
+100,0.7,lognormal,64.0,exact,mean,pull_rcpb_c1 rate=0.1,0.04292088031505,65.21110404795,2.281313536329562,40000.0,8000.0,duration_check_pass
+100,0.7,lognormal,64.0,exact,mean,pull_rcpb rate=0.1,0.04295528178928,65.05517208719,2.2191559662482616,40000.0,8000.0,duration_check_pass
 100,0.7,lognormal,64.0,exact,mean,count_report K=18,0.0555558740024,8.548718690818,0.023233571523388376,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,64.0,exact,mean,count_report K=9,0.1111127268601,4.440558171318,0.011596870500915268,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,64.0,exact,mean,count_report K=5,0.2000017304565,2.646135342294,0.008039808193329279,20000.0,4000.0,duration_check_pass
@@ -374,7 +373,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.7,lognormal,64.0,exact,mean,jiq,0.9998662903116999,1.0049242249656,0.0029924873101981166,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,64.0,exact,mean,jiq_ri T=2,1.714028477518,1.0044852105594,0.0028159929416555957,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,64.0,exact,p99,round_robin,0.0,1061.6236533855001,130.25396828752312,20000.0,4000.0,duration_check_pass
-100,0.7,lognormal,64.0,exact,p99,pull_suppressed rate=0.1,0.04278756427941,1011.6133242142,74.3862886356125,40000.0,8000.0,duration_check_pass
+100,0.7,lognormal,64.0,exact,p99,pull_rcpb_c1 rate=0.1,0.04292088031505,1026.2496534843,76.29875329169404,40000.0,8000.0,duration_check_pass
 100,0.7,lognormal,64.0,exact,p99,count_report K=18,0.0555558740024,74.90080800169,0.24966410569372163,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,64.0,exact,p99,count_report K=9,0.1111127268601,47.60868306381,0.16982826838068335,20000.0,4000.0,duration_check_pass
 100,0.7,lognormal,64.0,exact,p99,count_report K=5,0.2000017304565,32.86984346103,0.10310815993756468,20000.0,4000.0,duration_check_pass
@@ -462,7 +461,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.9,bounded_pareto,16.0,alpha,p99,ll_total T=5,0.2222599137991,9.915969757415,0.058140732839737634,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,16.0,alpha,p99,ll_total T=2,0.5555456327106,8.886588324342,0.03708967781275042,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,16.0,exact,mean,round_robin,0.0,67.19751371183,3.2965869268039225,20000.0,4000.0,duration_check_pass
-100,0.9,bounded_pareto,16.0,exact,mean,pull_suppressed rate=0.1,0.01129460367307,63.2426679906,2.1337011958093663,20000.0,4000.0,duration_check_pass
+100,0.9,bounded_pareto,16.0,exact,mean,pull_rcpb rate=0.1,0.01131089093456,63.58601248094,2.343397331106187,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,16.0,exact,mean,count_report K=18,0.05555543159098,8.006825583934,0.020412692488443403,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,16.0,exact,mean,count_report K=9,0.1111099544883,4.264564162462,0.011110832827152091,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,16.0,exact,mean,count_report K=5,0.1999999731853,2.578741470119,0.008402513071229616,20000.0,4000.0,duration_check_pass
@@ -470,7 +469,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.9,bounded_pareto,16.0,exact,mean,count_report K=2,0.5000026048659,1.379340699011,0.006932208864219197,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,16.0,exact,mean,jiq_ri T=2,1.485788217362,1.282630933389,0.0103824478264353,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,16.0,exact,p99,random,0.0,606.6832324771,13.230432885600319,20000.0,4000.0,duration_check_pass
-100,0.9,bounded_pareto,16.0,exact,p99,pull_suppressed rate=0.1,0.01129460367307,570.3670301725,9.457447279440263,20000.0,4000.0,duration_check_pass
+100,0.9,bounded_pareto,16.0,exact,p99,pull_rcpb rate=0.1,0.01131089093456,577.0338376789,11.870739484132201,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,16.0,exact,p99,count_report K=18,0.05555543159098,41.31714444854,0.19074920478922947,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,16.0,exact,p99,count_report K=9,0.1111099544883,25.38412103389,0.14231523773441773,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,16.0,exact,p99,count_report K=5,0.1999999731853,17.15167637318,0.07498610947717596,20000.0,4000.0,duration_check_pass
@@ -507,7 +506,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.9,bounded_pareto,4.0,alpha,p99,ll_total T=5,0.2222599137991,9.546644001739,0.030920022167254004,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,4.0,alpha,p99,ll_total T=2,0.5555456327106,8.808401187497001,0.02544832122698677,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,4.0,exact,mean,round_robin,0.0,18.73907687406,0.22980085813641601,20000.0,4000.0,duration_check_pass
-100,0.9,bounded_pareto,4.0,exact,mean,pull_suppressed rate=0.5,0.05531675238158,15.169582103829999,0.18046612194862613,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,4.0,exact,mean,count_report K=18,0.05555598367088,7.975827659828,0.008962975029398244,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,4.0,exact,mean,count_report K=9,0.1111121066709,4.237320222455,0.005096033787235707,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,4.0,exact,mean,record_insert T=10,0.1111646741619,3.860534125012,0.014475703603216792,20000.0,4000.0,duration_check_pass
@@ -516,7 +514,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.9,bounded_pareto,4.0,exact,mean,count_report K=2,0.5000023260848,1.343974894497,0.002546131987393403,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,4.0,exact,mean,jiq,0.9352305299338,1.189478859156,0.004611031151921491,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,4.0,exact,p99,round_robin,0.0,116.5958089144,1.853794660626129,20000.0,4000.0,duration_check_pass
-100,0.9,bounded_pareto,4.0,exact,p99,pull_suppressed rate=0.5,0.05531675238158,97.12792852107,1.4856200321869408,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,4.0,exact,p99,count_report K=18,0.05555598367088,37.62885022857,0.09931309495561988,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,4.0,exact,p99,count_report K=9,0.1111121066709,24.31178616989,0.12095850111299489,20000.0,4000.0,duration_check_pass
 100,0.9,bounded_pareto,4.0,exact,p99,count_report K=5,0.2000019169662,16.923754748,0.06188402132263335,20000.0,4000.0,duration_check_pass
@@ -659,8 +656,9 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.9,lognormal,16.0,alpha,p99,ll_total T=5,0.2222599137991,15.906036800879999,0.04255511773550481,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,16.0,alpha,p99,ll_total T=2,0.5555456327106,14.62143447963,0.03862080389835759,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,16.0,exact,mean,round_robin,0.0,71.34339171762,1.604838973345217,20000.0,4000.0,duration_check_pass
-100,0.9,lognormal,16.0,exact,mean,pull_suppressed rate=0.1,0.0111031189473,70.23547905353,1.9443389240333668,20000.0,4000.0,duration_check_pass
-100,0.9,lognormal,16.0,exact,mean,pull_suppressed rate=0.5,0.05515852366708,50.20658426299,1.0990302079678385,20000.0,4000.0,duration_check_pass
+100,0.9,lognormal,16.0,exact,mean,pull_rcpb_c1 rate=0.1,0.011126313690390001,70.77935924342,2.0456999565171006,20000.0,4000.0,duration_check_pass
+100,0.9,lognormal,16.0,exact,mean,pull_rcpb rate=0.1,0.0111450993642,70.47802269086,2.0732678289427424,20000.0,4000.0,duration_check_pass
+100,0.9,lognormal,16.0,exact,mean,pull_rcpb_c1 rate=0.5,0.05549674469123,51.86841714777,1.4515655071667757,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,16.0,exact,mean,count_report K=18,0.05555528906682,8.566871122671,0.01133749851081207,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,16.0,exact,mean,count_report K=9,0.1111122462436,4.56109868756,0.01053481419229947,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,16.0,exact,mean,count_report K=5,0.2000020558397,2.809601848907,0.00811814507824939,20000.0,4000.0,duration_check_pass
@@ -669,8 +667,8 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.9,lognormal,16.0,exact,mean,jiq_ri T=5,1.15592625245,1.5148895238439999,0.013149823655360883,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,16.0,exact,mean,jiq_ri T=2,1.481929603296,1.403639903626,0.011143658352747767,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,16.0,exact,p99,round_robin,0.0,601.8805897156,36.85714752812815,20000.0,4000.0,duration_check_pass
-100,0.9,lognormal,16.0,exact,p99,pull_suppressed rate=0.1,0.0111031189473,575.2149820883,26.961742401068886,20000.0,4000.0,duration_check_pass
-100,0.9,lognormal,16.0,exact,p99,pull_suppressed rate=0.5,0.05515852366708,456.7474270937,18.55708046815733,20000.0,4000.0,duration_check_pass
+100,0.9,lognormal,16.0,exact,p99,pull_rcpb_c1 rate=0.1,0.011126313690390001,585.8636158262,30.976335487741387,20000.0,4000.0,duration_check_pass
+100,0.9,lognormal,16.0,exact,p99,pull_rcpb_c1 rate=0.5,0.05549674469123,477.4053346706,26.503728885413523,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,16.0,exact,p99,count_report K=18,0.05555528906682,53.77757706586,0.1691436693943695,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,16.0,exact,p99,count_report K=9,0.1111122462436,35.90640772017,0.11851217938943923,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,16.0,exact,p99,count_report K=5,0.2000020558397,26.35901030869,0.08928211127448149,20000.0,4000.0,duration_check_pass
@@ -710,7 +708,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.9,lognormal,4.0,alpha,p99,ll_total T=5,0.2222599137991,9.89584508703,0.02095675365584886,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,4.0,alpha,p99,ll_total T=2,0.5555456327106,9.445019177377,0.017113134430027568,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,4.0,exact,mean,round_robin,0.0,18.762641527230002,0.16125677979210937,20000.0,4000.0,duration_check_pass
-100,0.9,lognormal,4.0,exact,mean,pull_suppressed rate=0.5,0.05520305702734,15.368820668469999,0.14139527489017326,20000.0,4000.0,duration_check_pass
+100,0.9,lognormal,4.0,exact,mean,pull_rcpb rate=0.5,0.05547275443123,15.401423489939999,0.14220771218607936,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,4.0,exact,mean,count_report K=18,0.05555494412887,8.312577205713,0.006369035730759247,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,4.0,exact,mean,count_report K=9,0.1111112736428,4.364503497386,0.003499699537322205,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,4.0,exact,mean,count_report K=5,0.2000017777201,2.632022658942,0.0026835394302859457,20000.0,4000.0,duration_check_pass
@@ -719,7 +717,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.9,lognormal,4.0,exact,mean,jiq,0.9348216099326,1.191133546805,0.003704314229573113,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,4.0,exact,mean,jiq_ri T=2,1.489814359298,1.178315722057,0.0031166843473939432,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,4.0,exact,p99,round_robin,0.0,119.6201528304,2.0125819431117624,20000.0,4000.0,duration_check_pass
-100,0.9,lognormal,4.0,exact,p99,pull_suppressed rate=0.5,0.05520305702734,99.0417012368,1.7855280415305976,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,4.0,exact,p99,pull_rcpb rate=0.5,0.05547275443123,98.8920455909,1.53347132648766,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,4.0,exact,p99,count_report K=18,0.05555494412887,33.79756681128,0.06862027653656948,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,4.0,exact,p99,count_report K=9,0.1111112736428,22.35378435863,0.05561982702872989,20000.0,4000.0,duration_check_pass
@@ -763,14 +760,12 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.9,lognormal,64.0,alpha,p99,ll_total T=10,0.1111646741619,26.07504446276,0.1445644728813312,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,64.0,alpha,p99,ll_total T=5,0.2222599137991,22.831295737170002,0.10623943546423907,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,64.0,alpha,p99,ll_total T=2,0.5555456327106,20.13489256571,0.10152579971946049,20000.0,4000.0,duration_check_pass
-100,0.9,lognormal,64.0,exact,mean,pull_suppressed rate=0.5,0.05474906097519,181.4029426009,8.205383987452397,80000.0,16000.0,duration_check_pass
 100,0.9,lognormal,64.0,exact,mean,count_report K=18,0.05555612355421,8.941265915915,0.03677930300357183,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,64.0,exact,mean,count_report K=9,0.1111119693585,4.876985320704,0.029721815980496537,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,64.0,exact,mean,count_report K=5,0.2000021269974,3.124893416442,0.027283384288981232,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,64.0,exact,mean,count_report K=3,0.33333938043760003,2.289174825021,0.027400241468435785,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,64.0,exact,mean,count_report K=2,0.5000101104475,1.903769494801,0.02807356541379343,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,64.0,exact,mean,jiq_ri T=2,1.470227002033,1.8376775100109999,0.03946687915202817,20000.0,4000.0,duration_check_pass
-100,0.9,lognormal,64.0,exact,p99,pull_suppressed rate=0.5,0.05474906097519,2123.234592083,219.57852347577685,80000.0,16000.0,duration_check_pass
 100,0.9,lognormal,64.0,exact,p99,count_report K=18,0.05555612355421,77.94733337371,0.3412340675026853,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,64.0,exact,p99,count_report K=9,0.1111119693585,51.344168841,0.2942313551430011,20000.0,4000.0,duration_check_pass
 100,0.9,lognormal,64.0,exact,p99,count_report K=5,0.2000021269974,37.598438768419996,0.3076500677006178,20000.0,4000.0,duration_check_pass
@@ -806,7 +801,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.95,bounded_pareto,1.0,alpha,p99,ll_updated,1.0000059852693,6.170991943803,0.007155333452218064,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,1.0,exact,mean,round_robin,0.0,10.49569695937,0.06829784437856129,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,1.0,exact,mean,count_report K=18,0.055554780910070004,8.132410221805,0.006719157481282774,20000.0,4000.0,duration_check_pass
-100,0.95,bounded_pareto,1.0,exact,mean,pull_suppressed rate=2,0.1023931472217,6.913677970988,0.04659069699806153,20000.0,4000.0,duration_check_pass
+100,0.95,bounded_pareto,1.0,exact,mean,pull_rcpb_c1 rate=2,0.1048665187233,7.351658354948,0.05061445856802222,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,1.0,exact,mean,pull_rcpb rate=2,0.1049201246886,6.907139857435,0.04841282469332314,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,1.0,exact,mean,record_insert T=10,0.1053131310473,3.447100919717,0.008554279630516404,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,1.0,exact,mean,count_report K=5,0.2000002374724,2.630874290254,0.002540114838393899,20000.0,4000.0,duration_check_pass
@@ -855,8 +850,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.95,bounded_pareto,16.0,alpha,p99,ll_total T=5,0.2105604825,11.07923351302,0.14745776468241698,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,16.0,alpha,p99,ll_total T=2,0.5263025368579,9.845411605729,0.12660242259542318,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,16.0,exact,mean,round_robin,0.0,145.7463045645,3.9998706576343594,80000.0,16000.0,duration_check_pass
-100,0.95,bounded_pareto,16.0,exact,mean,pull_suppressed rate=0.1,0.005331875682893,141.0845580598,3.2332301167662667,80000.0,16000.0,duration_check_pass
-100,0.95,bounded_pareto,16.0,exact,mean,pull_suppressed rate=0.5,0.02706237112395,99.72519630017,1.3868135280098646,40000.0,8000.0,duration_check_pass
+100,0.95,bounded_pareto,16.0,exact,mean,pull_rcpb_c1 rate=0.5,0.02721695528015,100.16488029505,1.709335153966012,40000.0,8000.0,duration_check_pass
 100,0.95,bounded_pareto,16.0,exact,mean,pull_rcpb rate=0.5,0.02724806731937,99.22444755417,1.630522517488162,40000.0,8000.0,duration_check_pass
 100,0.95,bounded_pareto,16.0,exact,mean,count_report K=18,0.05555379476348,8.416461342978,0.04366659629111393,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,16.0,exact,mean,record_insert T=10,0.1053131310473,5.488185737028,0.07370578281587645,20000.0,4000.0,duration_check_pass
@@ -865,8 +859,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.95,bounded_pareto,16.0,exact,mean,count_report K=3,0.3333355896077,2.076453807454,0.03186243775653075,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,16.0,exact,mean,count_report K=2,0.5000002624326,1.708071145976,0.03330604487462613,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,16.0,exact,p99,round_robin,0.0,987.1821629251,32.50125774653098,80000.0,16000.0,duration_check_pass
-100,0.95,bounded_pareto,16.0,exact,p99,pull_suppressed rate=0.1,0.005331875682893,973.3553511585001,33.60234069147715,80000.0,16000.0,duration_check_pass
-100,0.95,bounded_pareto,16.0,exact,p99,pull_suppressed rate=0.5,0.02706237112395,769.5256211574,14.192768473252084,40000.0,8000.0,duration_check_pass
+100,0.95,bounded_pareto,16.0,exact,p99,pull_rcpb_c1 rate=0.5,0.02721695528015,771.8122780895,19.65653225528736,40000.0,8000.0,duration_check_pass
 100,0.95,bounded_pareto,16.0,exact,p99,pull_rcpb rate=0.5,0.02724806731937,767.7902090596,21.48369098378815,40000.0,8000.0,duration_check_pass
 100,0.95,bounded_pareto,16.0,exact,p99,count_report K=18,0.05555379476348,42.65234897631,0.31351747841764227,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,16.0,exact,p99,count_report K=9,0.1111129170676,26.81272770705,0.24632326249515954,20000.0,4000.0,duration_check_pass
@@ -903,7 +896,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.95,bounded_pareto,4.0,alpha,p99,ll_total T=5,0.2105604825,10.29333461385,0.049401065561076145,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,alpha,p99,ll_total T=2,0.5263025368579,9.360256807233,0.040499477271084265,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exact,mean,round_robin,0.0,38.46368378259,0.7046867803032382,20000.0,4000.0,duration_check_pass
-100,0.95,bounded_pareto,4.0,exact,mean,pull_suppressed rate=0.5,0.0263376591834,31.97501178188,0.6363987377408903,20000.0,4000.0,duration_check_pass
+100,0.95,bounded_pareto,4.0,exact,mean,pull_rcpb_c1 rate=0.5,0.02646988189902,32.09872614646,0.6541892524164739,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exact,mean,pull_rcpb rate=0.5,0.02649583157425,31.82375207877,0.6509751000814874,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exact,mean,count_report K=18,0.0555572153626,8.278079788251,0.015391797496894297,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exact,mean,record_insert T=10,0.1053131310473,4.791279410472,0.027803068916051145,20000.0,4000.0,duration_check_pass
@@ -913,7 +906,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.95,bounded_pareto,4.0,exact,mean,count_report K=2,0.5000061823218,1.553498968538,0.00939017013596143,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exact,mean,jiq_ri T=2,1.29657711349,1.531737809045,0.012192663784192705,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exact,p99,round_robin,0.0,207.9892584168,6.7802972267115456,20000.0,4000.0,duration_check_pass
-100,0.95,bounded_pareto,4.0,exact,p99,pull_suppressed rate=0.5,0.0263376591834,176.256826776,3.68117055731408,20000.0,4000.0,duration_check_pass
+100,0.95,bounded_pareto,4.0,exact,p99,pull_rcpb_c1 rate=0.5,0.02646988189902,176.6001605155,5.014860044354517,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exact,p99,pull_rcpb rate=0.5,0.02649583157425,174.7906416073,3.8317011794429963,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exact,p99,count_report K=18,0.0555572153626,38.22623796669,0.1648287252868863,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exact,p99,record_insert T=10,0.1053131310473,36.753137330230004,0.19949056822914038,20000.0,4000.0,duration_check_pass
@@ -922,7 +915,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.95,bounded_pareto,4.0,exact,p99,count_report K=3,0.333335789552,13.94619087929,0.07067599255024384,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exact,p99,count_report K=2,0.5000061823218,12.05023518327,0.07469132723148,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exp,mean,ll_none,0.0,35.54635607916,0.8115374387758699,20000.0,4000.0,duration_check_pass
-100,0.95,bounded_pareto,4.0,exp,mean,pull_suppressed rate=0.5,0.0263376591834,31.97501178188,0.6363987377408903,20000.0,4000.0,duration_check_pass
+100,0.95,bounded_pareto,4.0,exp,mean,pull_rcpb_c1 rate=0.5,0.02646988189902,32.09872614646,0.6541892524164739,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exp,mean,pull_rcpb rate=0.5,0.02649583157425,31.82375207877,0.6509751000814874,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exp,mean,ll_error e=4,0.04235995917336,5.2103882882959995,0.030253024575381145,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exp,mean,ll_error e=2,0.1024533360377,4.038421430204,0.024479904545194883,20000.0,4000.0,duration_check_pass
@@ -931,7 +924,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.95,bounded_pareto,4.0,exp,mean,count_report K=2,0.5000061823218,1.553498968538,0.00939017013596143,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exp,mean,jiq_ri T=2,1.29657711349,1.531737809045,0.012192663784192705,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exp,p99,ll_none,0.0,180.62021936440001,9.580156978020577,20000.0,4000.0,duration_check_pass
-100,0.95,bounded_pareto,4.0,exp,p99,pull_suppressed rate=0.5,0.0263376591834,176.256826776,3.68117055731408,20000.0,4000.0,duration_check_pass
+100,0.95,bounded_pareto,4.0,exp,p99,pull_rcpb_c1 rate=0.5,0.02646988189902,176.6001605155,5.014860044354517,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exp,p99,pull_rcpb rate=0.5,0.02649583157425,174.7906416073,3.8317011794429963,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exp,p99,ll_error e=4,0.04235995917336,36.29604437932,0.3098615336694241,20000.0,4000.0,duration_check_pass
 100,0.95,bounded_pareto,4.0,exp,p99,ll_error e=2,0.1024533360377,34.15135446398,0.29080913872484104,20000.0,4000.0,duration_check_pass
@@ -1022,7 +1015,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.95,lognormal,1.0,alpha,p99,ll_updated,1.000001396645,5.354870865683,0.0064034843860045,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,1.0,exact,mean,round_robin,0.0,10.251489742493,0.09024771995894793,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,1.0,exact,mean,count_report K=18,0.05555477911759,8.230152582554,0.003666727685333549,20000.0,4000.0,duration_check_pass
-100,0.95,lognormal,1.0,exact,mean,pull_suppressed rate=2,0.10280173081877,6.900155557654,0.04976599175172329,20000.0,4000.0,duration_check_pass
+100,0.95,lognormal,1.0,exact,mean,pull_rcpb_c1 rate=2,0.1052395531546,7.324918495408,0.05847186628905692,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,1.0,exact,mean,pull_rcpb rate=2,0.1052942195208,6.880078037675,0.050891023966203805,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,1.0,exact,mean,record_insert T=10,0.1053131310473,3.659966268376,0.00904525171789604,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,1.0,exact,mean,count_report K=5,0.2000008969849,2.646726884826,0.002595775943904619,20000.0,4000.0,duration_check_pass
@@ -1068,8 +1061,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.95,lognormal,16.0,alpha,p99,ll_total T=5,0.2105604825,17.68996394256,0.15868762844595719,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,16.0,alpha,p99,ll_total T=2,0.5263025368579,16.11798674048,0.13130407130373137,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,16.0,exact,mean,round_robin,0.0,151.27134487360001,2.559977260938465,80000.0,16000.0,duration_check_pass
-100,0.95,lognormal,16.0,exact,mean,pull_suppressed rate=0.1,0.005224815689939,148.4148366959,3.4100165797945885,80000.0,16000.0,duration_check_pass
-100,0.95,lognormal,16.0,exact,mean,pull_suppressed rate=0.5,0.02646557241361,107.44792990821,2.477587269624188,40000.0,8000.0,duration_check_pass
 100,0.95,lognormal,16.0,exact,mean,pull_rcpb rate=0.5,0.02662168222753,107.1495326111,2.470932050879785,40000.0,8000.0,duration_check_pass
 100,0.95,lognormal,16.0,exact,mean,count_report K=18,0.055555963899229996,9.053736742182,0.041058023200130224,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,16.0,exact,mean,count_report K=9,0.1111143663437,5.064895580982,0.04026127341440185,20000.0,4000.0,duration_check_pass
@@ -1077,8 +1068,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.95,lognormal,16.0,exact,mean,count_report K=3,0.3333422440769,2.5111574163170003,0.035127858657001396,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,16.0,exact,mean,count_report K=2,0.5000156611345,2.148858247322,0.03881483529316456,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,16.0,exact,p99,round_robin,0.0,968.1386222625999,23.043767627692915,80000.0,16000.0,duration_check_pass
-100,0.95,lognormal,16.0,exact,p99,pull_suppressed rate=0.1,0.005224815689939,960.2539784272001,51.489434362168794,80000.0,16000.0,duration_check_pass
-100,0.95,lognormal,16.0,exact,p99,pull_suppressed rate=0.5,0.02646557241361,818.7481825414,41.1237444386001,40000.0,8000.0,duration_check_pass
 100,0.95,lognormal,16.0,exact,p99,pull_rcpb rate=0.5,0.02662168222753,810.7447607304,43.89682861833949,40000.0,8000.0,duration_check_pass
 100,0.95,lognormal,16.0,exact,p99,count_report K=18,0.055555963899229996,55.58550156305,0.20743912081621727,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,16.0,exact,p99,count_report K=9,0.1111143663437,38.55873758815,0.26254970218430573,20000.0,4000.0,duration_check_pass
@@ -1113,7 +1102,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.95,lognormal,4.0,alpha,p99,ll_total T=5,0.2105604825,10.630840319859999,0.030134583628252186,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,alpha,p99,ll_total T=2,0.5263025368579,10.007079641442,0.026021373892556526,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exact,mean,round_robin,0.0,38.21462082399,0.4689790076240792,20000.0,4000.0,duration_check_pass
-100,0.95,lognormal,4.0,exact,mean,pull_suppressed rate=0.5,0.02626145356552,32.32454542344,0.4931266218310311,20000.0,4000.0,duration_check_pass
+100,0.95,lognormal,4.0,exact,mean,pull_rcpb rate=0.5,0.02639452934935,32.339813528629996,0.4440189450871004,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exact,mean,count_report K=18,0.05555635948205,8.523920454668,0.012222521380336368,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exact,mean,record_insert T=10,0.1053131310473,6.409054551207,0.028747766819473053,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exact,mean,count_report K=9,0.1111108129581,4.583875801327,0.00978829861325767,20000.0,4000.0,duration_check_pass
@@ -1122,7 +1111,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.95,lognormal,4.0,exact,mean,count_report K=2,0.5000010636209999,1.6624754706459999,0.008103102468286251,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exact,mean,jiq_ri T=2,1.312706893276,1.551366284577,0.010774227966953055,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exact,p99,round_robin,0.0,206.2847396716,6.367035903666282,20000.0,4000.0,duration_check_pass
-100,0.95,lognormal,4.0,exact,p99,pull_suppressed rate=0.5,0.02626145356552,186.4687430939,5.802633763236802,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exact,p99,pull_rcpb rate=0.5,0.02639452934935,186.3497871246,5.268604850065348,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exact,p99,count_report K=18,0.05555635948205,34.1513742079,0.06557957488277454,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exact,p99,record_insert T=10,0.1053131310473,32.71779209215,0.15628173441330673,20000.0,4000.0,duration_check_pass
@@ -1131,7 +1119,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 100,0.95,lognormal,4.0,exact,p99,count_report K=3,0.3333361903604,14.06516221017,0.04113086246772124,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exact,p99,count_report K=2,0.5000010636209999,12.56536354315,0.04776443985192066,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exp,mean,ll_none,0.0,37.50101681113,0.5120678741378494,20000.0,4000.0,duration_check_pass
-100,0.95,lognormal,4.0,exp,mean,pull_suppressed rate=0.5,0.02626145356552,32.32454542344,0.4931266218310311,20000.0,4000.0,duration_check_pass
+100,0.95,lognormal,4.0,exp,mean,pull_rcpb rate=0.5,0.02639452934935,32.339813528629996,0.4440189450871004,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exp,mean,ll_error e=4,0.05206662751237,5.302375626411,0.021182719358375072,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exp,mean,ll_error e=2,0.1100421434176,4.024385503977999,0.01679639163074617,20000.0,4000.0,duration_check_pass
 100,0.95,lognormal,4.0,exp,mean,ll_error e=1,0.1998026307355,3.338164987934,0.012665155617969694,20000.0,4000.0,duration_check_pass
@@ -1239,7 +1227,8 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.7,bounded_pareto,16.0,alpha,p99,ll_total T=5,0.285841485713,9.121377637861,0.04780447178646017,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,16.0,alpha,p99,ll_total T=2,0.7144697679441,8.412513229407999,0.029592389566939815,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,16.0,exact,mean,round_robin,0.0,18.22034634279,1.0866002484180926,20000.0,4000.0,duration_check_pass
-32,0.7,bounded_pareto,16.0,exact,mean,pull_suppressed rate=0.1,0.04284947197733,17.10375320808,0.8754805535176012,20000.0,4000.0,duration_check_pass
+32,0.7,bounded_pareto,16.0,exact,mean,pull_rcpb_c1 rate=0.1,0.04287000935609,17.48158296397,0.8734626247772663,20000.0,4000.0,duration_check_pass
+32,0.7,bounded_pareto,16.0,exact,mean,pull_rcpb rate=0.1,0.04293421146207,17.2434257137,0.8454267320311712,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,16.0,exact,mean,count_report K=18,0.05555911729318,6.191426952951,0.021452168897289167,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,16.0,exact,mean,count_report K=9,0.1111146162303,3.446847816608,0.0163345194627364,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,16.0,exact,mean,record_insert T=10,0.1429653916358,2.818367142613,0.029849561002732575,20000.0,4000.0,duration_check_pass
@@ -1249,7 +1238,8 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.7,bounded_pareto,16.0,exact,mean,jiq,0.9834875813293,1.135234688469,0.011936783297958888,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,16.0,exact,mean,jiq_ri T=2,1.698137014676,1.101335725934,0.006183228718510637,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,16.0,exact,p99,random,0.0,309.4208394269,22.5394332864667,20000.0,4000.0,duration_check_pass
-32,0.7,bounded_pareto,16.0,exact,p99,pull_suppressed rate=0.1,0.04284947197733,283.5032179552,20.346387627864363,20000.0,4000.0,duration_check_pass
+32,0.7,bounded_pareto,16.0,exact,p99,pull_rcpb_c1 rate=0.1,0.04287000935609,294.337461515,21.536999123353752,20000.0,4000.0,duration_check_pass
+32,0.7,bounded_pareto,16.0,exact,p99,pull_rcpb rate=0.1,0.04293421146207,289.58762165999997,21.035216365769962,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,16.0,exact,p99,count_report K=18,0.05555911729318,38.54200907501,0.4043674109545575,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,16.0,exact,p99,count_report K=9,0.1111146162303,23.84011672277,0.23054588142927562,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,16.0,exact,p99,count_report K=5,0.1999972576863,16.12811013128,0.06845126403008951,20000.0,4000.0,duration_check_pass
@@ -1340,7 +1330,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.7,bounded_pareto,64.0,alpha,p99,ll_total T=5,0.285841485713,9.010737503126,0.050676417978053036,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,64.0,alpha,p99,ll_total T=2,0.7144697679441,8.307755499234,0.032018930771190744,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,64.0,exact,mean,random,0.0,60.78516207003,8.744739520649878,80000.0,16000.0,duration_check_pass
-32,0.7,bounded_pareto,64.0,exact,mean,pull_suppressed rate=0.1,0.04309910177445,53.61363677157,7.919741850031224,80000.0,16000.0,duration_check_pass
 32,0.7,bounded_pareto,64.0,exact,mean,count_report K=18,0.05555159415522,6.255640719968,0.08272615722096514,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,64.0,exact,mean,count_report K=9,0.1111073698203,3.481637258247,0.040960384986194934,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,64.0,exact,mean,record_insert T=10,0.1429653916358,2.95147012506,0.07815293811782449,20000.0,4000.0,duration_check_pass
@@ -1350,7 +1339,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.7,bounded_pareto,64.0,exact,mean,jiq_ri T=5,1.270151817122,1.203115678336,0.030686733787674288,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,64.0,exact,mean,jiq_ri T=2,1.697796836324,1.1301216729649999,0.02165785534418542,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,64.0,exact,p99,random,0.0,1521.5932131333,269.1888313093265,80000.0,16000.0,duration_check_pass
-32,0.7,bounded_pareto,64.0,exact,p99,pull_suppressed rate=0.1,0.04309910177445,1324.9601050142,233.45041842089847,80000.0,16000.0,duration_check_pass
 32,0.7,bounded_pareto,64.0,exact,p99,count_report K=18,0.05555159415522,38.224723248720004,0.44783533900423395,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,64.0,exact,p99,count_report K=9,0.1111073698203,23.36727590663,0.1939422789642904,20000.0,4000.0,duration_check_pass
 32,0.7,bounded_pareto,64.0,exact,p99,count_report K=5,0.1999969879459,15.954386950409999,0.09955075860376619,20000.0,4000.0,duration_check_pass
@@ -1558,7 +1546,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.7,lognormal,64.0,alpha,p99,ll_total T=2,0.7144697679441,18.48404591099,0.1345807896790786,20000.0,4000.0,duration_check_pass
 32,0.7,lognormal,64.0,alpha,p99,jiq_ri T=2,1.696065688944,18.38624366104,0.3118500829021458,20000.0,4000.0,duration_check_pass
 32,0.7,lognormal,64.0,exact,mean,round_robin,0.0,69.43100225145,7.877076332581457,40000.0,8000.0,duration_check_pass
-32,0.7,lognormal,64.0,exact,mean,pull_suppressed rate=0.1,0.04250589707399,67.06679830501,3.1291902948718398,80000.0,16000.0,duration_check_pass
 32,0.7,lognormal,64.0,exact,mean,pull_rcpb rate=0.1,0.04250743353086,64.12601231093,7.278654072982633,40000.0,8000.0,duration_check_pass
 32,0.7,lognormal,64.0,exact,mean,count_report K=18,0.05555298482095,7.929251283565,0.054137408042194704,20000.0,4000.0,duration_check_pass
 32,0.7,lognormal,64.0,exact,mean,count_report K=9,0.1111123830169,4.309514738441,0.032701010629800374,20000.0,4000.0,duration_check_pass
@@ -1993,7 +1980,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.9,lognormal,64.0,alpha,p99,ll_total T=5,0.2223056945353,30.57127587948,1.5331365995063335,20000.0,4000.0,duration_check_pass
 32,0.9,lognormal,64.0,alpha,p99,ll_total T=2,0.5556600630982,28.63504566549,1.5055615500135322,20000.0,4000.0,duration_check_pass
 32,0.9,lognormal,64.0,exact,mean,round_robin,0.0,266.36720778480003,9.78153676279061,80000.0,16000.0,duration_check_pass
-32,0.9,lognormal,64.0,exact,mean,pull_suppressed rate=0.1,0.011150796839157,256.496029122,9.20297914007054,80000.0,16000.0,duration_check_pass
 32,0.9,lognormal,64.0,exact,mean,msr_et K=18,0.02415173854391,19.283871195859998,0.4157189648669917,20000.0,4000.0,duration_check_pass
 32,0.9,lognormal,64.0,exact,mean,count_report K=18,0.05555223948654,10.196413801669,0.2975074973015369,20000.0,4000.0,duration_check_pass
 32,0.9,lognormal,64.0,exact,mean,count_report K=9,0.1111055620967,6.611991925103,0.3011865421831598,20000.0,4000.0,duration_check_pass
@@ -2079,8 +2065,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.95,bounded_pareto,16.0,alpha,p99,ll_total T=10,0.1053527620505,20.25439481894,1.5540119519483275,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,16.0,alpha,p99,ll_total T=5,0.2106397197524,19.02153384143,1.6366861254481526,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,16.0,alpha,p99,ll_total T=2,0.526500592858,18.06254927743,1.6666443073501525,20000.0,4000.0,duration_check_pass
-32,0.95,bounded_pareto,16.0,exact,mean,pull_suppressed rate=0.1,0.005383166027783,135.9770594051,4.851150638874214,80000.0,16000.0,duration_check_pass
-32,0.95,bounded_pareto,16.0,exact,mean,pull_suppressed rate=0.5,0.02698939697816,94.61941965577,6.453918545785217,40000.0,8000.0,duration_check_pass
 32,0.95,bounded_pareto,16.0,exact,mean,pull_rcpb rate=0.5,0.02732370195904,93.73209099089999,6.305930535407744,40000.0,8000.0,duration_check_pass
 32,0.95,bounded_pareto,16.0,exact,mean,count_report K=18,0.0555580966918,8.935452172862,0.2686448833655871,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,16.0,exact,mean,record_insert T=10,0.1053527620505,6.748215129072,0.2970175650582176,20000.0,4000.0,duration_check_pass
@@ -2088,8 +2072,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.95,bounded_pareto,16.0,exact,mean,count_report K=5,0.2000010300269,4.246558131261,0.24865076404195147,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,16.0,exact,mean,count_report K=3,0.3333312863185,3.595077161273,0.25726658443650524,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,16.0,exact,mean,count_report K=2,0.4999989841434,3.290518948174,0.2531757146453115,20000.0,4000.0,duration_check_pass
-32,0.95,bounded_pareto,16.0,exact,p99,pull_suppressed rate=0.1,0.005383166027783,945.3801767243,50.508752959432066,80000.0,16000.0,duration_check_pass
-32,0.95,bounded_pareto,16.0,exact,p99,pull_suppressed rate=0.5,0.02698939697816,713.9813735729999,48.400375138746774,40000.0,8000.0,duration_check_pass
 32,0.95,bounded_pareto,16.0,exact,p99,pull_rcpb rate=0.5,0.02732370195904,700.1496081874,41.41627151364684,40000.0,8000.0,duration_check_pass
 32,0.95,bounded_pareto,16.0,exact,p99,count_report K=18,0.0555580966918,48.45258945261,1.5873443212405942,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,16.0,exact,p99,count_report K=9,0.1111139268443,34.73946179922,1.6088721514446502,20000.0,4000.0,duration_check_pass
@@ -2127,7 +2109,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.95,bounded_pareto,4.0,alpha,p99,ll_total T=5,0.2106397197524,12.46670029259,0.3026795863018647,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,alpha,p99,ll_total T=2,0.526500592858,11.63547550614,0.31665544419813646,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exact,mean,round_robin,0.0,38.092546541349996,1.2018430795778143,20000.0,4000.0,duration_check_pass
-32,0.95,bounded_pareto,4.0,exact,mean,pull_suppressed rate=0.5,0.02621014850645,32.404693167350004,1.0984539187184923,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exact,mean,pull_rcpb rate=0.5,0.02667272506417,32.14625889244,1.0468203802029674,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exact,mean,count_report K=18,0.05555501357706,7.982073984702,0.05543096996168961,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exact,mean,record_insert T=10,0.1053527620505,5.315052627481,0.06354280840175983,20000.0,4000.0,duration_check_pass
@@ -2136,7 +2117,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.95,bounded_pareto,4.0,exact,mean,count_report K=3,0.3333370411483,2.635895187729,0.04815793404070868,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exact,mean,count_report K=2,0.5000082340456999,2.342010245192,0.049373078178504066,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exact,p99,round_robin,0.0,207.469704563,10.318801365605076,20000.0,4000.0,duration_check_pass
-32,0.95,bounded_pareto,4.0,exact,p99,pull_suppressed rate=0.5,0.02621014850645,175.6599476991,10.310803242458144,20000.0,4000.0,duration_check_pass
+32,0.95,bounded_pareto,4.0,exact,p99,pull_rcpb rate=0.5,0.02667272506417,175.9733618528,10.092424094938261,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exact,p99,count_report K=18,0.05555501357706,38.79100761345,0.34192643053723465,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exact,p99,record_insert T=10,0.1053527620505,38.54102831126,0.4462085421315343,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exact,p99,count_report K=9,0.1111170056243,27.4077491458,0.35250733559853276,20000.0,4000.0,duration_check_pass
@@ -2144,7 +2125,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.95,bounded_pareto,4.0,exact,p99,count_report K=3,0.3333370411483,18.82056125184,0.35171556165333523,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exact,p99,count_report K=2,0.5000082340456999,17.48801580904,0.36942936697591344,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exp,mean,ll_none,0.0,35.92256020078,1.3342581335104906,20000.0,4000.0,duration_check_pass
-32,0.95,bounded_pareto,4.0,exp,mean,pull_suppressed rate=0.5,0.02621014850645,32.404693167350004,1.0984539187184923,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exp,mean,pull_rcpb rate=0.5,0.02667272506417,32.14625889244,1.0468203802029674,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exp,mean,ll_error e=4,0.04178164224744,5.563909494294,0.062185756067314385,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exp,mean,ll_error e=2,0.10008405645980001,4.467071204113,0.058969191598066587,20000.0,4000.0,duration_check_pass
@@ -2152,7 +2132,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.95,bounded_pareto,4.0,exp,mean,count_report K=3,0.3333370411483,2.635895187729,0.04815793404070868,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exp,mean,count_report K=2,0.5000082340456999,2.342010245192,0.049373078178504066,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exp,p99,ll_none,0.0,179.72213908,11.008450264131874,20000.0,4000.0,duration_check_pass
-32,0.95,bounded_pareto,4.0,exp,p99,pull_suppressed rate=0.5,0.02621014850645,175.6599476991,10.310803242458144,20000.0,4000.0,duration_check_pass
+32,0.95,bounded_pareto,4.0,exp,p99,pull_rcpb rate=0.5,0.02667272506417,175.9733618528,10.092424094938261,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exp,p99,ll_error e=4,0.04178164224744,36.23362571145,0.5915247097546937,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exp,p99,ll_error e=2,0.10008405645980001,33.94356766823,0.5003248803220972,20000.0,4000.0,duration_check_pass
 32,0.95,bounded_pareto,4.0,exp,p99,ll_total T=10,0.1053527620505,29.68072378255,0.4999101329419206,20000.0,4000.0,duration_check_pass
@@ -2230,7 +2210,6 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.95,lognormal,1.0,alpha,p99,ll_updated,0.9999874501248001,6.051489941583,0.04246732312744023,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,1.0,exact,mean,round_robin,0.0,10.430918008572,0.13161573839717444,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,1.0,exact,mean,count_report K=18,0.05555459607649,7.50435145455,0.015132082976135252,20000.0,4000.0,duration_check_pass
-32,0.95,lognormal,1.0,exact,mean,pull_suppressed rate=2,0.0985535172308,7.35554699538,0.09587381302600992,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,1.0,exact,mean,record_insert T=10,0.1053527620505,3.855347584826,0.017787646268688784,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,1.0,exact,mean,count_report K=5,0.2000024661051,2.805022654363,0.008998697132178582,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,1.0,exact,mean,count_report K=3,0.3333290180645,2.117279831318,0.008810312657658482,20000.0,4000.0,duration_check_pass
@@ -2275,15 +2254,15 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.95,lognormal,16.0,alpha,p99,ll_total T=2,0.526500592858,24.3435148646,1.231642129034552,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,16.0,exact,mean,round_robin,0.0,145.999384432,7.646774988912027,40000.0,8000.0,duration_check_pass
 32,0.95,lognormal,16.0,exact,mean,pull_rcpb_c1 rate=0.1,0.0054365094249489996,137.0142398118,6.727825035309104,40000.0,8000.0,duration_check_pass
-32,0.95,lognormal,16.0,exact,mean,pull_suppressed rate=0.1,0.00544986500664,136.8266343926,6.6529206995879475,40000.0,8000.0,duration_check_pass
-32,0.95,lognormal,16.0,exact,mean,pull_suppressed rate=0.5,0.02645497595922,103.72722763596,5.118268261119892,40000.0,8000.0,duration_check_pass
+32,0.95,lognormal,16.0,exact,mean,pull_rcpb rate=0.5,0.02693876984484,104.80368781598,5.445905604615812,40000.0,8000.0,duration_check_pass
+32,0.95,lognormal,16.0,exact,mean,pull_rcpb_c1 rate=0.5,0.02699188368925,104.27004626025,5.84548703226084,40000.0,8000.0,duration_check_pass
 32,0.95,lognormal,16.0,exact,mean,count_report K=18,0.05555583175772,10.369342653857,0.24485221219609238,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,16.0,exact,mean,count_report K=9,0.1111196716938,6.863270838977,0.2442484587953845,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,16.0,exact,mean,count_report K=5,0.2000110941258,5.338661732929,0.22788875372956874,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,16.0,exact,mean,count_report K=3,0.33335099514350003,4.658812561963,0.2382780034607379,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,16.0,exact,mean,count_report K=2,0.5000225712839,4.3620544065210005,0.23993146115067346,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,16.0,exact,p99,round_robin,0.0,928.0530802162,74.30992680672794,40000.0,8000.0,duration_check_pass
-32,0.95,lognormal,16.0,exact,p99,pull_suppressed rate=0.5,0.02645497595922,814.6513277983,94.8604402781363,40000.0,8000.0,duration_check_pass
+32,0.95,lognormal,16.0,exact,p99,pull_rcpb rate=0.5,0.02693876984484,831.3024623478,85.87241230584837,40000.0,8000.0,duration_check_pass
 32,0.95,lognormal,16.0,exact,p99,pull_rcpb_c1 rate=0.5,0.02699188368925,804.5557272726,98.09943315348337,40000.0,8000.0,duration_check_pass
 32,0.95,lognormal,16.0,exact,p99,count_report K=18,0.05555583175772,63.59406670338,1.2757552298231667,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,16.0,exact,p99,count_report K=9,0.1111196716938,49.96395104587,1.4787260921284482,20000.0,4000.0,duration_check_pass
@@ -2291,7 +2270,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.95,lognormal,16.0,exact,p99,count_report K=3,0.33335099514350003,40.69909832411,1.5998419049590469,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,16.0,exact,p99,count_report K=2,0.5000225712839,39.54268173254,1.695063450744583,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,16.0,exp,mean,ll_none,0.0,104.35703248166999,5.3704613429618755,40000.0,8000.0,duration_check_pass
-32,0.95,lognormal,16.0,exp,mean,pull_suppressed rate=0.5,0.02645497595922,103.72722763596,5.118268261119892,40000.0,8000.0,duration_check_pass
+32,0.95,lognormal,16.0,exp,mean,pull_rcpb_c1 rate=0.5,0.02699188368925,104.27004626025,5.84548703226084,40000.0,8000.0,duration_check_pass
 32,0.95,lognormal,16.0,exp,mean,ll_error e=4,0.04587830917642,9.85374391499,0.3054676104649029,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,16.0,exp,mean,ll_error e=2,0.08780228911765,8.721240447338,0.30977315652997406,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,16.0,exp,mean,count_report K=9,0.1111196716938,6.863270838977,0.2442484587953845,20000.0,4000.0,duration_check_pass
@@ -2319,7 +2298,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.95,lognormal,4.0,alpha,p99,ll_total T=5,0.2106397197524,12.41599300201,0.18451370039919335,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,alpha,p99,ll_total T=2,0.526500592858,11.81166684763,0.19162424534996328,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exact,mean,round_robin,0.0,38.88701557789,0.826024549860341,20000.0,4000.0,duration_check_pass
-32,0.95,lognormal,4.0,exact,mean,pull_suppressed rate=0.5,0.02604674312191,31.91672293829,0.8495203069695595,20000.0,4000.0,duration_check_pass
+32,0.95,lognormal,4.0,exact,mean,pull_rcpb_c1 rate=0.5,0.02645684483606,32.2348683586,0.80604386325373,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exact,mean,pull_rcpb rate=0.5,0.02655791016397,31.816349266419998,0.9149360228069362,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exact,mean,count_report K=18,0.05555603738331,8.368090367489,0.04685433911713073,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exact,mean,record_insert T=10,0.1053527620505,6.856667306074,0.06310593694048548,20000.0,4000.0,duration_check_pass
@@ -2329,7 +2308,8 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.95,lognormal,4.0,exact,mean,count_report K=2,0.4999919741019,2.469133806845,0.040594034573556086,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exact,p99,round_robin,0.0,209.7571880474,4.141390827325648,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exact,p99,pull_rcpb rate=0.1,0.005281586836986,207.2420686883,8.375741305905319,20000.0,4000.0,duration_check_pass
-32,0.95,lognormal,4.0,exact,p99,pull_suppressed rate=0.5,0.02604674312191,169.7434009752,6.940245115342368,20000.0,4000.0,duration_check_pass
+32,0.95,lognormal,4.0,exact,p99,pull_rcpb_c1 rate=0.5,0.02645684483606,171.7093588859,6.292093131366264,20000.0,4000.0,duration_check_pass
+32,0.95,lognormal,4.0,exact,p99,pull_rcpb rate=0.5,0.02655791016397,169.9133741074,8.114880969646263,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exact,p99,count_report K=18,0.05555603738331,34.4770372985,0.18191341237212874,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exact,p99,record_insert T=10,0.1053527620505,34.31756832059,0.29282983898618936,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exact,p99,count_report K=9,0.1111087772355,24.65958930085,0.18492943799994263,20000.0,4000.0,duration_check_pass
@@ -2337,7 +2317,7 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.95,lognormal,4.0,exact,p99,count_report K=3,0.3333246927459,17.79744890779,0.22167714950082953,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exact,p99,count_report K=2,0.4999919741019,16.71963336291,0.23305120753348266,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exp,mean,ll_none,0.0,37.64609610813,0.7519237989059963,20000.0,4000.0,duration_check_pass
-32,0.95,lognormal,4.0,exp,mean,pull_suppressed rate=0.5,0.02604674312191,31.91672293829,0.8495203069695595,20000.0,4000.0,duration_check_pass
+32,0.95,lognormal,4.0,exp,mean,pull_rcpb_c1 rate=0.5,0.02645684483606,32.2348683586,0.80604386325373,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exp,mean,pull_rcpb rate=0.5,0.02655791016397,31.816349266419998,0.9149360228069362,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exp,mean,ll_error e=4,0.050701983062639996,5.612355585112,0.056668441941562744,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exp,mean,ll_error e=2,0.10765421863079999,4.434451750901,0.05399692383529523,20000.0,4000.0,duration_check_pass
@@ -2346,7 +2326,8 @@ n,lambda,dist,scv,prediction,metric,rule,messages_per_job,value,se,horizon,warm,
 32,0.95,lognormal,4.0,exp,mean,count_report K=3,0.3333246927459,2.777882813472,0.04241934084184494,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exp,mean,count_report K=2,0.4999919741019,2.469133806845,0.040594034573556086,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exp,p99,ll_none,0.0,184.4060949926,8.588913636728899,20000.0,4000.0,duration_check_pass
-32,0.95,lognormal,4.0,exp,p99,pull_suppressed rate=0.5,0.02604674312191,169.7434009752,6.940245115342368,20000.0,4000.0,duration_check_pass
+32,0.95,lognormal,4.0,exp,p99,pull_rcpb_c1 rate=0.5,0.02645684483606,171.7093588859,6.292093131366264,20000.0,4000.0,duration_check_pass
+32,0.95,lognormal,4.0,exp,p99,pull_rcpb rate=0.5,0.02655791016397,169.9133741074,8.114880969646263,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exp,p99,ll_error e=4,0.050701983062639996,29.26602770296,0.3902673599653821,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exp,p99,ll_error e=2,0.10765421863079999,26.9495879416,0.34002649281208247,20000.0,4000.0,duration_check_pass
 32,0.95,lognormal,4.0,exp,p99,count_report K=9,0.1111087772355,24.65958930085,0.18492943799994263,20000.0,4000.0,duration_check_pass

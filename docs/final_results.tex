@@ -75,7 +75,7 @@ LSQ-Sample(4) & 8.000 & $1.55\pm0.00$ & $6.09\pm0.01$\\
 Periodic record insert, nominal cost 8 & 7.998 & $1.26\pm0.00$ & $5.48\pm0.02$\\
 \bottomrule\end{tabular}\end{table}
 
-Table~\ref{tab:lsq} compares LSQ-Sample($d$) with periodic record insert at the same nominal message budgets. Periodic record insert has lower mean and p99 in all three listed comparisons. This result concerns the tested single-dispatcher model, not the original LSQ paper's more general setting. Since each sample costs a request and a reply, faithful LSQ-Sample($d$) with integer $d\ge1$ cannot operate below two messages per job. The separately labeled one-worker probabilistic approximation can reach lower budgets, but it is a different policy. Small differences from the nominal periodic costs come from the actual numbers of arrivals and reports.
+Table~\ref{tab:lsq} compares LSQ-Sample($d$) with periodic record insert at the same nominal message budgets. Periodic record insert has lower mean and p99 in all three listed comparisons. This result concerns the tested single-dispatcher model, not the original LSQ paper's more general setting. Since each sample costs a request and a reply, faithful LSQ-Sample($d$) with integer $d\ge1$ cannot operate below two messages per job. The earlier one-worker probabilistic approximation can reach lower budgets, but it is a different policy retained in the historical data and excluded from final plots and frontiers. Small differences from the nominal periodic costs come from the actual numbers of arrivals and reports.
 
 \begin{table}[htbp]\centering\small
 \caption{Published rate-limited pull with token capacities $c=N$ and $c=1$, $N=100$, $\lambda=0.9$.}

@@ -2,11 +2,12 @@
 """Audit complete duration coverage and current report eligibility."""
 import csv,math,sys
 from pathlib import Path
+from collections import Counter,defaultdict
 ROOT=Path(__file__).resolve().parents[1];F=ROOT/'results/full'
 sys.path.insert(0,str(ROOT/'scripts'))
 from final_convergence import typed,IDENTITY
 from review_duration_results import SOURCES,identity
-from frontier import SETTING,label
+from frontier import SETTING,label,WORK,LEGACY_POLICIES
 
 def outcomes(path):
     result={}
@@ -43,14 +44,33 @@ for source in (*SOURCES[:-1],'pull_by_prediction'):
         key=tuple(r[k] for k in SETTING)+(label(r),)
         if key not in longest or float(r['horizon'])>float(longest[key]['horizon']):longest[key]=r
 for r in csv.DictReader((F/'frontier_final.csv').open()):
+    assert not r['rule'].startswith(('lsq_prob_one ', 'pull_suppressed ')),r['rule']
     assert r['duration_status']=='duration_check_pass'
     latest=longest[tuple(r[k] for k in SETTING)+(r['rule'],)]
     assert float(r['horizon'])==float(latest['horizon'])
     assert latest['duration_status']=='duration_check_pass'
+    assert latest['policy'] not in LEGACY_POLICIES
+    assert math.isclose(float(r['messages_per_job']),float(latest['messages_per_job']))
+    assert math.isclose(float(r['value']),float(latest[r['metric']]))
+scope=defaultdict(Counter)
+for key,r in longest.items():
+    if r['policy'] in WORK and r['prediction']=='exact':continue
+    counts=scope[key[:-1]]
+    legacy=r['policy'] in LEGACY_POLICIES
+    eligible=not legacy and r['duration_status']=='duration_check_pass' and r['queue_growth_flag']=='0'
+    counts['eligible_rules']+=int(eligible)
+    counts['omitted_rules']+=int(not eligible)
+    counts['excluded_legacy_rules']+=int(legacy)
+assert sum(c['excluded_legacy_rules'] for c in scope.values())>0
 atlas=list(csv.DictReader((F/'final_reviewed/budget_atlas_index.csv').open()))
 assert len(atlas)==150
 assert [int(r['page']) for r in atlas]==list(range(1,151))
 assert all(int(r['eligible_rules'])+int(r['omitted_rules'])>0 for r in atlas)
+for r in atlas:
+    expected=scope[tuple(r[k] for k in SETTING)]
+    for column in ('eligible_rules','omitted_rules','excluded_legacy_rules'):
+        assert int(r[column])==expected[column],(r,column,expected)
+print('Validated final legacy exclusions and atlas eligibility counts; historical rows remain available')
 for raw in csv.DictReader((F/'fig4_digitized/comparison.csv').open()):
     r={k:v if k=='policy' else float(v) for k,v in raw.items()}
     assert math.isclose(r['difference'],r['simulation_mean']-r['published_approx'],abs_tol=1e-12)

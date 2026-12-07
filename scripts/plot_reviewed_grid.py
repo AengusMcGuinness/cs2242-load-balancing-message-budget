@@ -5,7 +5,7 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-from frontier import SETTING, WORK, label
+from frontier import SETTING, WORK, LEGACY_POLICIES, label
 
 ROOT = Path(__file__).resolve().parents[1]
 REVIEWED = ROOT / 'results/full/final_reviewed'
@@ -49,7 +49,9 @@ def main():
     index = []
     with PdfPages(output, metadata={'Title': 'Duration-reviewed message-budget comparisons'}) as pdf:
         for page, (key, by_rule) in enumerate(sorted(groups.items()), 1):
-            eligible = [r for r in by_rule.values() if r['duration_status'] == 'duration_check_pass'
+            legacy = sum(r['policy'] in LEGACY_POLICIES for r in by_rule.values())
+            eligible = [r for r in by_rule.values() if r['policy'] not in LEGACY_POLICIES
+                        and r['duration_status'] == 'duration_check_pass'
                         and r['queue_growth_flag'] == '0']
             series = defaultdict(list)
             for row in eligible:
@@ -82,10 +84,11 @@ def main():
             omitted = len(by_rule) - len(eligible)
             index.append(dict(page=page, **dict(zip(SETTING, key)),
                               eligible_rules=len(eligible), omitted_rules=omitted,
+                              excluded_legacy_rules=legacy,
                               min_horizon=min((float(r['horizon']) for r in eligible), default=''),
                               max_horizon=max((float(r['horizon']) for r in eligible), default='')))
             fig.suptitle(f'N={n}, load={load}, {dist}, SCV={scv}, {prediction} predictions\n'
-                         f'{omitted} growing/inconclusive rules omitted; exact-size work oracles excluded')
+                         f'{legacy} legacy and {omitted - legacy} growing/inconclusive rules omitted; exact-size work oracles excluded')
             fig.text(.03, .015, 'Error bars: 95% seed half-widths. Latest checked durations vary by rule; see summary CSVs.', fontsize=7)
             fig.tight_layout(rect=(0, .04, 1, .94))
             pdf.savefig(fig)
