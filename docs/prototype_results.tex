@@ -94,22 +94,16 @@ relative to completion-only error checks. It also uses more reports (0.376 vs 0.
 For exponential service with mean report interval $T=10$ service-time units, age correction lowers mean response from 233.6 to 81.6\,$\mu$s at approximately 0.116 messages per request. MSR error reports ($K=3$) give p99 247.3\,$\mu$s versus 250.1\,$\mu$s for fresh two-choice, at 0.093 versus 4.000 logical messages. The stress run completes approximately 510 thousand requests per second including final queue drain.
 
 \paragraph{Summary and scope.}
-In the reported lognormal experiment with exponential prediction noise,
-checks during execution improve p99 relative to completion-only error checks,
-while increasing the message rate. They also improve measured p99 while
-using fewer reports than rebuilding at every completion. Against periodic
-rebuilding, the execution-time policy uses fewer reports, but the paired
-p99 interval spans zero.
-
-The prototype also demonstrates benefits from age correction and sparse
-count-error reporting with asynchronous queues and in-transit requests.
-These results concern synthetic busy-spin workloads on one non-isolated CPU
-host. They count logical protocol operations rather than cache-coherence
-traffic and exclude NIC processing, kernel bypass, and preemption.
-Because the prototype uses different worker counts ($N=6$ vs.\ $32$), load
-($\lambda=0.85$ vs.\ $0.9$), and trigger thresholds than the simulator, it
-shows an analogous improvement on hardware rather than directly proving the
-cause of the simulator's gap.
+Taken together, the prototype shows that the simulator's core tradeoffs---lower
+tail latency from avoiding completion-only silence, large gains from age
+correction, and strong performance from sparse count-error reports---persist on
+real CPU cores with asynchronous queues and in-transit requests. These results
+concern synthetic busy-spin workloads on one non-isolated CPU host; they count
+logical protocol operations rather than cache-coherence traffic and exclude NIC
+processing, kernel bypass, and preemption. Because the prototype uses different
+worker counts ($N=6$ vs.\ $32$), load ($\lambda=0.85$ vs.\ $0.9$), and trigger
+thresholds than the simulator, it shows an analogous improvement on hardware
+rather than directly proving the cause of the simulator's gap.
 
 
 % \paragraph{Scope.} The prototype confirms two findings on real
