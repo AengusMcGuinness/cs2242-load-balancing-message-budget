@@ -75,10 +75,10 @@ the consistent measured benefit of bounded prediction errors from the
 less reliable benefit of much noisier predictions.
 
 \item \textbf{An execution-time reporting experiment.}
-A shared-memory prototype extends completion-only work-error reporting with
-checks during request execution. It evaluates this extension against
-completion-only checks, per-completion rebuilding, and periodic rebuilding
-using asynchronous queues and in-transit assignments.
+A shared-memory prototype adds mid-request checks to completion-only
+work-error reporting. It compares this extension against completion-only
+checks, per-completion rebuilding, and periodic rebuilding using asynchronous
+queues and in-transit assignments.
 \end{itemize}
 % The routing ideas are drawn from the cited papers. The contribution is an empirical evaluation of these design choices.
 
@@ -377,9 +377,9 @@ decisions are made, together with its measured communication cost.
 \input{report_appendix.tex}
 
 \section{Reproducibility}\label{sec:reproducibility}
-Code, manifests, per-seed results, and build scripts are available online at\\
-\url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}.
-Current simulator comparisons use \nolinkurl{results/full/final_reviewed}; fixed-duration Figure~4 replication data are in \nolinkurl{results/full/fig4_audit}.
+Code, manifests, per-seed results, and build scripts are available in the project repository:\\
+\url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}\\
+Current simulator comparisons use \nolinkurl{results/full/final_reviewed}; fixed-duration Figure~4 replication data are in \nolinkurl{results/full/fig4_audit}; and the multicore prototype source, tests, and measurements are in \nolinkurl{dispatchers/}.
 
 Both the discrete-event simulator and the multicore prototype use C++20; analysis and plotting use Python, NumPy, SciPy, and Matplotlib, and Figure~4 extraction uses PyMuPDF, Poppler, and Pillow. The README documents validation commands. Run \nolinkurl{scripts/build_report.py} to compile this paper from the checked-in LaTeX sources (note that running \nolinkurl{scripts/build_final_results.py} regenerates the raw simulator tables and figures from \nolinkurl{results/full/final_reviewed}). Fixed seeds preserve streams within a toolchain, but not necessarily across standard-library implementations.
 

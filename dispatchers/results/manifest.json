@@ -1,0 +1,1676 @@
+{
+  "started": 1796908590.7516887,
+  "arguments": {
+    "binary": "build/rpc_dispatch_bench",
+    "out": "results",
+    "workers": 6,
+    "seeds": 7,
+    "rpcs": 200000,
+    "warmup": 20000,
+    "high_rate_rpcs": 300000,
+    "high_rate_warmup": 30000,
+    "replot": false
+  },
+  "python": "3.12.14",
+  "platform": "Linux-7.0.0-31-generic-x86_64-with-glibc2.43",
+  "binary_sha256": "a0ced56959a53668eb01abdfaa4c77117d762c2ed632d5a5df149f7fee04f4d4",
+  "source_sha256": {
+    "include/workload.hpp": "9f5a5ea8c70a148b20babef69a101d048c5b442b381a58e0b8027793f98ad746",
+    "include/engine.hpp": "e3e92ff13c2115dda60913d34e7928cc6b6db68d1dd6c41ae1914bd13383eb80",
+    "include/clock.hpp": "44e40e84e045a5d805435cbaa269d35dd33a6dc6480c638b5ac26b11d4c78352",
+    "include/spsc_ring.hpp": "9ca878c9672993b2ec427e59773f1a68ea960a0cc956d90108550e3c6de49e5d",
+    "include/protocol.hpp": "c27b4d33ae0e64808b04398fee372001b9f7115b389b8cf3374b420de6f7563f",
+    "src/rpc_dispatch_bench.cpp": "2fbf1bebd789cc6b081d0442fe3ca24addba286e5e3e354d0d3a1157aa7a4118",
+    "scripts/run_benchmarks.py": "4041e06e0572e02ecf76a91ee154ffc6bc7b695ddf11f18e090ee6759892c6cf",
+    "Makefile": "4b519d3aa9574e3308958056e36815d2710884381d6d831dacf0276a3de5fc2d"
+  },
+  "order_seed": 20261210,
+  "run_order": [
+    {
+      "experiment": "exp_frontier",
+      "label": "jiq",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_error_comp_th1.5",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "fresh2",
+      "seed": 7
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "fresh2",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "msr_et",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "adaptive_darc",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T5",
+      "seed": 1
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "completion_ack",
+      "seed": 7
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_overrun",
+      "seed": 5
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "completion_ack",
+      "seed": 3
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "fresh2",
+      "seed": 1
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "jiq",
+      "seed": 7
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_completion_ack",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_periodic",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T10",
+      "seed": 2
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T2",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "fresh2",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "completion_ack",
+      "seed": 5
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_async_T10",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_overrun",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "fresh2",
+      "seed": 1
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_async_T10",
+      "seed": 6
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_periodic",
+      "seed": 7
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "adaptive_darc",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th1.5",
+      "seed": 1
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_periodic",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T10",
+      "seed": 1
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "completion_ack",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K3",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_periodic",
+      "seed": 5
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_age_T10",
+      "seed": 7
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "completion_ack",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_age_T10",
+      "seed": 1
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "msr_et_K3",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T5",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_error_completion",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "adaptive_darc",
+      "seed": 1
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_periodic",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "jiq",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_periodic",
+      "seed": 2
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_overrun",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th0.75",
+      "seed": 7
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_error_completion",
+      "seed": 4
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "msr_et_K3",
+      "seed": 2
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_periodic",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "jiq",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K5",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T10",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_completion_ack",
+      "seed": 2
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_error_completion",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th1.5",
+      "seed": 3
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "msr_et_K3",
+      "seed": 1
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "msr_et",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "jiq",
+      "seed": 1
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "completion_ack",
+      "seed": 1
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_error_completion",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_periodic",
+      "seed": 2
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "jiq",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K5",
+      "seed": 4
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_age_T10",
+      "seed": 5
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "fresh2",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "msr_et",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "jiq",
+      "seed": 4
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_periodic",
+      "seed": 1
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "adaptive_darc",
+      "seed": 4
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "completion_ack",
+      "seed": 1
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "completion_ack",
+      "seed": 5
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_completion_ack",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th0.75",
+      "seed": 2
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_periodic",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_error_completion",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "adaptive_darc",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th1.5",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_overrun",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_error_comp_th1.5",
+      "seed": 2
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "round_robin",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_age_T10",
+      "seed": 7
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_overrun",
+      "seed": 5
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_age_T10",
+      "seed": 2
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_overrun",
+      "seed": 1
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_age_T10",
+      "seed": 4
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "completion_ack",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "msr_et",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K5",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_completion_ack",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th1.5",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "adaptive_darc",
+      "seed": 6
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_completion_ack",
+      "seed": 2
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_error_comp_th1.5",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_completion_ack",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_overrun",
+      "seed": 3
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "msr_et",
+      "seed": 1
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_completion_ack",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_periodic",
+      "seed": 1
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "completion_ack",
+      "seed": 6
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "msr_et",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "adaptive_darc",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "random",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "msr_et",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_error_completion",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "completion_ack",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_age_T10",
+      "seed": 3
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "adaptive_darc",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "random",
+      "seed": 1
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "msr_et",
+      "seed": 7
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_async_T10",
+      "seed": 5
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_overrun",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "completion_ack",
+      "seed": 2
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_overrun",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "jiq",
+      "seed": 2
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "jiq",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T5",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "jiq",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K3",
+      "seed": 2
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "completion_ack",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_async_T10",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "fresh2",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_periodic",
+      "seed": 3
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_periodic",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_overrun",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "jiq",
+      "seed": 5
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_error_completion",
+      "seed": 3
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "adaptive_darc",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_overrun",
+      "seed": 6
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_error_completion",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T5",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "completion_ack",
+      "seed": 2
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_error_completion",
+      "seed": 2
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_age_T10",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_periodic",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_periodic",
+      "seed": 1
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "adaptive_darc",
+      "seed": 2
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T10",
+      "seed": 6
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "adaptive_darc",
+      "seed": 1
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "msr_et_K3",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_completion_ack",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_error_comp_th1.5",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "msr_et",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K3",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "jiq",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T10",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_async_T10",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "round_robin",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_overrun",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "jiq",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "completion_ack",
+      "seed": 6
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_async_T10",
+      "seed": 7
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_periodic",
+      "seed": 7
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_periodic",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th1.5",
+      "seed": 7
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "jiq",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "msr_et",
+      "seed": 6
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "msr_et_K3",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "random",
+      "seed": 6
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_age_T10",
+      "seed": 1
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "completion_ack",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "jiq",
+      "seed": 7
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_error_completion",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "jiq",
+      "seed": 2
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K2",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_age_T10",
+      "seed": 6
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_completion_ack",
+      "seed": 1
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_error_completion",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "completion_ack",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_periodic",
+      "seed": 7
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "jiq",
+      "seed": 4
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "completion_ack",
+      "seed": 7
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "completion_ack",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_async_T10",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "completion_ack",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "completion_ack",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th1.5",
+      "seed": 4
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_error_completion",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_error_completion",
+      "seed": 7
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_async_T10",
+      "seed": 3
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_error_completion",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_error_completion",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "random",
+      "seed": 7
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_completion_ack",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K2",
+      "seed": 2
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_overrun",
+      "seed": 2
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th0.75",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_overrun",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K3",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_completion_ack",
+      "seed": 7
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "msr_et",
+      "seed": 5
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_age_T10",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T2",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "fresh2",
+      "seed": 5
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_overrun",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K5",
+      "seed": 2
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K3",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_error_comp_th1.5",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K2",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "msr_et",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_periodic",
+      "seed": 6
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_overrun",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K5",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "fresh2",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th0.75",
+      "seed": 1
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_overrun",
+      "seed": 7
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "adaptive_darc",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_completion_ack",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "adaptive_darc",
+      "seed": 2
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "round_robin",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "jiq",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "round_robin",
+      "seed": 7
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "completion_ack",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_async_T10",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "jiq",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_age_T10",
+      "seed": 2
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_overrun",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_completion_ack",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_completion_ack",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K5",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "round_robin",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K3",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K3",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_error_completion",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th0.75",
+      "seed": 5
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_overrun",
+      "seed": 3
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "completion_ack",
+      "seed": 1
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_completion_ack",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_error_comp_th1.5",
+      "seed": 4
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_age_T10",
+      "seed": 3
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_error_completion",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "msr_et",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K2",
+      "seed": 7
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "completion_ack",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "jiq",
+      "seed": 1
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_periodic",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "random",
+      "seed": 2
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T2",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "msr_et",
+      "seed": 1
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "jiq",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "jiq",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_overrun",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_completion_ack",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_async_T10",
+      "seed": 2
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "msr_et_K3",
+      "seed": 4
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_overrun",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_async_T10",
+      "seed": 1
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "work_overrun",
+      "seed": 7
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "jiq",
+      "seed": 2
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "fresh2",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_async_T10",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T5",
+      "seed": 7
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_error_completion",
+      "seed": 7
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_overrun",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "random",
+      "seed": 5
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "msr_et_K3",
+      "seed": 7
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "completion_ack",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "msr_et",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "completion_ack",
+      "seed": 7
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_async_T10",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "completion_ack",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th1.5",
+      "seed": 2
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_age_T10",
+      "seed": 5
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_error_completion",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "completion_ack",
+      "seed": 1
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "adaptive_darc",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "jiq",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "adaptive_darc",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T5",
+      "seed": 3
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_error_completion",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T2",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_completion_ack",
+      "seed": 4
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_error_completion",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K2",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T10",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "round_robin",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_error_comp_th1.5",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th0.75",
+      "seed": 3
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "completion_ack",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_overrun",
+      "seed": 1
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "adaptive_darc",
+      "seed": 5
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "fresh2",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_error_completion",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "round_robin",
+      "seed": 2
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "jiq",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K2",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_completion_ack",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T2",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "completion_ack",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_completion_ack",
+      "seed": 5
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "msr_et",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T5",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "work_overrun_th0.75",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "jiq",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_completion_ack",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "completion_ack",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "fresh2",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_periodic",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "adaptive_darc",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_overrun",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_error_completion",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "adaptive_darc",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "adaptive_darc",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_error_completion",
+      "seed": 2
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "completion_ack",
+      "seed": 4
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_error_completion",
+      "seed": 3
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "random",
+      "seed": 4
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "msr_et",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_error_completion",
+      "seed": 1
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "jiq",
+      "seed": 5
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T2",
+      "seed": 6
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "msr_et",
+      "seed": 2
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "completion_ack",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "completion_ack",
+      "seed": 5
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "fresh2",
+      "seed": 5
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_error_completion",
+      "seed": 6
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "completion_ack",
+      "seed": 2
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "periodic_async_T10",
+      "seed": 1
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "adaptive_darc",
+      "seed": 7
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "jiq",
+      "seed": 7
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K5",
+      "seed": 1
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T10",
+      "seed": 4
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "adaptive_darc",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "msr_et",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "periodic_sync_T2",
+      "seed": 7
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_error_completion",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_overrun",
+      "seed": 5
+    },
+    {
+      "experiment": "heavy_exp",
+      "label": "work_overrun",
+      "seed": 4
+    },
+    {
+      "experiment": "exp_frontier",
+      "label": "msr_et_K2",
+      "seed": 6
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "msr_et",
+      "seed": 2
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "msr_et",
+      "seed": 3
+    },
+    {
+      "experiment": "bimodal_darc",
+      "label": "work_completion_ack",
+      "seed": 3
+    },
+    {
+      "experiment": "heavy_alpha",
+      "label": "work_overrun",
+      "seed": 1
+    },
+    {
+      "experiment": "high_rate_500krps",
+      "label": "fresh2",
+      "seed": 4
+    }
+  ],
+  "finished": 1796908951.291429
+}
