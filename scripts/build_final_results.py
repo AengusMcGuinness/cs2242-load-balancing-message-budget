@@ -5,6 +5,7 @@ from collections import Counter,defaultdict
 from pathlib import Path
 from final_convergence import typed,IDENTITY
 from frontier import label,frontier,WORK,LEGACY_POLICIES
+from report_results_layout import organize_results
 ROOT=Path(__file__).resolve().parents[1];F=ROOT/'results/full';R=F/'final_reviewed'
 
 def load(folder,filename='summary.csv'):return list(csv.DictReader((folder/filename).open()))
@@ -16,9 +17,9 @@ def find(rows,**fields):
 def latency(r,metric='mean'):
     if r['duration_status']!='duration_check_pass':return r'\textit{'+('growth' if r['duration_status']=='growth' else 'unresolved')+'}'
     return f"${r[metric]:.2f}\\pm{2.262*r[metric+'_se']:.2f}$"
-def table(headers,rows,caption,key):
+def table(headers,rows,caption,key,columns=None):
     headers=[r'\shortstack{'+r'\\'.join(textwrap.wrap(h,32,break_long_words=False,break_on_hyphens=False))+'}' if len(h)>32 else h for h in headers]
-    return '\n'.join([r'\begin{table}[htbp]\centering\small',r'\caption{'+caption+'}',r'\label{tab:'+key+'}',r'\begin{tabular}{'+'l'+'r'*(len(headers)-1)+'}',r'\toprule', ' & '.join(headers)+r'\\\midrule',*[ ' & '.join(map(str,row))+r'\\' for row in rows],r'\bottomrule\end{tabular}\end{table}'])
+    return '\n'.join([r'\begin{table}[htbp]\centering\small',r'\caption{'+caption+'}',r'\label{tab:'+key+'}',r'\begin{tabular}{'+(columns or ('l'+'r'*(len(headers)-1)))+'}',r'\toprule', ' & '.join(headers)+r'\\\midrule',*[ ' & '.join(map(str,row))+r'\\' for row in rows],r'\bottomrule\end{tabular}\end{table}'])
 POLICY_NAMES = {'ll_total': 'Periodic work', 'll_updated': 'Completion work',
                 'll_none': 'No-report work', 'll_error': 'Work-error trigger'}
 PREDICTION_NAMES = {'alpha': 'Bounded noise', 'exp': 'Exp. noise'}
@@ -241,25 +242,52 @@ For $\Delta\in[\theta_k,\theta_{k+1})$, the eligible workers have posted count a
             title = block.split('}', 1)[0].split('{', 1)[1]
             sections[title] = []
         sections[title].append(block)
-    main_titles = ('Exponential service and communication budgets',
-                   'Heavy tails and prediction quality',
-                   'Faithful sampling and published pull',
-                   'Design details and diagnostics')
-    appendix_titles = ('Duration audit', 'Figure 4 replication and targeted audit',
-                       'Multiple dispatchers and mean-field approximation')
-    assert set(sections) == set(main_titles + appendix_titles)
-    labels = {'Exponential service and communication budgets': 'sec:exponential',
-              'Heavy tails and prediction quality': 'sec:heavy',
-              'Faithful sampling and published pull': 'sec:protocols',
-              'Design details and diagnostics': 'sec:diagnostics',
-              'Multiple dispatchers and mean-field approximation': 'sec:extensions'}
-    for title, key in labels.items():
-        sections[title][0] += r'\label{' + key + '}'
-    for filename, titles in (('final_results.tex', main_titles),
-                            ('report_appendix.tex', appendix_titles)):
+    # Build compact comparisons from the same checked rows as the full tables.
+    compact = {}
+    rows = []
+    for pred, prediction_name in (('alpha', 'Bounded'), ('exp', 'Exponential')):
+        for policy, update_name in (('ll_total', 'Periodic'), ('ll_updated', 'Completion')):
+            r = find(heavy, n=32, **{'lambda': .9}, dist='lognormal', scv=16,
+                     prediction=pred, policy=policy, interval=2 if policy=='ll_total' else 10)
+            rows.append([prediction_name, update_name, f"{r['messages_per_job']:.3f}",
+                         latency(r), latency(r, 'p99')])
+    compact['work'] = table(['Predictions', 'Work updates', 'Messages/job', 'Mean', 'p99'], rows,
+        r'Periodic versus completion-based work estimates: lognormal service, $C^2=16$, $N=32$, $\lambda=0.9$. Bounded predictions lie within $\pm50\%$ of actual size.',
+        'work-comparison', columns='llrrr')
+    rows = []
+    for timing, age, name in (('sync', 0, 'Synchronized'), ('staggered', 0, 'Staggered'),
+                              ('staggered', 1, 'Staggered + age correction')):
+        r = find(data['variants'], suite='variants', policy='record_insert', timing=timing,
+                 ties='random', age_correct=age)
+        rows.append([name, f"{r['messages_per_job']:.3f}", latency(r), latency(r, 'p99')])
+    compact['timing'] = table(['Report schedule', 'Messages/job', 'Mean', 'p99'], rows,
+        r'Record insert at $N=100$, $\lambda=0.9$, and $T=10$: report timing changes while measured communication is approximately equal.',
+        'timing')
+    rows = []
+    for policy in ('ll_error', 'll_total'):
+        r = max((typed(r) for r in heldout if r['policy']==policy), key=lambda r:r['horizon'])
+        r['duration_status'] = held_status[policy]['status']
+        rows.append([POLICY_NAMES[policy], f"{r['messages_per_job']:.3f}",
+                     latency(r), latency(r, 'p99')])
+    compact['trigger'] = table(['Policy', 'Messages/job', 'Mean', 'p99'], rows,
+        r'Held-out comparison under lognormal service, $C^2=16$, and exponential prediction noise. Message costs are close but not identical.',
+        'trigger-comparison')
+    summary = {}
+    for pred in ('alpha', 'exp'):
+        pairs = [r for r in comparisons if r['prediction']==pred and r['usable']]
+        summary[pred] = (sum(r['ratio']<1 for r in pairs), len(pairs))
+    for policy, fields in (('error', dict(policy='msr_et', completions=3)),
+                           ('periodic', dict(policy='record_insert', interval=10, timing='sync')),
+                           ('idle', dict(policy='jiq')),
+                           ('random', dict(policy='random')),
+                           ('round_robin', dict(policy='round_robin'))):
+        summary[policy] = find(exp, **fields)
+    main_blocks, appendix_blocks = organize_results(sections, compact, summary)
+    for filename, blocks in (('final_results.tex', main_blocks),
+                             ('report_appendix.tex', appendix_blocks)):
         (ROOT/'docs'/filename).write_text(
             '% Generated by scripts/build_final_results.py.\n' +
-            '\n\n'.join(block for title in titles for block in sections[title]) + '\n')
+            '\n\n'.join(blocks) + '\n')
     # Render comparisons exclusively from reviewed passing cells.
     os.environ.setdefault('MPLCONFIGDIR',str(R/'.mplconfig'))
     import matplotlib
@@ -277,6 +305,15 @@ For $\Delta\in[\theta_k,\theta_{k+1})$, the eligible workers have posted count a
         series=sorted((r for r in exp if r['policy']==policy and usable(r) and (policy!='lsq_sample_d' or r['sample_d']==2) and (policy!='record_insert' or r['timing']=='sync' and not r['age_correct'] and r['ties']=='random')),key=lambda r:r['messages_per_job'])
         for ax,metric in zip(axes,('mean','p99')):
             ax.errorbar([r['messages_per_job'] for r in series],[r[metric] for r in series],yerr=[2.262*r[metric+'_se'] for r in series],marker=plot_markers[policy],markersize=4,capsize=2,label=plot_names[policy])
+    for policy, style, name in (('random', ':', 'Random (0 messages)'),
+                                 ('round_robin', '-.', 'Round robin (0 messages)')):
+        baseline = find(exp, policy=policy)
+        if not usable(baseline):
+            raise ValueError('Zero-message reference must pass the duration check')
+        for ax, metric in zip(axes, ('mean', 'p99')):
+            center, half = baseline[metric], 2.262*baseline[metric+'_se']
+            ax.axhline(center, color='0.25', linestyle=style, linewidth=1, label=name)
+            ax.axhspan(center-half, center+half, color='0.4', alpha=.06)
     for ax,metric in zip(axes,('mean','p99')):ax.set(xscale='log',yscale='log',xlabel='Measured messages per job',ylabel=('Mean response time' if metric=='mean' else 'p99 response time'));ax.grid(alpha=.2)
     axes[1].legend(fontsize=7,bbox_to_anchor=(1.02,1),loc='upper left');fig.tight_layout();fig.savefig(ROOT/'docs/figures/final_exponential.pdf');plt.close(fig)
     fig,axes=plt.subplots(2,2,figsize=(9,6),sharex=True,sharey=True)

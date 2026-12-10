@@ -14,9 +14,13 @@ baseline and its saved figures while adding the remaining experiments.
 
 The final report is `docs/report.pdf`, written as a single-column theoretical
 computer science paper with an abstract, formal model, contributions, and
-validation appendices. Its source is `docs/report.tex`, with generated result
+validation appendices. The main results use two figures and three compact tables;
+full comparison tables and diagnostic plots are retained in the appendices.
+Its source is `docs/report.tex`, with generated result
 sections in `docs/final_results.tex` and `docs/report_appendix.tex`.
-`scripts/build_final_results.py` regenerates both result files from saved data;
+`scripts/build_final_results.py` regenerates both result files from saved data,
+using `scripts/report_results_layout.py` to separate the core findings from
+supporting results;
 `scripts/build_report.py` compiles the PDF. Current latency comparisons use
 `results/full/final_reviewed/`, which retains each configuration's latest
 checked duration and explicit `duration_status`. Final plots and frontiers exclude both
@@ -145,6 +149,7 @@ python3 tests/validate_results.py results/full/final_convergence \
   results/full/pull_published results/full/pull_convergence
 python3 tests/validate_convergence.py
 python3 tests/validate_final_policy_scope.py
+python3 tests/validate_report_layout.py
 python3 tests/validate_final_artifacts.py
 ```
 
