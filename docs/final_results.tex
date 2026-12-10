@@ -45,7 +45,22 @@ Bounded & Periodic & 0.556 & $2.15\pm0.13$ & $17.15\pm1.01$\\
 Bounded & Completion & 1.000 & $2.30\pm0.12$ & $23.04\pm1.10$\\
 Exponential & Periodic & 0.556 & $3.71\pm0.10$ & $28.53\pm0.68$\\
 Exponential & Completion & 1.000 & $5.54\pm0.32$ & $73.83\pm6.25$\\
+  \bottomrule\end{tabular}\end{table}
+
+\subsection{Held-out test of selective work reporting}\label{sec:trigger}
+To test whether reporting only on large predicted-work discrepancies improves on periodic reconstruction, we evaluate the exploratory \emph{Work-error trigger} under lognormal service ($N=32$, $C^2=16$, $\lambda=0.9$, exponential prediction noise). Targeting $0.25$ messages per job, we calibrate a trigger threshold of $0.5$ service-time units on five pilot seeds and hold it fixed on ten held-out test seeds (seeds 6--15).
+
+\begin{table}[htbp]\centering\small
+\caption{Held-out work-error trigger vs.\ periodic work under lognormal service ($C^2=16$, $\lambda=0.9$) and exponential prediction noise.}
+\label{tab:trigger-comparison}
+\begin{tabular}{lrrr}
+\toprule
+Policy & Messages/job & Mean & p99\\\midrule
+Work-error trigger & 0.221 & $5.74\pm0.28$ & $72.00\pm4.10$\\
+Periodic work & 0.250 & $4.90\pm0.15$ & $33.69\pm0.79$\\
 \bottomrule\end{tabular}\end{table}
+
+Even at a comparable communication rate ($0.221$ vs.\ $0.250$ messages per job), the trigger performs worse on both mean ($5.74$ vs.\ $4.90$) and p99 ($72.00$ vs.\ $33.69$) response time (Table~\ref{tab:trigger-comparison}). The trigger is checked only at actual completions, so it cannot warn the dispatcher about an underestimated job while that job is still running. This limitation motivates the in-progress checks in Section~\ref{sec:prototype}, although the present comparison does not isolate it as the cause of the latency difference. Full baseline results appear in Table~\ref{tab:heldout} in Appendix~\ref{sec:diagnostic-details}.
 
 \section{Report timing and age correction}\label{sec:diagnostics}
 
@@ -64,21 +79,21 @@ Staggered + age correction & 0.111 & $2.98\pm0.01$ & $10.66\pm0.05$\\
 
 Appendix~\ref{sec:diagnostic-details} contains the tie-breaking sweep, overdue-job reconstruction comparison, and measurements of estimate error and routing regret. 
 
-\section{A held-out test of selective reporting}\label{sec:trigger}
+% \section{A held-out test of selective reporting}\label{sec:trigger}
 
-We test whether reporting only when predicted-work error is large can improve on periodic reconstruction. Five pilot seeds select a threshold of 0.5 service-time units for a target of 0.25 messages per job. The threshold is then fixed and evaluated on separate seeds 6--15. This trigger is checked at actual completions, so it cannot detect an overrun while a long job is still in service.
+% We test whether reporting only when predicted-work error is large can improve on periodic reconstruction. Five pilot seeds select a threshold of 0.5 service-time units for a target of 0.25 messages per job. The threshold is then fixed and evaluated on separate seeds 6--15. This trigger is checked at actual completions, so it cannot detect an overrun while a long job is still in service.
 
-\begin{table}[htbp]\centering\small
-\caption{Held-out comparison under lognormal service, $C^2=16$, and exponential prediction noise. Message costs are close but not identical.}
-\label{tab:trigger-comparison}
-\begin{tabular}{lrrr}
-\toprule
-Policy & Messages/job & Mean & p99\\\midrule
-Work-error trigger & 0.221 & $5.74\pm0.28$ & $72.00\pm4.10$\\
-Periodic work & 0.250 & $4.90\pm0.15$ & $33.69\pm0.79$\\
-\bottomrule\end{tabular}\end{table}
+% \begin{table}[htbp]\centering\small
+% \caption{Held-out comparison under lognormal service, $C^2=16$, and exponential prediction noise. Message costs are close but not identical.}
+% \label{tab:trigger-comparison}
+% \begin{tabular}{lrrr}
+% \toprule
+% Policy & Messages/job & Mean & p99\\\midrule
+% Work-error trigger & 0.221 & $5.74\pm0.28$ & $72.00\pm4.10$\\
+% Periodic work & 0.250 & $4.90\pm0.15$ & $33.69\pm0.79$\\
+% \bottomrule\end{tabular}\end{table}
 
-The trigger has higher mean and p99 than periodic reporting in Table~\ref{tab:trigger-comparison}. It uses 0.221 rather than 0.250 messages per job, so the comparison is at nearby costs rather than exactly equal costs. The test therefore supplies no evidence that this trigger improves on periodic reconstruction in this setting. We retain the negative result instead of tuning the threshold on the test seeds. The full baseline comparison is in Table~\ref{tab:heldout} in Appendix~\ref{sec:diagnostic-details}.
+% The trigger has higher mean and p99 than periodic reporting in Table~\ref{tab:trigger-comparison}. It uses 0.221 rather than 0.250 messages per job, so the comparison is at nearby costs rather than exactly equal costs. The test therefore supplies no evidence that this trigger improves on periodic reconstruction in this setting. We retain the negative result instead of tuning the threshold on the test seeds. The full baseline comparison is in Table~\ref{tab:heldout} in Appendix~\ref{sec:diagnostic-details}.
 
 %%% Local Variables:
 %%% mode: LaTeX

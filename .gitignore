@@ -25,3 +25,4 @@ docs/*.out
 results/full/**/checkpoint.csv
 
 results/**/sim_diagnostics
+dispatchers/build/

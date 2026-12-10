@@ -1,2 +1,4 @@
 results/full/*.csv text eol=lf
 results/full/**/*.csv text eol=lf
+# Keep archived hardware measurements byte-for-byte, including CSV line endings.
+dispatchers/results/**/*.csv -text whitespace=cr-at-eol

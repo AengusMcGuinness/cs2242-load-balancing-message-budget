@@ -1,0 +1,8 @@
+{
+  "dispatchers/tests/test_dispatcher.cpp": "9a3fa8559e07f558d44041564cb731c11a0a06832da67b5eb9a0ca6a7d285a35",
+  "dispatchers/include/clock.hpp": "44e40e84e045a5d805435cbaa269d35dd33a6dc6480c638b5ac26b11d4c78352",
+  "dispatchers/include/engine.hpp": "e3e92ff13c2115dda60913d34e7928cc6b6db68d1dd6c41ae1914bd13383eb80",
+  "dispatchers/include/protocol.hpp": "c27b4d33ae0e64808b04398fee372001b9f7115b389b8cf3374b420de6f7563f",
+  "dispatchers/include/spsc_ring.hpp": "9ca878c9672993b2ec427e59773f1a68ea960a0cc956d90108550e3c6de49e5d",
+  "dispatchers/include/workload.hpp": "9f5a5ea8c70a148b20babef69a101d048c5b442b381a58e0b8027793f98ad746"
+}

@@ -22,11 +22,13 @@
 \maketitle
 
 \begin{abstract}
-A load balancer must decide where to send each job, but learning which workers are busy requires messages. We study how to use those messages effectively. A single dispatcher assigns jobs to identical workers, each of which serves its jobs in arrival order. We compare policies where workers send updates periodically, upon becoming idle, or after enough completions or estimation error, alongside policies that probe workers on demand. We measure average and 99th-percentile response time against messages per job. No method is best across all tested budgets. With exponential job sizes, count-based triggers (such as error-triggered reports) are effective at low message rates, while idle notifications give lower delay at a higher reporting cost. When sizes vary widely, estimating remaining work helps if size predictions are reasonably accurate; very noisy predictions make the advantage less consistent. The timing of reports also matters. Staggering reports can roughly double delay, but accounting for their age removes most of this penalty. We check whether results hold in longer runs and exclude runs with growing queues or unsettled latency estimates. The contribution is a reproducible experimental comparison of existing methods under common communication accounting.
+A load balancer must decide where to send each job, but learning which workers are busy requires messages. We study how to use those messages effectively. A single dispatcher assigns jobs to identical workers, each of which serves its jobs in arrival order. We compare policies where workers send updates periodically, upon becoming idle, or after enough completions or estimation error, alongside policies that probe workers on demand. We measure average and 99th-percentile response time against messages per job. No method is best across all tested budgets. With exponential job sizes, count-based triggers (such as error-triggered reports) are effective at low message rates, while idle notifications give lower delay at a higher reporting cost. When sizes vary widely, estimating remaining work helps if size predictions are reasonably accurate; very noisy predictions make the advantage less consistent. The timing of reports also matters. Staggering reports can roughly double delay, but accounting for their age removes most of this penalty. We check whether results hold in longer runs and exclude runs with growing queues or unsettled latency estimates. We also build a multicore CPU prototype to test feedback with asynchronous worker reports, including work-error checks during request execution. The contribution combines a reproducible comparison under common communication accounting with an implementation and evaluation of this extension.
 \end{abstract}
 
 \section{Introduction}\label{sec:introduction}
 Consider a service with one dispatcher and many worker replicas. Each incoming request becomes a job, and the dispatcher must choose a worker immediately. A worker handles one job at a time while later jobs wait in its queue. Sending a job to a busy worker increases its response time, but asking every worker for its current queue length would require substantial communication. The dispatcher must therefore make decisions using a mixture of old reports and its own assignment history.
+
+One concrete setting is a request-processing runtime with a dispatcher core and FIFO worker cores. If workers return results without involving the dispatcher, completion information requires separate status updates. Microsecond-scale scheduling systems such as Shinjuku and Pers\'ephone motivate this application \cit{ref:shinjuku,ref:persephone}; our prototype isolates feedback in a non-preemptive FIFO design.
 
 Randomized load balancing shows that even limited information can help. Choosing the shorter of two randomly selected queues can greatly improve on uniform random routing \cit{ref:pot}. Yet fresh queue information costs messages. A useful comparison must therefore ask both how quickly jobs finish and how much communication the policy requires.
 
@@ -35,22 +37,24 @@ The dispatcher already knows which jobs it has assigned. Record insert uses this
 We ask which worker messages give the lowest average and 99th-percentile response times for a given number of messages per job. All policies use the same model and message accounting. Comparisons use the same generated arrivals and job sizes whenever possible, so a policy is not favored by receiving an easier workload.
 
 \subsection{Project contributions}
-Our work has three parts.
+Our work has four parts.
 \begin{itemize}
 \item \textbf{Implementation.} A C++20 discrete-event simulator puts periodic reports, idle notifications, completion triggers, fresh probes, sampled updates, and predicted-work estimates in one model. It charges every probe request, reply, and worker report equally (one message each) under a common accounting model.
 \item \textbf{Experimental design and comparison.} The study compares mean and p99 response time against measured messages per job across 150 workload settings. It varies the number of workers, offered load, job-size distribution, and size-prediction accuracy, and separately tests report timing, tie breaking, and age correction. These controlled comparisons identify when each feedback mechanism helps and when it fails.
 \item \textbf{Validation and interpretation.} Tests verify queue updates, message accounting, and identical workloads across paired runs. Longer-run checks test whether results settle, and a replication audit compares our simulator against Mitzenmacher's Figure~4~\cite{ref:mitz} and documents the numerical differences (Appendix~\ref{sec:fig4audit}).
 
-% Tests check queue updates, message accounting, and preserved workloads. Longer-run checks cover 7,174 configuration labels, and the Figure~4 audit tests sampling, routing thresholds, plot extraction, and response measurement. The report retains negative results and unresolved cases rather than treating them as successful replications. Additional experiments examine multiple dispatchers and a mean-field approximation.
+
+\item \textbf{Multicore prototype.} A C++20 implementation tests asynchronous worker reports and extends the exploratory work-error trigger with checks during request execution. Consistent state snapshots, assignment-sequence replay, and concurrency tests support comparisons of latency and logical communication cost on pinned CPU threads.
 \end{itemize}
-The routing ideas are drawn from the cited papers. The project's contribution is their implementation, comparison under common accounting, and analysis of the resulting tradeoffs.
+The baseline routing ideas are drawn from the cited papers. The project implements and compares them under common accounting, then develops and evaluates the in-progress work-error extension.
 
 \subsection{Main findings}
-Three findings answer the project's main question.
+Four findings answer the project's main question.
 \begin{itemize}
 \item \textbf{The best feedback depends on the budget.} Reports triggered by queue-estimation error can give low delay with roughly one message per ten jobs. Notifications from idle workers can give still lower delay, but use close to one message per job in a representative exponential-service setting. Section~\ref{sec:exponential} gives the measured tradeoffs.
 \item \textbf{Work estimates need useful size predictions.} Periodic work estimates have lower measured average response time than count estimates in all 48 heavy-tail comparisons with predictions within $\pm50\%$ of the actual size. With much noisier exponential predictions, this holds in 22 of 48 comparisons. 
 \item \textbf{Report timing affects routing.} In one exponential-service setting, staggering reports raises average response time from 3.06 to 6.07 at the same message cost. Accounting for the age of each estimate lowers it to 2.98; see Section~\ref{sec:diagnostics}.
+\item \textbf{In-progress feedback improves the prototype\textquotesingle s work-error trigger.} Checks during execution reduce latency relative to completion-only checks in the tested CPU workloads. They send more reports at the same error threshold; comparisons with periodic rebuilding and every-completion reporting make this tradeoff explicit (Section~\ref{sec:prototype}).
 \end{itemize}
 The study also checks published protocol details and tests whether estimates change in longer simulations. Growing and inconclusive runs are reported separately. 
 
@@ -227,15 +231,12 @@ The proposal's policy comparisons, workload combinations, and diagnostic studies
 
 The model uses generated workloads, identical workers, and immediate message delivery. It counts messages rather than bytes and does not charge for producing size predictions. Real workloads, network delay, or different worker speeds could change the ranking. Testing a finite set of policies cannot identify a universally optimal policy, and duration checks do not prove stability. The additional models in Appendix~\ref{sec:extensions} are likewise limited to the settings evaluated.
 
-\section{Future work: routing across vLLM replicas}\label{sec:futurework}
-A possible application is an inference router that assigns requests among replicas serving the same language model. vLLM supports load balancing across engines using their running and waiting requests, and external routing using engine telemetry \cit{ref:vllm-deployment}. This motivates asking which engine-state updates are useful for routing and how often they should be sent.
+The completion-only trigger cannot report an underestimated job while that job is still running. This limitation motivates the in-progress checks evaluated in the multicore prototype of Section~\ref{sec:prototype}; the hardware experiment tests an analogous mechanism under different worker counts and load.
 
-A follow-up experiment could compare periodic and event-triggered telemetry while holding the routing rule and each replica's internal scheduler fixed. Candidate updates include waiting-request counts and estimated token-processing work. Evaluation would measure tail time to first token, end-to-end response time, throughput, and the processing and communication cost of telemetry. Completion information already visible to the router should remain available; the budget would charge for additional state updates.
-
-\textbf{This extension has not been implemented or tested in this project.} Our FIFO model serves one job at a time per worker, whereas vLLM schedules tokens across requests and manages cached attention state and possible preemption \cit{ref:vllm-architecture}. Its effective request-processing times depend on other active requests. Validating selective telemetry therefore requires actual inference experiments or a model that represents these interactions. The present results motivate this question but establish no performance improvement for vLLM.
+\input{prototype_results.tex}
 
 \section{Conclusion}
-No feedback method wins across the tested communication budgets. Count-based triggers can work well with very few messages, idle notifications can give low delay near one message per job, and periodic work estimates can benefit from useful size predictions. A fair comparison must measure the messages actually sent and account for how old the estimates are. The unsettled duration checks and incomplete replication remain explicit limits on these conclusions.
+No feedback method wins across the tested communication budgets. Count-based triggers can work well with very few messages, idle notifications can give low delay near one message per job, and periodic work estimates can benefit from useful size predictions. A fair comparison must measure the messages actually sent and account for how old the estimates are. The multicore prototype adds an application test of feedback timing and in-progress work-error reports. Its synthetic service and short observation windows, together with the simulator	extquotesingle s unsettled duration checks and incomplete replication, remain explicit limits on these conclusions.
 
 \appendix
 \clearpage
@@ -245,6 +246,8 @@ No feedback method wins across the tested communication budgets. Count-based tri
 Code, manifests, per-seed results, and regeneration commands are available at \url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}. Current comparisons use \nolinkurl{results/full/final_reviewed}, including the 150-setting atlas; historical CSVs are preserved. Fixed-duration replication data are in \nolinkurl{results/full/fig4_audit}.
 
 The simulator uses C++20; analysis uses Python, NumPy, SciPy, and Matplotlib. Extraction uses PyMuPDF, Poppler, and Pillow. The README documents validation. Run \nolinkurl{scripts/build_final_results.py} to regenerate result sections and appendices, then \nolinkurl{scripts/build_report.py} to compile this paper. Fixed seeds preserve streams within a toolchain, but not necessarily across standard-library implementations.
+
+The CPU prototype is in \nolinkurl{dispatchers/}. Run \nolinkurl{make -C dispatchers test tsan} for optimized and ThreadSanitizer checks and \nolinkurl{make -C dispatchers bench} for hardware measurements. The current raw runs, complete summaries, paired differences, and source-hash manifest are in \nolinkurl{dispatchers/results/}; superseded results are retained under \nolinkurl{history/pre-probe-fix/}. Run \nolinkurl{python3 scripts/build_prototype_results.py} to regenerate only the prototype section and its paper figure, then rebuild the PDF with \nolinkurl{scripts/build_report.py}.
 
 \begin{thebibliography}{12}
 \small
@@ -258,8 +261,8 @@ The simulator uses C++20; analysis uses Python, NumPy, SciPy, and Matplotlib. Ex
 \bibitem{ref:dahlin} M. Dahlin. Interpreting Stale Load Information. \emph{IEEE Transactions on Parallel and Distributed Systems}, 11(10):1033--1047, 2000.
 \bibitem{ref:mk} G. Mendelson and X. Kuang. Load Balancing Using Sparse Communication. arXiv:2206.02410, 2022 (revised 2024).
 \bibitem{ref:vdb} M. van der Boor, S. Borst, and J. van Leeuwaarden. Hyper-Scalable JSQ with Sparse Feedback. \emph{Proceedings of the ACM on Measurement and Analysis of Computing Systems}, 3(1), 2019. \url{https://arxiv.org/abs/1903.02337}.
-\bibitem{ref:vllm-deployment} vLLM Project. Data Parallel Deployment. vLLM documentation. \url{https://docs.vllm.ai/en/latest/serving/data_parallel_deployment/}. Accessed December 7, 2026.
-\bibitem{ref:vllm-architecture} vLLM Project. Architecture Overview. vLLM documentation. \url{https://docs.vllm.ai/en/latest/design/arch_overview/}. Accessed December 7, 2026.
+\bibitem{ref:shinjuku} K. Kaffes, T. Chong, J. T. Humphries, A. Belay, D. Mazi\`eres, and C. Kozyrakis. Shinjuku: Preemptive Scheduling for $\mu$second-scale Tail Latency. In \emph{16th USENIX Symposium on Networked Systems Design and Implementation (NSDI '19)}, pages 345--360, 2019. \url{https://www.usenix.org/conference/nsdi19/presentation/kaffes}.
+\bibitem{ref:persephone} H. M. Demoulin, J. Fried, I. Pedisich, M. Kogias, B. T. Loo, L. T. X. Phan, and I. Zhang. When Idling is Ideal: Optimizing Tail-Latency for Heavy-Tailed Datacenter Workloads with Pers\'ephone. In \emph{ACM SIGOPS 28th Symposium on Operating Systems Principles (SOSP '21)}, pages 621--637, 2021. \url{https://doi.org/10.1145/3477132.3483571}.
 \end{thebibliography}
 \end{document}
 

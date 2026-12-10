@@ -1,0 +1,29 @@
+make: Entering directory '/home/aengus/224/dispatchers/dispatchers'
+g++ -std=c++20 -O3 -Wall -Wextra -Wpedantic -pthread -Iinclude src/rpc_dispatch_bench.cpp -o build/rpc_dispatch_bench
+g++ -std=c++20 -O3 -Wall -Wextra -Wpedantic -pthread -Iinclude tests/test_dispatcher.cpp -o build/test_dispatcher
+./build/test_dispatcher
+[PASS] test_spsc_ring (200000 lock-free transfers)
+[PASS] test_status_mailbox (100101 wait-free race-free reads over 200000 writes)
+[PASS] test_live_probe_snapshot (96185 consistent reads; 64-bit sequences preserved)
+[PASS] test_msr_mirror_invariant
+[PASS] test_work_mirror_invariant
+[PASS] test_work_overrun_ablation (overrun_alerts=399 vs 0, p99_us=1784.81 vs 2264.43)
+[PASS] test_adaptive_darc_gating (alpha=0.5: work_frac=1, ewma=0.251511)
+[PASS] test_adaptive_darc_gating (exp noise: work_frac=0, ewma=0.767329)
+[PASS] test_all_policies_accounting (all 14 policies verified)
+
+ALL DISPATCHER TESTS PASSED!
+g++ -std=c++20 -O1 -g -fsanitize=thread -Wall -Wextra -Wpedantic -pthread -Iinclude tests/test_dispatcher.cpp -o build/test_dispatcher_tsan
+./build/test_dispatcher_tsan
+[PASS] test_spsc_ring (200000 lock-free transfers)
+[PASS] test_status_mailbox (55903 wait-free race-free reads over 200000 writes)
+[PASS] test_live_probe_snapshot (6389 consistent reads; 64-bit sequences preserved)
+[PASS] test_msr_mirror_invariant
+[PASS] test_work_mirror_invariant
+[PASS] test_work_overrun_ablation (overrun_alerts=395 vs 0, p99_us=2069.14 vs 2237.27)
+[PASS] test_adaptive_darc_gating (alpha=0.5: work_frac=1, ewma=0.249078)
+[PASS] test_adaptive_darc_gating (exp noise: work_frac=0, ewma=0.767504)
+[PASS] test_all_policies_accounting (all 14 policies verified)
+
+ALL DISPATCHER TESTS PASSED!
+make: Leaving directory '/home/aengus/224/dispatchers/dispatchers'

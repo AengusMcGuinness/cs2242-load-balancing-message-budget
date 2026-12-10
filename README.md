@@ -10,12 +10,23 @@ The initial baseline below used exponential service only. The extended study
 is implemented separately in `src/sim_full.cpp`, preserving the original
 baseline and its saved figures while adding the remaining experiments.
 
+## Multicore CPU prototype
+
+The [C++20 prototype](dispatchers/README.md) evaluates sparse worker feedback on
+pinned CPU threads. It adds checks during request execution to the completion-only
+work-error trigger. [Current hardware results](dispatchers/results/REPORT.md)
+include paired ablations, logical message costs, and separate dispatch-path and
+full thread-CPU timings. The report replaces the earlier vLLM future-work section
+with this evaluated application model. It does not implement network I/O.
+
 ## Final validation and current report
 
 The final report is `docs/report.pdf`, written as a single-column theoretical
 computer science paper with an abstract, formal model, contributions, and
-validation appendices. The main results use two figures and three compact tables;
-full comparison tables and diagnostic plots are retained in the appendices.
+validation appendices. The simulator results use two figures and three compact tables, with supporting
+comparisons in the appendices. A separate prototype section adds one figure and
+one compact table. Its generated source is `docs/prototype_results.tex`;
+`scripts/build_prototype_results.py` regenerates only that section and its figure.
 Its source is `docs/report.tex`, with generated result
 sections in `docs/final_results.tex` and `docs/report_appendix.tex`.
 `scripts/build_final_results.py` regenerates both result files from saved data,
