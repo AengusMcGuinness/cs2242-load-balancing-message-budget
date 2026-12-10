@@ -41,7 +41,7 @@ Our work has three parts.
 \item \textbf{Experimental design and comparison.} The study compares mean and p99 response time against measured messages per job across 150 workload settings. It varies the number of workers, offered load, job-size distribution, and size-prediction accuracy, and separately tests report timing, tie breaking, and age correction. These controlled comparisons identify when each feedback mechanism helps and when it fails.
 \item \textbf{Validation and interpretation.} Tests verify queue updates, message accounting, and identical workloads across paired runs. Longer-run checks test whether results settle, and a replication audit compares our simulator against Mitzenmacher's Figure~4~\cite{ref:mitz} and documents the numerical differences (Appendix~\ref{sec:fig4audit}).
 
-% Tests check queue updates, message accounting, and preserved workloads. Longer-run checks cover 7,174 configuration labels, and the Figure~4 audit tests sampling, routing thresholds, plot extraction, and response measurement. The report retains negative results and unresolved cases rather than treating them as successful replications. Additional experiments examine multiple dispatchers and a mean-field approximation.
+
 \end{itemize}
 The routing ideas are drawn from the cited papers. The project's contribution is their implementation, comparison under common accounting, and analysis of the resulting tradeoffs.
 
