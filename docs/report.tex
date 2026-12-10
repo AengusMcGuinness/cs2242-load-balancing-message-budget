@@ -23,8 +23,29 @@
 \maketitle
 
 \begin{abstract}
-A load balancer must decide where to send each job, but learning which workers are busy requires messages. We study how to use those messages effectively. A single dispatcher assigns jobs to identical workers, each of which serves its jobs in arrival order. We compare policies where workers send updates periodically, upon becoming idle, or after enough completions or estimation error, alongside policies that probe workers on demand. We measure average and 99th-percentile response time against messages per job. No method is best across all tested budgets. With exponential job sizes, count-based triggers (such as error-triggered reports) are effective at low message rates, while idle notifications give lower delay at a higher reporting cost. When sizes vary widely, estimating remaining work helps if size predictions are reasonably accurate; very noisy predictions make the advantage less consistent. The timing of reports also matters. Staggering reports can roughly double delay, but accounting for their age removes most of this penalty. We check whether results hold in longer runs and exclude runs with growing queues or unsettled latency estimates. The contribution is a reproducible experimental comparison of existing methods under common communication accounting.
+In load balancing, sending fewer, better-timed status reports can outperform
+reporting at every job completion. We study how a single dispatcher should spend a communication
+budget across identical FIFO workers, comparing periodic reports, idle
+notifications, completion and error triggers, fresh probes, and predicted-work
+estimates under common message accounting. In a lognormal-service experiment
+with noisy size predictions, periodic work reconstruction reduces
+99th-percentile (p99) response time by 61\% while sending 44\% fewer reports
+than reconstruction at every completion. Completion-only policies cannot
+report while a long job remains in service, motivating a multicore prototype
+that also checks for work-estimation error during execution. In the tested
+lognormal hardware setting, this policy gives 33\% lower p99 with 62\% fewer
+logical messages than reporting every completion. Separately, staggering
+count reports raises simulated mean response from 3.06 to 6.07 at approximately
+unchanged message cost; age correction reduces it to 2.98. Prediction quality
+also matters: work estimates improve measured mean response consistently
+with bounded prediction noise, but less consistently with exponential noise.
+These empirical findings concern synthetic workloads in a single-dispatcher
+simulation and a single-host shared-memory prototype.
 \end{abstract}
+
+
+% A load balancer must decide where to send each job, but learning which workers are busy requires messages. We study how to use those messages effectively. A single dispatcher assigns jobs to identical workers, each of which serves its jobs in arrival order. We compare policies where workers send updates periodically, upon becoming idle, or after enough completions or estimation error, alongside policies that probe workers on demand. We measure average and 99th-percentile response time against messages per job. No method is best across all tested budgets. With exponential job sizes, count-based triggers (such as error-triggered reports) are effective at low message rates, while idle notifications give lower delay at a higher reporting cost. When sizes vary widely, estimating remaining work helps if size predictions are reasonably accurate; very noisy predictions make the advantage less consistent. The timing of reports also matters. Staggering reports can roughly double delay, but accounting for their age removes most of this penalty. We check whether results hold in longer runs and exclude runs with growing queues or unsettled latency estimates. The contribution is a reproducible experimental comparison of existing methods under common communication accounting.
+% \end{abstract}
 
 \section{Introduction}\label{sec:introduction}
 Consider a service with one dispatcher and many worker replicas. Each incoming request becomes a job, and the dispatcher must choose a worker immediately. A worker handles one job at a time while later jobs wait in its queue. Sending a job to a busy worker increases its response time, but asking every worker for its current queue length would require substantial communication. The dispatcher must therefore make decisions using a mixture of old reports and its own assignment history.
@@ -36,24 +57,82 @@ The dispatcher already knows which jobs it has assigned. Record insert uses this
 We ask which worker messages give the lowest average and 99th-percentile response times for a given number of messages per job. All policies use the same model and message accounting. Comparisons use the same generated arrivals and job sizes whenever possible, so a policy is not favored by receiving an easier workload.
 
 \subsection{Project contributions}
-Our work has three parts.
+%\subsection{Project contributions}
+A unified C++20 simulator and a multicore prototype support three contributions:
 \begin{itemize}
-\item \textbf{Implementation.} A C++20 discrete-event simulator puts periodic reports, idle notifications, completion triggers, fresh probes, sampled updates, and predicted-work estimates in one model. It charges every probe request, reply, and worker report equally (one message each) under a common accounting model.
-\item \textbf{Experimental design and comparison.} The study compares mean and p99 response time against measured messages per job across 150 workload settings. It varies the number of workers, offered load, job-size distribution, and size-prediction accuracy, and separately tests report timing, tie breaking, and age correction. These controlled comparisons identify when each feedback mechanism helps and when it fails.
-\item \textbf{Validation and interpretation.} Tests verify queue updates, message accounting, and identical workloads across paired runs. Longer-run checks test whether results settle, and a replication audit compares our simulator against Mitzenmacher's Figure~4~\cite{ref:mitz} and documents the numerical differences (Appendix~\ref{sec:fig4audit}).
+\item \textbf{A comparison of feedback mechanisms under common accounting.}
+We measure response time against actual messages sent across periodic,
+completion-triggered, error-triggered, idle-notification, and probe-based
+policies. The experiments identify settings where periodic work reconstruction
+improves both tail latency and message cost relative to reporting at every
+completion, and where correcting estimate age improves routing without
+additional reports.
 
+\item \textbf{An evaluation of prediction quality.}
+Across worker counts, loads, and service-size distributions, we compare
+predicted-work routing with queue-count routing. The results distinguish
+the consistent measured benefit of bounded prediction errors from the
+less reliable benefit of much noisier predictions.
 
+\item \textbf{An execution-time reporting experiment.}
+A shared-memory prototype extends completion-only work-error reporting with
+checks during request execution. It evaluates this extension against
+completion-only checks, per-completion rebuilding, and periodic rebuilding
+using asynchronous queues and in-transit assignments.
 \end{itemize}
-The routing ideas are drawn from the cited papers. The project's contribution is their implementation, comparison under common accounting, and analysis of the resulting tradeoffs.
+% The routing ideas are drawn from the cited papers. The contribution is an empirical evaluation of these design choices.
+
+
+
+% Our work has three parts.
+% \begin{itemize}
+% \item \textbf{Implementation.} A C++20 discrete-event simulator puts periodic reports, idle notifications, completion triggers, fresh probes, sampled updates, and predicted-work estimates in one model. It charges every probe request, reply, and worker report equally (one message each) under a common accounting model.
+% \item \textbf{Experimental design and comparison.} The study compares mean and p99 response time against measured messages per job across 150 workload settings. It varies the number of workers, offered load, job-size distribution, and size-prediction accuracy, and separately tests report timing, tie breaking, and age correction. These controlled comparisons identify when each feedback mechanism helps and when it fails.
+% \item \textbf{Validation and interpretation.} Tests verify queue updates, message accounting, and identical workloads across paired runs. Longer-run checks test whether results settle, and a replication audit compares our simulator against Mitzenmacher's Figure~4~\cite{ref:mitz} and documents the numerical differences (Appendix~\ref{sec:fig4audit}).
+
+
+% \end{itemize}
+% The routing ideas are drawn from the cited papers. The project's contribution is their implementation, comparison under common accounting, and analysis of the resulting tradeoffs.
 
 \subsection{Main findings}
-Three findings answer the project's main question.
+%\subsection{Main findings}
+The main findings span simulation and hardware execution:
 \begin{itemize}
-\item \textbf{The best feedback depends on the budget.} Reports triggered by queue-estimation error can give low delay with roughly one message per ten jobs. Notifications from idle workers can give still lower delay, but use close to one message per job in a representative exponential-service setting. Section~\ref{sec:exponential} gives the measured tradeoffs.
-\item \textbf{Work estimates need useful size predictions.} Periodic work estimates have lower measured average response time than count estimates in all 48 heavy-tail comparisons with predictions within $\pm50\%$ of the actual size. With much noisier exponential predictions, this holds in 22 of 48 comparisons. 
-\item \textbf{Report timing affects routing.} In one exponential-service setting, staggering reports raises average response time from 3.06 to 6.07 at the same message cost. Accounting for the age of each estimate lowers it to 2.98; see Section~\ref{sec:diagnostics}.
+\item \textbf{Fewer work reports can give lower tail latency.}
+Under lognormal service with $C^2=16$, $N=32$, $\lambda=0.9$, and exponential
+prediction noise, periodic work reconstruction ($T=2$) gives p99
+$28.53\pm0.68$, compared with $73.83\pm6.25$ for reconstruction at every
+completion. It uses 0.556 rather than 1.000 messages per job
+(Section~\ref{sec:heavy}).
+
+\item \textbf{The benefit of work estimates depends on prediction quality.}
+At $T=2$, periodic work estimates have lower measured mean response than
+count-based record insert in all 48 eligible heavy-tail comparisons with
+predictions within $\pm50\%$ of actual size, versus 22 of 48 with exponential
+prediction noise (Section~\ref{sec:heavy}).
+
+\item \textbf{Estimate age matters at approximately fixed communication cost.}
+For exponential service with $N=100$, $\lambda=0.9$, and $T=10$, staggering
+count reports raises mean response from 3.06 to 6.07. Age correction reduces
+it to 2.98, with all three configurations using approximately 0.111 messages
+per job (Section~\ref{sec:diagnostics}).
+
+\item \textbf{Checks during execution improve the tested prototype's tail latency.}
+With six workers, $\lambda=0.85$, lognormal service with $C^2=16$, and
+exponential prediction noise, adding execution-time checks lowers p99 by
+$791.1\pm211.6\,\mu$s (35\%) relative to completion-only error checks.
+Reporting increases from 0.137 to 0.376 logical messages per request.
+Compared with reporting at every completion, the execution-time policy
+gives 33\% lower p99 with 62\% fewer messages
+(Section~\ref{sec:prototype}).
 \end{itemize}
-The study also checks published protocol details and tests whether estimates change in longer simulations. Growing and inconclusive runs are reported separately. 
+% Three findings answer the project's main question.
+% \begin{itemize}
+% \item \textbf{The best feedback depends on the budget.} Reports triggered by queue-estimation error can give low delay with roughly one message per ten jobs. Notifications from idle workers can give still lower delay, but use close to one message per job in a representative exponential-service setting. Section~\ref{sec:exponential} gives the measured tradeoffs.
+% \item \textbf{Work estimates need useful size predictions.} Periodic work estimates have lower measured average response time than count estimates in all 48 heavy-tail comparisons with predictions within $\pm50\%$ of the actual size. With much noisier exponential predictions, this holds in 22 of 48 comparisons. 
+% \item \textbf{Report timing affects routing.} In one exponential-service setting, staggering reports raises average response time from 3.06 to 6.07 at the same message cost. Accounting for the age of each estimate lowers it to 2.98; see Section~\ref{sec:diagnostics}.
+% \end{itemize}
+% The study also checks published protocol details and tests whether estimates change in longer simulations. Growing and inconclusive runs are reported separately. 
 
 \subsection{Related work}
 Mitzenmacher \cit{ref:mitz} studies routing with old queue information, including record insert and a policy that interprets old reports using the arrival rate. Dahlin's Aggressive Load Interpretation takes a related approach \cit{ref:dahlin}. Join-Idle-Queue (JIQ) \cit{ref:jiq} routes using notifications from workers that become idle. Gamarnik, Tsitsiklis, and Zubeldia \cit{ref:gtz} study a pull policy in which idle workers send reminders at a tunable rate. LSQ \cit{ref:lsq} keeps local queue estimates and refreshes randomly sampled workers. However, its original model has several dispatchers, different worker speeds, and discrete time slots.
@@ -221,15 +300,53 @@ Unit tests verify that generated job sizes match their target mean and variance,
 We also validate the simulator against known queueing theory results. Under uniform random routing and exponential service, each worker behaves as an M/M/1 queue (Poisson arrivals, exponential service times, and a single server) with theoretical mean response time $1/(1-\lambda)$. Our measured means of $9.97$ and $20.15$ at $\lambda=0.9$ and $\lambda=0.95$ closely match the theoretical values of $10$ and $20$. Similarly, fresh two-choice at $N=100$, $\lambda=0.9$ yields $2.65$, close to the theoretical many-worker limit of $2.61$. We also compare our simulator against Mitzenmacher's Figure~4~\cit{ref:mitz} (Appendix~\ref{sec:fig4audit}): policy rankings and curve shapes agree across all intervals, with random routing, record insert, and stale two-choice matching closely. The time-based policy differing by about $3.5\%$.
 
 \input{final_results.tex}
-\section{Discussion and limitations}\label{sec:discussion}
-The results distinguish reporting often from reporting useful information. A worker blocked by a long job may send no completion report for a long time. A periodic report can still reveal its state. This is consistent with the observed advantage of periodic work rebuilding in some heavy-tail experiments, although the diagnostics do not prove that this mechanism causes the difference. Similarly, the staggered-report experiment shows why comparing estimates of different ages can mislead routing.
-
-The proposal's policy comparisons, workload combinations, and diagnostic studies are implemented. Its predicted winners are conditional: idle notifications perform well near their own message cost, and work estimates depend on prediction quality. Some commitments require qualification. Figure~4 replication remains partial; duration checks stop at a stated cap; and faithful LSQ sampling cannot match arbitrary sparse budgets, so its earlier throttled approximation is retained only in the historical data. The final report also withdraws the proposal's unsupported novelty claims.
-
-The model uses generated workloads, identical workers, and immediate message delivery. It counts messages rather than bytes and does not charge for producing size predictions. Real workloads, network delay, or different worker speeds could change the ranking. Testing a finite set of policies cannot identify a universally optimal policy, and duration checks do not prove stability. The additional models in Appendix~\ref{sec:extensions} are likewise limited to the settings evaluated.
 
 
 \input{prototype_results.tex}
+
+
+\section{Discussion and limitations}\label{sec:discussion}
+%\section{Discussion and limitations}\label{sec:discussion}
+
+\paragraph{Feedback opportunities matter.}
+The experiments show that report frequency alone does not determine routing
+quality. In the tested lognormal setting, periodic work reconstruction gives
+lower tail latency with fewer reports than reconstruction at every completion.
+The prototype then tests an extension that permits error reports during
+execution. Its comparison with completion-only error checks changes both
+the reporting opportunities and the message rate, so it does not isolate
+timing at a fixed communication cost.
+
+\paragraph{Estimate age and prediction quality matter.}
+Staggered reporting produces estimates refreshed at different times.
+Age correction substantially improves routing in the tested simulation and
+hardware settings without increasing the reporting rate. For predicted-work
+routing, the broad comparison shows a consistent measured advantage with
+bounded prediction noise and a less consistent advantage with exponential
+noise. These findings support evaluating the quality and age of the state
+used for routing alongside the number of messages sent.
+
+\paragraph{The operating budget changes the comparison.}
+In the representative exponential-service experiment, MSR error reports
+provide low response times at sparse message rates, while idle notifications
+provide still lower response times at a higher reporting cost. 
+
+\paragraph{Limitations.}
+The primary simulator uses synthetic workloads, identical FIFO workers,
+immediate message delivery, and one dispatcher. It counts messages equally
+regardless of payload size and excludes the cost of generating predictions.
+The extensions in Appendix~\ref{sec:extensions} cover only their stated
+settings. Duration checks stop at a finite cap and do not prove asymptotic
+stability. Replication of Mitzenmacher's Figure~4 remains partial, with an
+unresolved time-based discrepancy of approximately 3.5\%
+(Appendix~\ref{sec:fig4audit}). The prototype adds real asynchronous execution
+but remains a single-host shared-memory experiment. 
+% The results distinguish reporting often from reporting useful information. A worker blocked by a long job may send no completion report for a long time. A periodic report can still reveal its state. This is consistent with the observed advantage of periodic work rebuilding in some heavy-tail experiments, although the diagnostics do not prove that this mechanism causes the difference. Similarly, the staggered-report experiment shows why comparing estimates of different ages can mislead routing.
+
+% The proposal's policy comparisons, workload combinations, and diagnostic studies are implemented. Its predicted winners are conditional: idle notifications perform well near their own message cost, and work estimates depend on prediction quality. Some commitments require qualification. Figure~4 replication remains partial; duration checks stop at a stated cap; and faithful LSQ sampling cannot match arbitrary sparse budgets, so its earlier throttled approximation is retained only in the historical data. The final report also withdraws the proposal's unsupported novelty claims.
+
+% The model uses generated workloads, identical workers, and immediate message delivery. It counts messages rather than bytes and does not charge for producing size predictions. Real workloads, network delay, or different worker speeds could change the ranking. Testing a finite set of policies cannot identify a universally optimal policy, and duration checks do not prove stability. The additional models in Appendix~\ref{sec:extensions} are likewise limited to the settings evaluated.
+
 % \section{Future work: routing across vLLM replicas}\label{sec:futurework}
 % A possible application is an inference router that assigns requests among replicas serving the same language model. vLLM supports load balancing across engines using their running and waiting requests, and external routing using engine telemetry \cit{ref:vllm-deployment}. This motivates asking which engine-state updates are useful for routing and how often they should be sent.
 
@@ -238,7 +355,22 @@ The model uses generated workloads, identical workers, and immediate message del
 % \textbf{This extension has not been implemented or tested in this project.} Our FIFO model serves one job at a time per worker, whereas vLLM schedules tokens across requests and manages cached attention state and possible preemption \cit{ref:vllm-architecture}. Its effective request-processing times depend on other active requests. Validating selective telemetry therefore requires actual inference experiments or a model that represents these interactions. The present results motivate this question but establish no performance improvement for vLLM.
 
 \section{Conclusion}
-No feedback method wins across the tested communication budgets. Count-based triggers can work well with very few messages, idle notifications can give low delay near one message per job, and periodic work estimates can benefit from useful size predictions. A fair comparison must measure the messages actually sent and account for how old the estimates are. The unsettled duration checks and incomplete replication remain explicit limits on these conclusions.
+%\section{Conclusion}
+Our experiments show that the timing and interpretation of worker feedback
+can substantially change the latency--communication tradeoff. In the tested
+lognormal setting, periodic work reconstruction gives lower tail latency
+with fewer reports than reconstruction at every completion. A multicore
+prototype demonstrates a related opportunity: allowing error reports during
+execution improves on completion-only checks and can outperform
+per-completion rebuilding while using fewer messages. Separately, age
+correction substantially reduces the penalty from staggered count reports,
+and the benefit of predicted-work routing depends on prediction quality.
+These findings support evaluating what feedback reveals when routing
+decisions are made, together with its measured communication cost.
+% \end{document}
+
+
+% No feedback method wins across the tested communication budgets. Count-based triggers can work well with very few messages, idle notifications can give low delay near one message per job, and periodic work estimates can benefit from useful size predictions. A fair comparison must measure the messages actually sent and account for how old the estimates are. The unsettled duration checks and incomplete replication remain explicit limits on these conclusions.
 
 \appendix
 \clearpage
