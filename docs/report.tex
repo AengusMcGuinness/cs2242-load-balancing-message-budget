@@ -245,9 +245,20 @@ No feedback method wins across the tested communication budgets. Count-based tri
 \input{report_appendix.tex}
 
 \section{Reproducibility}\label{sec:reproducibility}
-Code, manifests, per-seed results, and regeneration commands are available at \url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}. Current comparisons use \nolinkurl{results/full/final_reviewed}, including the 150-setting atlas; historical CSVs are preserved. Fixed-duration replication data are in \nolinkurl{results/full/fig4_audit}.
+Code, manifests, per-seed results, and regeneration commands are available at \url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}. Current comparisons use \nolinkurl{results/full/final_reviewed}. Fixed-duration replication data are in \nolinkurl{results/full/fig4_audit}.
 
 The simulator uses C++20; analysis uses Python, NumPy, SciPy, and Matplotlib. Extraction uses PyMuPDF, Poppler, and Pillow. The README documents validation. Run \nolinkurl{scripts/build_final_results.py} to regenerate result sections and appendices, then \nolinkurl{scripts/build_report.py} to compile this paper. Fixed seeds preserve streams within a toolchain, but not necessarily across standard-library implementations.
+
+
+
+\subsection{AI Usage}\label{sec:ai}
+
+We used LLM-based coding and writing assistants ([e.g., Codex and Gemini/Antigravity]) as development and editing aids across three parts of the project: (1)~scaffolding and refactoring parts of the C++20 discrete-event simulator, multi-core prototype, Python analysis/plotting scripts, and LaTeX build pipeline; (2)~drafting targeted unit tests, invariant checks, and validation scripts; and (3)~critiquing drafts of the final report for clarity, notation consistency, and structure.
+
+AI-assisted change to simulation code, data processing, or prose was independently verified before inclusion. For the simulator, we checked outputs against known queueing formulas ($M/M/1$, $M/G/1$, and power-of-two-choices) and ran unit tests for queue updates
+and message counts. For the multi-core prototype, we ran concurrency tests under ThreadSanitizer to check for data races.
+
+I have included exported prompt history's in the orginal repository:  \nolinkurl{docs/prompts.md}
 
 \begin{thebibliography}{12}
 \small

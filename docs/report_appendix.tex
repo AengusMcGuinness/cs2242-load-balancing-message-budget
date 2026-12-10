@@ -345,3 +345,7 @@ No-report work & 0.000 & $44.06\pm3.64$ & $299.45\pm48.19$\\
 We also test whether reporting only when predicted-work error is large can improve on periodic rebuilding. We choose a threshold of 0.5 service-time units using five pilot seeds, targeting at most 0.25 messages per job. We then hold that threshold fixed and evaluate it on separate seeds 6--15, so the test data do not influence calibration. The worker checks the trigger only at actual completions. The periodic comparison uses the preselected interval $T=1/(0.9\times0.25)$.
 
 The trigger does not improve on periodic rebuilding in Table~\ref{tab:heldout}: both its mean and p99 are higher. It uses 0.221 messages per job compared with 0.250 for periodic reporting, so this is a comparison at nearby costs, not exactly equal costs. The negative result is retained rather than tuning the trigger on the test seeds.
+
+% Local Variables:
+% TeX-master: "report"
+% End:
