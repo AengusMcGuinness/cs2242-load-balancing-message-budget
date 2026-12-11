@@ -1,7 +1,0 @@
-n,load,policy_cells,growth_cells,alpha_work_lower,alpha_valid_pairs,exp_work_lower,exp_valid_pairs
-32,0.7,984,26,8,8,6,8
-32,0.9,984,53,8,8,3,8
-32,0.95,984,85,8,8,2,8
-100,0.7,984,27,8,8,6,8
-100,0.9,984,37,8,8,3,8
-100,0.95,984,64,8,8,2,8

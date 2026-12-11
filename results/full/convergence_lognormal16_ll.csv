@@ -1,3 +1,0 @@
-policy,dist,scv,prediction,n,lam,horizon,seeds,p99,p99_halfwidth,change_from_previous,ci_overlap,queue_settled,early_queue,late_queue
-ll_total,lognormal,16,exp,32,0.9,4000,10,28.06346758835,1.56354673973297,nan,0,1,3.52977407764,3.3194228712
-ll_total,lognormal,16,exp,32,0.9,8000,10,28.79766514419,1.8834356848544525,0.734197555839998,1,1,3.089591910563,3.33564932176

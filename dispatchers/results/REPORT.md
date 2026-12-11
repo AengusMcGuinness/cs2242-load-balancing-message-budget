@@ -1,6 +1,6 @@
 # Corrected multicore prototype benchmark
 
-329 runs; seven paired seeds per configuration. Fresh probes now read a consistent queue/sequence pair. Dispatch-path wall time and full dispatcher thread CPU time are separate metrics. Conditions were shuffled with seed 20261210. Previous results remain in history/pre-probe-fix and are excluded from these summaries.
+329 runs; seven paired seeds per configuration. Fresh probes now read a consistent queue/sequence pair. Dispatch-path wall time and full dispatcher thread CPU time are separate metrics. Conditions were shuffled with seed 20261210. Superseded pre-fix results remain recoverable from Git commit 1e4e52f and are excluded from the submission.
 
 Protocol messages are logical status/probe operations, not measured physical coherence traffic. Full thread CPU includes polling and busy-waiting; dispatch-path time excludes work between arrivals. Throughput includes worker queue drain.
 

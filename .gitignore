@@ -26,3 +26,6 @@ docs/auto/
 results/full/**/checkpoint.csv
 
 results/**/sim_diagnostics
+
+# Local prototype build products.
+dispatchers/build/

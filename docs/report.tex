@@ -381,7 +381,7 @@ Code, manifests, per-seed results, and build scripts are available in the projec
 \url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}\\
 Current simulator comparisons use \nolinkurl{results/full/final_reviewed}; fixed-duration Figure~4 replication data are in \nolinkurl{results/full/fig4_audit}; and the multicore prototype source, tests, and measurements are in \nolinkurl{dispatchers/}.
 
-Both the discrete-event simulator and the multicore prototype use C++20; analysis and plotting use Python, NumPy, SciPy, and Matplotlib, and Figure~4 extraction uses PyMuPDF, Poppler, and Pillow. The README documents validation commands. Run \nolinkurl{scripts/build_report.py} to compile this paper from the checked-in LaTeX sources (note that running \nolinkurl{scripts/build_final_results.py} regenerates the raw simulator tables and figures from \nolinkurl{results/full/final_reviewed}). Fixed seeds preserve streams within a toolchain, but not necessarily across standard-library implementations.
+Both the discrete-event simulator and the multicore prototype use C++20; analysis and plotting use Python, NumPy, SciPy, and Matplotlib, and Figure~4 extraction uses PyMuPDF, Poppler, and Pillow. The README documents validation commands. Run \nolinkurl{scripts/build_report.py} to compile this paper from the checked-in LaTeX sources (running \nolinkurl{scripts/build_final_results.py} refreshes analysis CSVs and simulator figures while preserving the edited report sections; its optional \texttt{--raw-tex} argument exports the complete generated table record separately). Fixed seeds preserve streams within a toolchain, but not necessarily across standard-library implementations.
 
 \subsection{AI Usage}\label{sec:ai}
 
@@ -389,7 +389,7 @@ We used LLM-based coding and writing assistants (Codex and Gemini/Antigravity) a
 
 Every AI-assisted change to simulation code, data processing, or prose was independently verified before inclusion. For the simulator, we checked outputs against known queueing formulas ($M/M/1$, $M/G/1$, and power-of-two-choices) and ran unit tests for queue updates and message counts. For the multicore prototype, we ran concurrency tests under ThreadSanitizer to check for data races.
 
-We include exported prompt histories in the repository at \nolinkurl{docs/prompts.md}.
+The accessible Codex prompt-history snapshot is included at \nolinkurl{docs/prompts.md}.
 
 \begin{thebibliography}{12}
 \small
