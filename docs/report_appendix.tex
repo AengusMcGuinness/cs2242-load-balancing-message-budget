@@ -130,7 +130,7 @@ Table~\ref{tab:overdue} compares how Equation~\eqref{eq:reconstruction} handles 
 \subsection{Estimate error, routing regret, and report age}
 
 \begin{table}[htbp]\centering\small
-\caption{Selected-worker and all-worker absolute work-estimation error in fixed-window diagnostics (lognormal $C^2=16$, $N=32$, $\lambda=0.9$).}
+\caption{Mean absolute work-estimation error at the selected worker and across all workers, averaged over ten runs of 10,000 simulated time units with a 2,000-unit warm-up (lognormal $C^2=16$, $N=32$, $\lambda=0.9$).}
 \label{tab:error}
 \begin{tabular}{lrr}
 \toprule
@@ -172,7 +172,13 @@ Figure~\ref{fig:report-age-error} groups all-worker error by report age $t-r_i(t
 
 \subsection{Duration-check audit}\label{sec:finalvalidation}
 
-Every saved single-dispatcher configuration is checked across doubled durations (ten seeds per duration) using the eligibility rule in Section~\ref{sec:methodology}: passing requires no queue-growth flag in either consecutive duration and changes in mean and p99 within the sums of their 95\% interval half-widths. Two consecutive growth flags yield \emph{growth}; reaching the cap ($16\times$ original horizon or 320\,000 time units) without passing yields \emph{inconclusive}.
+For each single-dispatcher configuration, we compare simulations
+of successively doubled durations, using ten independent random
+seeds at each duration. A configuration passes the duration check
+if neither simulation duration shows excessive queue growth
+(as defined in Section~\ref{sec:methodology}) and the 95\%
+confidence intervals overlap between the two durations for both
+mean and p99 response time.  Two consecutive growth flags yield \emph{growth}; reaching the cap ($16\times$ original horizon or 320\,000 time units) without passing yields \emph{inconclusive}.
 
 \begin{table}[htbp]\centering\small
 \caption{Duration-check outcomes by saved study.}
@@ -203,14 +209,22 @@ We check how closely our simulator reproduces Figure~4 of Mitzenmacher~\cit{ref:
 
 \begin{figure}[t]\centering
 \includegraphics[width=.9\linewidth]{fig4_corrected.pdf}
-\caption{Author-manuscript comparison with corrected distinct-worker sampling for stale two-choice ($N=100$, $\lambda=0.9$, horizon $50{,}000$, warm-up $5{,}000$). Dashed curves are approximate manuscript readings; solid markers are simulation means with approximate 95\% seed intervals. Stale two-choice uses the audited $T=2,10,25$ points; other policies use six-interval runs. The time-based discrepancy remains unresolved.}
+\caption{Comparison with Figure~4 of Mitzenmacher's manuscript
+\cit{ref:mitz}. Dashed lines show approximate values read from
+the original figure. Markers show simulated mean response times
+with approximate 95\% confidence intervals. Stale two-choice
+samples two distinct workers and is evaluated at $T=2,10,25$.
+All other policies are evaluated at six reporting intervals.}
 \label{fig:fig4corrected}
 \end{figure}
 
 Both versions of Mitzenmacher~\cit{ref:mitz} sample two \emph{distinct} workers, whereas our primary suites sample with replacement. Isolating this change on ten paired seeds at $T=2,10,25$ (Table~\ref{tab:sampling-audit}) moves stale two-choice at $T=25$ from $7.975$ to $8.013$, within $0.034$ of the journal curve reading ($\approx 8.047$). Because time-based routing does not draw two candidates, sampling convention does not explain the time-based gap.
 
 \begin{table}[htbp]\centering\small
-\caption{Effect of distinct candidate sampling on stale two-choice (ten paired seeds; changes are distinct minus with replacement).}
+\caption{Mean response time under stale two-choice routing
+when sampling workers with and without replacement.
+Paired change is the mean response time with distinct workers
+minus that with replacement, averaged over ten paired seeds.}
 \label{tab:sampling-audit}
 \begin{tabular}{lrrr}
 \toprule
@@ -218,30 +232,37 @@ $T$ & With replacement & Distinct candidates & Paired change\\\midrule
 2 & $3.2588\pm0.0033$ & $3.2494\pm0.0035$ & $-0.0094\pm0.0014$\\
 10 & $5.0956\pm0.0051$ & $5.1070\pm0.0046$ & $0.0114\pm0.0047$\\
 25 & $7.9746\pm0.0109$ & $8.0129\pm0.0084$ & $0.0384\pm0.0062$\\
-\bottomrule\end{tabular}\end{table}
+  \bottomrule\end{tabular}\end{table}
 
-For the time-based policy, let $r$ be the latest synchronous report time, $b_\ell=N^{-1}|\{i\in[N]:\widehat Q_i(r)=\ell\}|$ the fraction of workers reporting queue length $\ell\ge0$, and $\Delta=t-r$ the elapsed time since the report. The published phase thresholds are
-\[
- \theta_0=0,\qquad
- \theta_k=\theta_{k-1}+\frac{1}{\lambda}\sum_{\ell=0}^{k-1}b_\ell
- \quad(k\ge1).
-\]
-For $\Delta\in[\theta_k,\theta_{k+1})$, the policy chooses uniformly among workers with posted count at most $k$, skipping empty low bins immediately.
+For the time-based policy at $T=25$, our measured mean response
+time was $5.639$, compared with approximately $5.824$ in the
+published journal figure. Independent checks of the figure
+extraction and simulator implementation did not explain this
+discrepancy. Full replication details are available in
+\nolinkurl{docs/figure4_audit.md}.
 
-\begin{table}[htbp]\centering\small
-\caption{Time-based routing at $T=25$: approximate published readings and independently checked simulation means.}
-\label{tab:time-based-audit}
-\begin{tabular}{lr}
-\toprule
-Time-based, $T=25$ & Mean or approximate plot reading\\\midrule
-Author-manuscript curve (raster) & 5.835\\
-Journal curve (raster) & 5.824\\
-New audit, 50,000/5,000 & $5.6386\pm0.0063$\\
-Main simulator, 100,000/10,000 & $5.6446\pm0.0071$\\
-Independent service-clock engine & $5.6466\pm0.0143$\\
-\bottomrule\end{tabular}\end{table}
+% For the time-based policy, let $r$ be the latest synchronous report time, $b_\ell=N^{-1}|\{i\in[N]:\widehat Q_i(r)=\ell\}|$ the fraction of workers reporting queue length $\ell\ge0$, and $\Delta=t-r$ the elapsed time since the report. The published phase thresholds are
+% \[
+%  \theta_0=0,\qquad
+%  \theta_k=\theta_{k-1}+\frac{1}{\lambda}\sum_{\ell=0}^{k-1}b_\ell
+%  \quad(k\ge1).
+% \]
+% For $\Delta\in[\theta_k,\theta_{k+1})$, the policy chooses uniformly among workers with posted count at most $k$, skipping empty low bins immediately.
 
-To test whether the $0.186$ gap at $T=25$ (Table~\ref{tab:time-based-audit}) stems from an implementation or extraction error, we ran independent pixel-image (600-dpi raster) extractions (agreeing with PDF vector-curve readings within $0.0096$), unit tests over 27 hand-calculated snapshot cases (1,728 routing probes), an independent FIFO departure replay (matching within $10^{-8}$; horizon-truncation effects $<0.001$), and a separate simulator using Little's law (which relates average jobs in the system to arrival rate times average response time; agreeing within confidence intervals). Both simulators share the same interpretation of the time-based rule, so their agreement checks implementation consistency without independently validating that interpretation. The checks identify no threshold bug; the numerical gap remains unresolved. Source PDF hashes, extraction details, and per-seed audit data are archived in \nolinkurl{results/full/fig4_audit} and \nolinkurl{docs/figure4_audit.md}.
+% \begin{table}[htbp]\centering\small
+% \caption{Time-based routing at $T=25$: approximate published readings and independently checked simulation means.}
+% \label{tab:time-based-audit}
+% \begin{tabular}{lr}
+% \toprule
+% Time-based, $T=25$ & Mean or approximate plot reading\\\midrule
+% Author-manuscript curve (raster) & 5.835\\
+% Journal curve (raster) & 5.824\\
+% New audit, 50,000/5,000 & $5.6386\pm0.0063$\\
+% Main simulator, 100,000/10,000 & $5.6446\pm0.0071$\\
+% Independent service-clock engine & $5.6466\pm0.0143$\\
+% \bottomrule\end{tabular}\end{table}
+
+% To test whether the $0.186$ gap at $T=25$ (Table~\ref{tab:time-based-audit}) stems from an implementation or extraction error, we ran independent pixel-image (600-dpi raster) extractions (agreeing with PDF vector-curve readings within $0.0096$), unit tests over 27 hand-calculated snapshot cases (1,728 routing probes), an independent FIFO departure replay (matching within $10^{-8}$; horizon-truncation effects $<0.001$), and a separate simulator using Little's law (which relates average jobs in the system to arrival rate times average response time; agreeing within confidence intervals). Both simulators share the same interpretation of the time-based rule, so their agreement checks implementation consistency without independently validating that interpretation. The checks identify no threshold bug; the numerical gap remains unresolved. Source PDF hashes, extraction details, and per-seed audit data are archived in \nolinkurl{results/full/fig4_audit} and \nolinkurl{docs/figure4_audit.md}.
 
 \section{Extensions: multiple dispatchers and mean-field approximation}\label{sec:extensions}
 
@@ -260,7 +281,7 @@ To test whether the $0.186$ gap at $T=25$ (Table~\ref{tab:time-based-audit}) ste
 \bottomrule\end{tabular}\end{table}
 
 Let $D$ be the number of dispatchers. Each knows its own assignments but misses jobs assigned by the others. Because each worker report is sent to all $D$ dispatchers ($D$ messages), we lengthen the reporting interval as $D$ grows to hold nominal total communication fixed. All 28 multiple-dispatcher configurations pass a duration check. Table~\ref{tab:multi} shows a sharp ranking reversal as $D$ grows: scanning all $N$ local estimates becomes much worse than comparing two (RI-2) in this fixed-budget experiment. The reversal is consistent with repeated selection of underestimated workers, but the experiment does not isolate herding as its cause.
-
+\FloatBarrier
 \subsection{Mean-field approximation}
 
 \begin{table}[htbp]\centering\small
@@ -276,6 +297,8 @@ $T$ & Stale two-choice ODE & Simulation & RI-2 ODE & Simulation\\\midrule
 \bottomrule\end{tabular}\end{table}
 
 A mean-field approximation replaces random per-worker events with deterministic ordinary differential equations (ODEs) tracking the fraction of workers at each pair of actual queue length and posted estimate (truncated at a finite maximum state). Table~\ref{tab:ode} shows that the ODE predictions closely track $N=100$ simulation means for both stale two-choice and two-candidate record insert (RI-2), though without supplying a finite-$N$ error bound.
+
+\FloatBarrier
 
 %%% Local Variables:
 %%% mode: LaTeX

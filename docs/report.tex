@@ -239,7 +239,7 @@ The age-corrected variant estimates queue draining at one job per time unit betw
 \end{equation}
 On an assignment, the dispatcher evaluates this decayed estimate and adds one. On a report, it resets the estimate to $Q_i(t)$. This decay is a heuristic approximation rather than an observation of actual completions, and routing selects a worker with minimum $\widehat Q_i(a_j^{-})$.
 
-The time-based policy uses a different rule. It counts how many workers reported each queue length and, as time passes, allows routing to workers with progressively larger posted counts. It uses the true arrival rate to determine when to expand this candidate set. Its use of the true rate is a best case for a deployment that must estimate it; Appendix~\ref{sec:fig4audit} defines its phase thresholds.
+The time-based policy uses a different rule. It counts how many workers reported each queue length and, as time passes, allows routing to workers with progressively larger posted counts. It uses the true arrival rate to determine when to expand this candidate set. Its use of the true rate is a best case for a deployment that must estimate it.
 
 JIQ stores an idle-worker token, meaning the identity of a worker that has reported being idle. An arrival consumes a token and goes to that worker. If no token is available, the job goes to a uniformly random worker. The combined policy instead falls back to record insert.
 
@@ -343,18 +343,6 @@ queue stability. Replication of Mitzenmacher's Figure~4 remains partial, with an
 unresolved time-based discrepancy of approximately 3.5\%
 (Appendix~\ref{sec:fig4audit}). The prototype adds real asynchronous execution
 but remains a single-host shared-memory experiment. 
-% The results distinguish reporting often from reporting useful information. A worker blocked by a long job may send no completion report for a long time. A periodic report can still reveal its state. This is consistent with the observed advantage of periodic work rebuilding in some heavy-tail experiments, although the diagnostics do not prove that this mechanism causes the difference. Similarly, the staggered-report experiment shows why comparing estimates of different ages can mislead routing.
-
-% The proposal's policy comparisons, workload combinations, and diagnostic studies are implemented. Its predicted winners are conditional: idle notifications perform well near their own message cost, and work estimates depend on prediction quality. Some commitments require qualification. Figure~4 replication remains partial; duration checks stop at a stated cap; and faithful LSQ sampling cannot match arbitrary sparse budgets, so its earlier throttled approximation is retained only in the historical data. The final report also withdraws the proposal's unsupported novelty claims.
-
-% The model uses generated workloads, identical workers, and immediate message delivery. It counts messages rather than bytes and does not charge for producing size predictions. Real workloads, network delay, or different worker speeds could change the ranking. Testing a finite set of policies cannot identify a universally optimal policy, and duration checks do not prove stability. The additional models in Appendix~\ref{sec:extensions} are likewise limited to the settings evaluated.
-
-% \section{Future work: routing across vLLM replicas}\label{sec:futurework}
-% A possible application is an inference router that assigns requests among replicas serving the same language model. vLLM supports load balancing across engines using their running and waiting requests, and external routing using engine telemetry \cit{ref:vllm-deployment}. This motivates asking which engine-state updates are useful for routing and how often they should be sent.
-
-% A follow-up experiment could compare periodic and event-triggered telemetry while holding the routing rule and each replica's internal scheduler fixed. Candidate updates include waiting-request counts and estimated token-processing work. Evaluation would measure tail time to first token, end-to-end response time, throughput, and the processing and communication cost of telemetry. Completion information already visible to the router should remain available; the budget would charge for additional state updates.
-
-% \textbf{This extension has not been implemented or tested in this project.} Our FIFO model serves one job at a time per worker, whereas vLLM schedules tokens across requests and manages cached attention state and possible preemption \cit{ref:vllm-architecture}. Its effective request-processing times depend on other active requests. Validating selective telemetry therefore requires actual inference experiments or a model that represents these interactions. The present results motivate this question but establish no performance improvement for vLLM.
 
 \section{Conclusion}
 %\section{Conclusion}
@@ -372,26 +360,51 @@ decisions are made, together with its measured communication cost.
 % \end{document}
 
 
-% No feedback method wins across the tested communication budgets. Count-based triggers can work well with very few messages, idle notifications can give low delay near one message per job, and periodic work estimates can benefit from useful size predictions. A fair comparison must measure the messages actually sent and account for how old the estimates are. The unsettled duration checks and incomplete replication remain explicit limits on these conclusions.
-
-\appendix
-\clearpage
-\input{report_appendix.tex}
-
-\section{Reproducibility}\label{sec:reproducibility}
+\subsection{AI Usage}\label{sec:ai}
 Code, manifests, per-seed results, and build scripts are available in the project repository:\\
 \url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}\\
-Current simulator comparisons use \nolinkurl{results/full/final_reviewed}; fixed-duration Figure~4 replication data are in \nolinkurl{results/full/fig4_audit}; and the multicore prototype source, tests, and measurements are in \nolinkurl{dispatchers/}.
-
-Both the discrete-event simulator and the multicore prototype use C++20; analysis and plotting use Python, NumPy, SciPy, and Matplotlib, and Figure~4 extraction uses PyMuPDF, Poppler, and Pillow. The README documents validation commands. Run \nolinkurl{scripts/build_report.py} to compile this paper from the checked-in LaTeX sources (running \nolinkurl{scripts/build_final_results.py} refreshes analysis CSVs and simulator figures while preserving the edited report sections; its optional \texttt{--raw-tex} argument exports the complete generated table record separately). Fixed seeds preserve streams within a toolchain, but not necessarily across standard-library implementations.
-
-\subsection{AI Usage}\label{sec:ai}
 
 We used LLM-based coding and writing assistants (Codex and Gemini/Antigravity) as development and editing aids across three parts of the project: (1)~scaffolding and refactoring parts of the C++20 discrete-event simulator, multicore prototype, Python analysis/plotting scripts, and LaTeX build pipeline; (2)~drafting targeted unit tests, invariant checks, and validation scripts; and (3)~critiquing drafts of the final report for clarity, notation consistency, and structure.
 
 Every AI-assisted change to simulation code, data processing, or prose was independently verified before inclusion. For the simulator, we checked outputs against known queueing formulas ($M/M/1$, $M/G/1$, and power-of-two-choices) and ran unit tests for queue updates and message counts. For the multicore prototype, we ran concurrency tests under ThreadSanitizer to check for data races.
 
-The accessible Codex prompt-history snapshot is included at \nolinkurl{docs/prompts.md}.
+One key use case of LLM assistants was to iteratively audit and debug the multicore
+prototype rather than treating initial benchmark results as final. In a key
+debugging pass, we fed a five-point critique of the first prototype into an
+assistant and asked it to verify each issue against the C++ source and raw
+per-seed CSVs. That audit confirmed that the original seqlock mailbox accessed
+a non-atomic payload concurrently across threads (a data race under the C++20
+memory model even though x86-64 hardware masked it), that reporting only
+five-seed medians concealed a single 4.2\,ms OS-preemption outlier that
+reversed the mean p99 ordering on bounded-noise lognormal runs, and that
+comparing work-based execution-time checks against count-based completion
+reports confounded the routing metric with the reporting trigger.
+
+Based on this review, we redesigned the mailbox as a wait-free three-slot
+triple buffer and verified zero data races under ThreadSanitizer
+(\texttt{-fsanitize=thread}), added direct predicted-work ablations
+(\emph{Error at completion} and \emph{Every completion}) to isolate
+mid-request checks, narrowed our metric definitions to logical protocol
+operations and drain-inclusive completion rates, and extended hardware runs
+by roughly $10\times$ (to 200\,000--300\,000 measured requests across seven
+paired seeds, reporting both means with 95\% intervals and medians). Using AI
+as a code-and-methodology reviewer caught concurrency and experimental flaws
+that would otherwise have weakened the hardware evaluation.
+
+The repository includes prompt histories for Codex (\nolinkurl{docs/prompts/codex.md}) and Gemini/Antigravity (\nolinkurl{docs/prompts/gemini.md}).
+
+
+\appendix
+\clearpage
+\input{report_appendix.tex}
+
+% \section{Reproducibility}\label{sec:reproducibility}
+% Code, manifests, per-seed results, and build scripts are available in the project repository:\\
+% \url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}\\
+% Current simulator comparisons use \nolinkurl{results/full/final_reviewed}; fixed-duration Figure~4 replication data are in \nolinkurl{results/full/fig4_audit}; and the multicore prototype source, tests, and measurements are in \nolinkurl{dispatchers/}.
+
+% Both the discrete-event simulator and the multicore prototype use C++20; analysis and plotting use Python, NumPy, SciPy, and Matplotlib, and Figure~4 extraction uses PyMuPDF, Poppler, and Pillow. The README documents validation commands. Run \nolinkurl{scripts/build_report.py} to compile this paper from the checked-in LaTeX sources (running \nolinkurl{scripts/build_final_results.py} refreshes analysis CSVs and simulator figures while preserving the edited report sections; its optional \texttt{--raw-tex} argument exports the complete generated table record separately). Fixed seeds preserve streams within a toolchain, but not necessarily across standard-library implementations.
+
 
 \begin{thebibliography}{12}
 \small

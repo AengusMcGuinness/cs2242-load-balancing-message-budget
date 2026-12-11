@@ -97,7 +97,8 @@ cites = {key.strip() for match in re.finditer(r'\\(?:citp|cit|cite|citep|citet)(
 assert not cites-bib, cites-bib
 for image in re.findall(r'\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}', assembled):
     assert (ROOT/'docs/figures'/image).is_file(), image
-assert (ROOT/'docs/prompts.md').is_file()
+for filename in ('codex.md', 'gemini.md'):
+    assert (ROOT/'docs/prompts'/filename).is_file(), filename
 
 # Recompute all corrected hardware summaries directly from their seven raw runs.
 import importlib.util

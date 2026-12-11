@@ -2,4 +2,4 @@ results/full/*.csv text eol=lf
 results/full/**/*.csv text eol=lf
 
 # Prompt transcripts preserve submitted text verbatim, including whitespace.
-docs/prompts.md -whitespace
+docs/prompts/*.md -whitespace
