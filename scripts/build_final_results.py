@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Generate the report's current tables and figures from duration-reviewed data."""
-import csv,json,math,os,statistics,textwrap
+"""Refresh saved-data analysis and figures without overwriting edited report TeX."""
+import argparse,csv,json,math,os,statistics,textwrap
 from collections import Counter,defaultdict
 from pathlib import Path
 from final_convergence import typed,IDENTITY
 from frontier import label,frontier,WORK,LEGACY_POLICIES
-from report_results_layout import organize_results
 ROOT=Path(__file__).resolve().parents[1];F=ROOT/'results/full';R=F/'final_reviewed'
 
 def load(folder,filename='summary.csv'):return list(csv.DictReader((folder/filename).open()))
@@ -33,6 +32,13 @@ def unique(rows):
     return list(longest.values())
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--raw-tex", type=Path, help="Export all generated tables separately; edited report sections are never overwritten")
+    args = parser.parse_args()
+    edited_sources = {ROOT/'docs'/name for name in
+                      ('report.tex', 'final_results.tex', 'prototype_results.tex', 'report_appendix.tex')}
+    if args.raw_tex and args.raw_tex.resolve() in edited_sources:
+        parser.error('--raw-tex must name a separate file, not an edited report source')
     data={name:current(name) for name in ('heavy_full_grid','heavy_sparse_all','exponential_all','sparse_all','lsq_faithful','variants','ties_large','fig4_exact','pull_published')}
     tex=[r'\section{Duration audit}\label{sec:finalvalidation}']
     coverage=json.loads((R/'coverage.json').read_text());counts=Counter()
@@ -234,60 +240,10 @@ For $\Delta\in[\theta_k,\theta_{k+1})$, the eligible workers have posted count a
         rows.append(row)
     tex.append(table(['T','Stale two-choice ODE','Simulation','RI-2 ODE','Simulation'],rows,'Mean-field response predictions and finite-system simulation at $N=100$, $\\lambda=0.9$.','ode'))
     tex.append('A mean-field approximation replaces random events at individual workers with deterministic equations for the fraction of workers in each queue state. We track both actual queue length and posted estimate, using a finite maximum state to make the calculation tractable. The resulting ordinary differential equations (ODEs) describe stale two-choice and an adaptation to two-candidate record insert (RI-2). The solver checks that state fractions remain nonnegative, sum to one, and do not put excessive probability at the truncation boundary. Table~\\ref{tab:ode} shows that the predicted means are close to simulation with 100 workers at the tested load. This supports the approximation there, but supplies no bound on its error for a finite system.')
-    # Keep the paper's argument separate from the detailed validation record.
-    # Both files are generated together so regeneration preserves this layout.
-    sections = {}
-    for block in tex:
-        if block.startswith(r'\section{'):
-            title = block.split('}', 1)[0].split('{', 1)[1]
-            sections[title] = []
-        sections[title].append(block)
-    # Build compact comparisons from the same checked rows as the full tables.
-    compact = {}
-    rows = []
-    for pred, prediction_name in (('alpha', 'Bounded'), ('exp', 'Exponential')):
-        for policy, update_name in (('ll_total', 'Periodic'), ('ll_updated', 'Completion')):
-            r = find(heavy, n=32, **{'lambda': .9}, dist='lognormal', scv=16,
-                     prediction=pred, policy=policy, interval=2 if policy=='ll_total' else 10)
-            rows.append([prediction_name, update_name, f"{r['messages_per_job']:.3f}",
-                         latency(r), latency(r, 'p99')])
-    compact['work'] = table(['Predictions', 'Work updates', 'Messages/job', 'Mean', 'p99'], rows,
-        r'Periodic versus completion-based work estimates: lognormal service, $C^2=16$, $N=32$, $\lambda=0.9$. Bounded predictions lie within $\pm50\%$ of actual size.',
-        'work-comparison', columns='llrrr')
-    rows = []
-    for timing, age, name in (('sync', 0, 'Synchronized'), ('staggered', 0, 'Staggered'),
-                              ('staggered', 1, 'Staggered + age correction')):
-        r = find(data['variants'], suite='variants', policy='record_insert', timing=timing,
-                 ties='random', age_correct=age)
-        rows.append([name, f"{r['messages_per_job']:.3f}", latency(r), latency(r, 'p99')])
-    compact['timing'] = table(['Report schedule', 'Messages/job', 'Mean', 'p99'], rows,
-        r'Record insert at $N=100$, $\lambda=0.9$, and $T=10$: report timing changes while measured communication is approximately equal.',
-        'timing')
-    rows = []
-    for policy in ('ll_error', 'll_total'):
-        r = max((typed(r) for r in heldout if r['policy']==policy), key=lambda r:r['horizon'])
-        r['duration_status'] = held_status[policy]['status']
-        rows.append([POLICY_NAMES[policy], f"{r['messages_per_job']:.3f}",
-                     latency(r), latency(r, 'p99')])
-    compact['trigger'] = table(['Policy', 'Messages/job', 'Mean', 'p99'], rows,
-        r'Held-out comparison under lognormal service, $C^2=16$, and exponential prediction noise. Message costs are close but not identical.',
-        'trigger-comparison')
-    summary = {}
-    for pred in ('alpha', 'exp'):
-        pairs = [r for r in comparisons if r['prediction']==pred and r['usable']]
-        summary[pred] = (sum(r['ratio']<1 for r in pairs), len(pairs))
-    for policy, fields in (('error', dict(policy='msr_et', completions=3)),
-                           ('periodic', dict(policy='record_insert', interval=10, timing='sync')),
-                           ('idle', dict(policy='jiq')),
-                           ('random', dict(policy='random')),
-                           ('round_robin', dict(policy='round_robin'))):
-        summary[policy] = find(exp, **fields)
-    main_blocks, appendix_blocks = organize_results(sections, compact, summary)
-    for filename, blocks in (('final_results.tex', main_blocks),
-                             ('report_appendix.tex', appendix_blocks)):
-        (ROOT/'docs'/filename).write_text(
-            '% Generated by scripts/build_final_results.py.\n' +
-            '\n\n'.join(blocks) + '\n')
+    # Preserve the edited submission sources; raw tables are an optional export.
+    if args.raw_tex:
+        args.raw_tex.parent.mkdir(parents=True, exist_ok=True)
+        args.raw_tex.write_text('% Raw tables generated by scripts/build_final_results.py.\n' + '\n\n'.join(tex) + '\n')
     # Render comparisons exclusively from reviewed passing cells.
     os.environ.setdefault('MPLCONFIGDIR',str(R/'.mplconfig'))
     import matplotlib
@@ -327,7 +283,7 @@ For $\Delta\in[\theta_k,\theta_{k+1})$, the eligible workers have posted count a
             ax.axhline(1,color='gray',linewidth=.8);ax.set(xscale='log',yscale='log',xlabel='SCV',ylabel='Mean ratio: work / count',title={'lognormal': 'Lognormal', 'bounded_pareto': 'Bounded Pareto'}[dist]+', '+{'alpha': 'bounded noise', 'exp': 'exponential noise'}[pred]);ax.grid(alpha=.2)
             ax.set_xticks([1,4,16,64],['1','4','16','64'])
     axes[0,1].legend(fontsize=6,ncol=2);fig.tight_layout();fig.savefig(ROOT/'docs/figures/heavy_final_ratios.pdf');plt.close(fig)
-    print('Generated current report tables and figures')
+    print('Regenerated analysis CSVs and report figures; edited TeX sources preserved')
     from plot_fig4_corrected import plot
     plot()
 

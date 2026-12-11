@@ -15,11 +15,9 @@ prediction-quality gate, not an implementation of Perséphone DARC.
 Read [results/REPORT.md](results/REPORT.md) for the corrected 329-run suite:
 seven paired seeds for each of 47 configurations. Both averages with approximate
 95% Student-t intervals and medians are reported. The paper uses
-`docs/prototype_results.tex` and `docs/figures/prototype_overrun.pdf`, generated
-from these measurements by `scripts/build_prototype_results.py` at the repository
-root. Raw runs, paired comparisons, diagnostics, source hashes, and plotted
-summaries remain in `results/`. Previous results are retained in
-`results/history/pre-probe-fix/` and excluded from the updated paper.
+`docs/prototype_results.tex` and `docs/figures/prototype_overrun.pdf`, based
+on these measurements. Raw runs, paired comparisons, diagnostics, source hashes, and plotted
+summaries remain in `results/`. Superseded pre-fix results are available in Git commit `1e4e52f`; the submission contains the corrected suite only.
 
 ## Communication and correctness
 
@@ -102,11 +100,10 @@ without rerunning hardware measurements:
 python3 scripts/run_benchmarks.py --replot --out results
 ```
 
-From the repository root, regenerate the paper section and validate all saved
-summary values with:
+From the repository root, validate the saved report values and compile the paper:
 
 ```sh
-python3 scripts/build_prototype_results.py
+python3 tests/validate_report_layout.py
 python3 scripts/build_report.py
 ```
 
