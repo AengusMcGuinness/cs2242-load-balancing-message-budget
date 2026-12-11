@@ -49,7 +49,7 @@ Exponential & Completion & 1.000 & $5.54\pm0.32$ & $73.83\pm6.25$\\
   \bottomrule\end{tabular}\end{table}
 
 \subsection{Held-out test of selective work reporting}\label{sec:trigger}
-To test whether reporting only on large predicted-work discrepancies improves on periodic reconstruction, we evaluate the exploratory \emph{Work-error trigger} under lognormal service ($C^2=16$, $\lambda=0.9$, exponential prediction noise). Targeting $0.25$ messages per job, we calibrate a trigger threshold of $0.5$ service-time units on five pilot seeds and hold it fixed on ten held-out test seeds (seeds 6--15).
+To test whether reporting only on large predicted-work discrepancies improves on periodic reconstruction, we evaluate the exploratory \emph{Work-error trigger} under lognormal service ($C^2=16$, $\lambda=0.9$, exponential prediction noise). Targeting $0.25$ messages per job, we calibrate a trigger threshold of $0.5$ service-time units on five calibration (pilot) seeds and hold it fixed on ten separate held-out test seeds (seeds 6--15) so tuning does not bias evaluation.
 
 \begin{table}[htbp]\centering\small
 \caption{Held-out work-error trigger vs.\ periodic work under lognormal service ($C^2=16$, $\lambda=0.9$) and exponential prediction noise.}

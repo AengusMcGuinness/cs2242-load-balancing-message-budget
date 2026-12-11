@@ -35,7 +35,7 @@ LSQ-Sample(4) & 8.000 & $1.55\pm0.00$ & $6.09\pm0.01$\\
 Periodic record insert, nominal cost 8 & 7.998 & $1.26\pm0.00$ & $5.48\pm0.02$\\
 \bottomrule\end{tabular}\end{table}
 
-Table~\ref{tab:lsq} compares faithful LSQ-Sample($d$) with periodic record insert at equal nominal budgets ($2d$ messages per job). Periodic record insert achieves lower mean and p99 in all three comparisons within this single-dispatcher model (unlike the original LSQ paper's heterogeneous multi-dispatcher setting). Because each probe requires a request and a reply, integer $d\ge1$ cannot operate below two messages per job.
+Table~\ref{tab:lsq} compares faithful LSQ-Sample($d$) with periodic record insert at equal nominal budgets ($2d$ messages per job). Periodic record insert achieves lower mean and p99 in all three comparisons within this single-dispatcher model (unlike the original LSQ paper's heterogeneous multi-dispatcher setting). Because each probe requires both a request and a reply (two messages per probed worker), probing $d\ge1$ workers on every arrival costs $2d\ge2$ messages per job, so standard LSQ-Sample($d$) cannot operate at sparse budgets below two messages per job.
 
 \begin{table}[htbp]\centering\small
 \caption{Published rate-limited pull with token capacities $c=N$ and $c=1$, $N=100$, $\lambda=0.9$.}
@@ -239,7 +239,7 @@ Main simulator, 100,000/10,000 & $5.6446\pm0.0071$\\
 Independent service-clock engine & $5.6466\pm0.0143$\\
 \bottomrule\end{tabular}\end{table}
 
-To test whether the $0.186$ gap at $T=25$ (Table~\ref{tab:time-based-audit}) stems from an implementation or extraction error, we ran independent 600-dpi raster extractions (agreeing with vector readings within $0.0096$), unit tests over 27 hand-calculated snapshot cases (1,728 routing probes), an independent FIFO departure replay (matching within $10^{-8}$; horizon-truncation effects $<0.001$), and a separate Little's-law simulator (agreeing within confidence intervals). All checks pass without identifying a threshold bug, leaving the small numerical gap unresolved. Source PDF hashes, extraction details, and per-seed audit data are archived in \nolinkurl{results/full/fig4_audit} and \nolinkurl{docs/figure4_audit.md}.
+To test whether the $0.186$ gap at $T=25$ (Table~\ref{tab:time-based-audit}) stems from an implementation or extraction error, we ran independent pixel-image (600-dpi raster) extractions (agreeing with PDF vector-curve readings within $0.0096$), unit tests over 27 hand-calculated snapshot cases (1,728 routing probes), an independent FIFO departure replay (matching within $10^{-8}$; horizon-truncation effects $<0.001$), and a separate simulator using Little's law (which relates average jobs in the system to arrival rate times average response time; agreeing within confidence intervals). All checks pass without identifying a threshold bug, leaving the small numerical gap unresolved. Source PDF hashes, extraction details, and per-seed audit data are archived in \nolinkurl{results/full/fig4_audit} and \nolinkurl{docs/figure4_audit.md}.
 
 \section{Extensions: multiple dispatchers and mean-field approximation}\label{sec:extensions}
 
