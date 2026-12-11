@@ -1,6 +1,8 @@
 # Codex Prompts — CS 2242 Final Project
 
-All user prompts sent in Codex conversations associated with this project (`cs2242-load-balancing-message-budget`), in chronological order.
+> **Note on log coverage:** The exported Gemini/Antigravity and Codex prompt logs primarily cover December 2026 (plus one early-November Codex session from November 4–5); earlier November development logs were lost and could not be exported. See [key_prompts_and_results.md](key_prompts_and_results.md) for a curated summary of key prompts, LLM outputs, and how each change was verified.
+
+All preserved user prompts sent in Codex conversations associated with this project (`cs2242-load-balancing-message-budget`), in chronological order.
 
 ---
 
@@ -252,7 +254,7 @@ All user prompts sent in Codex conversations associated with this project (`cs22
 > ## My request:
 > Are this many tables good? Or is there a better way to present the data?
 
-Pasted text: [A02](#a02).
+*(Pasted text omitted: draft LaTeX tables from `build_final_results.py`.)*
 
 ### Prompt 57 (`2026-12-07 22:18:24 -05:00`)
 > Can you reorganize the results around two main figures and three compact tables, move the supporting tables to appendices, and rebuild, commit and push the updated report from my MacBook?
@@ -325,7 +327,7 @@ Pasted text: [A02](#a02).
 >
 > ## My request:
 
-Pasted text: [A03](#a03).
+*(Pasted text omitted: draft outline for replacing the vLLM future-work section with the multicore prototype results.)*
 
 ### Prompt 77 (`2026-12-10 07:54:55 -05:00`)
 > Should I remove section 8 and move it under section 6?
@@ -352,7 +354,7 @@ Pasted text: [A03](#a03).
 > ## My request:
 > Can you look at the new results? 
 
-Pasted text: [A04](#a04).
+*(Pasted text omitted: summary of ThreadSanitizer verification and the 329-run hardware benchmark results.)*
 
 ### Prompt 79 (`2026-12-10 08:12:04 -05:00`)
 > Can you fix the two remaining issues, rerun the affected benchmarks, and replace the vLLM section with these prototype results

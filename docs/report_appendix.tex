@@ -207,7 +207,7 @@ which equals $618.5$ at $C^2=64$ and $\lambda=0.95$, so even a stable heavy-tail
 
 We check how closely our simulator reproduces Figure~4 of Mitzenmacher~\cit{ref:mitz} ($N=100$, $\lambda=0.9$, $T\in\{2,5,10,15,20,25\}$). Because the original code and numeric tables are unavailable, we compare against curve readings extracted from the author manuscript and, at $T=25$, the final journal plot ($H=50{,}000$, $w=5{,}000$, project-defined $0.10$ plot-reading allowance). The horizon and warm-up are replication assumptions: the source does not separately specify them for Figure~4. Policy ordering and curve shapes agree across all intervals: random routing and record insert match within $0.016$ and $0.065$ time units across all six intervals, while the time-based policy retains a gap of about $0.19$--$0.20$ time units at $T=25$ (Figure~\ref{fig:fig4corrected}).
 
-\begin{figure}[t]\centering
+\begin{figure}[htbp]\centering
 \includegraphics[width=.9\linewidth]{fig4_corrected.pdf}
 \caption{Comparison with Figure~4 of Mitzenmacher's manuscript
 \cit{ref:mitz}. Dashed lines show approximate values read from
@@ -240,6 +240,7 @@ published journal figure. Independent checks of the figure
 extraction and simulator implementation did not explain this
 discrepancy. Full replication details are available in
 \nolinkurl{docs/figure4_audit.md}.
+\FloatBarrier
 
 % For the time-based policy, let $r$ be the latest synchronous report time, $b_\ell=N^{-1}|\{i\in[N]:\widehat Q_i(r)=\ell\}|$ the fraction of workers reporting queue length $\ell\ge0$, and $\Delta=t-r$ the elapsed time since the report. The published phase thresholds are
 % \[

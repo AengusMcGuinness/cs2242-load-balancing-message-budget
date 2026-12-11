@@ -342,7 +342,21 @@ settings. Duration checks stop at a finite cap and do not prove long-run (asympt
 queue stability. Replication of Mitzenmacher's Figure~4 remains partial, with an
 unresolved time-based discrepancy of approximately 3.5\%
 (Appendix~\ref{sec:fig4audit}). The prototype adds real asynchronous execution
-but remains a single-host shared-memory experiment. 
+but remains a single-host shared-memory experiment.
+
+\paragraph{Future work and open problems.}
+Several directions remain open for theoretical and experimental follow-up.
+First, establishing analytical stability bounds or mean-field approximations
+for execution-time work-error triggers under heavy-tailed service and noisy
+size predictions would clarify when in-progress reporting is provably superior
+to periodic updates. Second, because predicted-work routing helps reliably
+under bounded noise but degrades under high noise, designing adaptive
+dispatchers that detect prediction error online and switch automatically
+between work-based and count-based feedback is a natural next step. Finally,
+extending the prototype to multiple hosts and multiple dispatchers with real
+network latency and heterogeneous worker speeds would test how these
+sparse-feedback tradeoffs behave when global coordination and immediate
+delivery no longer hold.
 
 \section{Conclusion}
 %\section{Conclusion}
@@ -362,7 +376,7 @@ decisions are made, together with its measured communication cost.
 
 \subsection{AI Usage}\label{sec:ai}
 Code, manifests, per-seed results, and build scripts are available in the project repository:\\
-\url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}\\
+\url{https://github.com/AengusMcGuinness/cs2242-load-balancing-message-budget}
 
 We used LLM-based coding and writing assistants (Codex and Gemini/Antigravity) as development and editing aids across three parts of the project: (1)~scaffolding and refactoring parts of the C++20 discrete-event simulator, multicore prototype, Python analysis/plotting scripts, and LaTeX build pipeline; (2)~drafting targeted unit tests, invariant checks, and validation scripts; and (3)~critiquing drafts of the final report for clarity, notation consistency, and structure.
 
@@ -391,7 +405,7 @@ paired seeds, reporting both means with 95\% intervals and medians). Using AI
 as a code-and-methodology reviewer caught concurrency and experimental flaws
 that would otherwise have weakened the hardware evaluation.
 
-The repository includes prompt histories for Codex (\nolinkurl{docs/prompts/codex.md}) and Gemini/Antigravity (\nolinkurl{docs/prompts/gemini.md}).
+The repository includes a curated summary of key prompts and results (\nolinkurl{docs/prompts/key_prompts_and_results.md}) alongside preserved prompt histories for Codex (\nolinkurl{docs/prompts/codex.md}) and Gemini/Antigravity (\nolinkurl{docs/prompts/gemini.md}); the preserved transcripts cover December 2026 (plus one early-November Codex session), as earlier November logs were lost.
 
 
 \appendix

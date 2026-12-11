@@ -4,7 +4,7 @@
 Figure~\ref{fig:exponential} maps the communication--latency tradeoff for $N=100$ workers at load $\lambda=0.9$: lower and farther left is better.
 
 
-\begin{figure}[t]\centering\includegraphics[width=\linewidth]{final_exponential.pdf}\par\smallskip
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{final_exponential.pdf}\par\smallskip
 {\small
 \begin{tabular}{@{}p{0.43\linewidth}p{0.49\linewidth}@{}}
 \toprule
@@ -20,13 +20,14 @@ Pull (both token capacities) & $\mu\in\{0.1,0.5,2,10,20\}$\\
 At a low message rate, MSR error reports give mean response 2.42 at 0.094 messages per job, compared with 3.06 at 0.111 for the illustrated periodic record-insert setting. JIQ reaches mean 1.07, but uses 0.937 messages per job. These settings illustrate the tradeoff: the lowest latency may require a larger communication budget. They do not establish one policy as best at every cost.
 
 The main comparison uses the published LSQ sampling and continuing-reminder pull implementations. Their detailed matched-budget, token-capacity, and representative exponential-policy tables (including zero-message baselines) appear in Appendix~\ref{sec:exponential-details}.
+\FloatBarrier
 
 \section{Prediction quality under heavy-tailed service}\label{sec:heavy}
 
 When job sizes vary widely, queue length can hide large differences in remaining work. Figure~\ref{fig:workratios} compares periodic work estimates with count-based record insert, both reporting every $T=2$ time units. A ratio below one means work estimates give lower measured mean response. The rows show the two actual job-size distributions (lognormal and bounded Pareto), the columns show the two prediction-error models (bounded within $\pm 50\%$ and exponential), and each curve represents a worker count and arrival load. Only configurations where both policies pass the longer-run check are included.
 
 
-\begin{figure}[t]\centering\includegraphics[width=\linewidth]{heavy_final_ratios.pdf}\caption{Mean response for periodic work divided by mean response for count record insert, both $T=2$. Values below one favor work estimates. Only pairs passing duration checks are shown.}\label{fig:workratios}\end{figure}
+\begin{figure}[!t]\centering\includegraphics[width=\linewidth]{heavy_final_ratios.pdf}\caption{Mean response for periodic work divided by mean response for count record insert, both $T=2$. Values below one favor work estimates. Only pairs passing duration checks are shown.}\label{fig:workratios}\end{figure}
 
 Work estimates have lower measured mean in 48 of 48 eligible comparisons with predictions within $\pm50\%$ of actual size, versus 22 of 48 with exponential prediction noise. These are comparisons of point estimates. Actual message costs can differ slightly when separately extended runs use different horizons and arrival counts. Appendix~\ref{sec:heavy-details} gives the breakdown and full numerical comparisons.
 
@@ -72,6 +73,7 @@ not establish how much of the latency difference this limitation explains.
 They motivate the prototype experiment in Section~\ref{sec:prototype},
 which adds checks during execution and measures their effect on latency
 and communication.
+\FloatBarrier
 
 
 % Even at a comparable communication rate ($0.221$ vs.\ $0.250$ messages per job), the trigger performs worse on both mean ($5.74$ vs.\ $4.90$) and p99 ($72.00$ vs.\ $33.69$) response time (Table~\ref{tab:trigger-comparison}). Because the trigger is checked only at actual completions, it still cannot warn the dispatcher while a worker is stalled on a long running job---producing tail latency nearly identical to rebuilding at every completion (full baseline numbers appear in Table~\ref{tab:heldout} of Appendix~\ref{sec:diagnostic-details}).

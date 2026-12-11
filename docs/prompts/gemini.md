@@ -1,6 +1,8 @@
 # Antigravity Prompts — CS 2242 Final Project
 
-All user prompts sent in Antigravity conversations associated with this project (`cs2242-load-balancing-message-budget`), in chronological order.
+> **Note on log coverage:** The exported Gemini/Antigravity and Codex prompt logs primarily cover December 2026 (plus one early-November Codex session from November 4–5); earlier November development logs were lost and could not be exported. See [key_prompts_and_results.md](key_prompts_and_results.md) for a curated summary of key prompts, LLM outputs, and how each change was verified.
+
+All preserved user prompts sent in Antigravity conversations associated with this project (`cs2242-load-balancing-message-budget`), in chronological order.
 
 ---
 

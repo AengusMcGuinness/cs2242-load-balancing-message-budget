@@ -18,7 +18,7 @@ assert main.count('heavy_final_ratios.pdf') == 1
 assert 'report_age_error.pdf' not in main
 assert appendix.count('report_age_error.pdf') == 1
 assert 'final_exponential.pdf' not in appendix and 'heavy_final_ratios.pdf' not in appendix
-expected_support = {'coverage', 'sampling-audit', 'time-based-audit', 'multi', 'ode',
+expected_support = {'coverage', 'sampling-audit', 'multi', 'ode',
                     'lsq', 'pull', 'exponential', 'prediction', 'ties', 'overdue',
                     'error', 'regret', 'heldout'}
 BS = chr(92)
@@ -97,7 +97,7 @@ cites = {key.strip() for match in re.finditer(r'\\(?:citp|cit|cite|citep|citet)(
 assert not cites-bib, cites-bib
 for image in re.findall(r'\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}', assembled):
     assert (ROOT/'docs/figures'/image).is_file(), image
-for filename in ('codex.md', 'gemini.md'):
+for filename in ('key_prompts_and_results.md', 'codex.md', 'gemini.md'):
     assert (ROOT/'docs/prompts'/filename).is_file(), filename
 
 # Recompute all corrected hardware summaries directly from their seven raw runs.
