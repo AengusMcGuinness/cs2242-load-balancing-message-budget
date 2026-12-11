@@ -87,7 +87,7 @@ Error during execution & 0.376 & $157.0\pm12.7$ & $1443.1\pm295.9$\\
 \bottomrule\end{tabular}\end{table}
 
 Enabling in-progress checks lowers p99 by $791.1\pm211.6\,\mu$s (35\%)
-relative to completion-only error checks. It also uses more reports (0.376 vs 0.137 per request), so this comparison does not hold message cost fixed. Compared with reporting every completion, it gives 33\% lower p99 with 62\% fewer logical messages. Against periodic reconstruction, the paired p99 difference is $-30.0\pm41.6\,\mu$s. Figure~\ref{fig:prototype} shows the other prediction regimes.
+relative to completion-only error checks (Table~\ref{tab:prototype}). It also uses more reports (0.376 vs 0.137 per request), so this comparison does not hold message cost fixed. Compared with reporting every completion, it gives 33\% lower p99 with 62\% fewer logical messages. Against periodic reconstruction, the paired p99 difference is $-30.0\pm41.6\,\mu$s. Figure~\ref{fig:prototype} shows the other prediction regimes.
 
 \begin{figure}[!htbp]\centering\includegraphics[width=\linewidth]{prototype_overrun.pdf}\caption{Prototype work-policy comparisons. Bars show averages of seven per-run p99 values with approximate 95\% intervals; diamonds show their medians. Labels give logical messages per request. Lognormal sizes have $C^2=16$; bimodal sizes use a 95/5 short/long mix, where class predictions estimate each request's size from its short/long class mean with bounded noise.}\label{fig:prototype}\end{figure}
 

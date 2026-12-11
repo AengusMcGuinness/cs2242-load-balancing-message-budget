@@ -155,9 +155,11 @@ JIQ & $0.07\pm0.00$ & $0.00\pm0.00$\\
 LSQ-Sample(2) & $0.94\pm0.01$ & $0.94\pm0.01$\\
 \bottomrule\end{tabular}\end{table}
 
-Table~\ref{tab:regret} reports the routing regret defined in Equation~\eqref{eq:regret} using each policy's latest passing run. Global regret provides a common system-wide baseline, whereas candidate-pool regret reflects only the examined pool (a single-worker random fallback has zero candidate-pool regret by construction). In separate fixed-duration runs, distinct-worker minimum-score ties occur on 98.7\% of record-insert decisions and 20.4\% of fresh two-choice decisions, while JIQ chooses uniformly among multiple idle tokens on 87.8\% of all arrivals.
+Table~\ref{tab:error} distinguishes work-estimation error at the chosen worker from error across all workers; they differ because the dispatcher preferentially selects workers it believes are lightly loaded.
 
-Table~\ref{tab:error} distinguishes work-estimation error at the chosen worker from error across all workers; they differ because the dispatcher preferentially selects workers it believes are lightly loaded. Figure~\ref{fig:report-age-error} groups all-worker error by report age $t-r_i(t)$ (assignments do not reset report age). Periodic reconstruction shows relatively little error variation across its observed age bands, whereas completion-based reconstruction reaches report ages above $100$ time units with substantially greater error in the older bands. These fixed-window diagnostics average ten runs and illustrate the mechanism without establishing causation.
+Table~\ref{tab:regret} reports the routing regret defined in Equation~\eqref{eq:regret} using each policy's latest passing run. Global regret provides a common system-wide baseline, whereas candidate-pool regret reflects only the examined pool (a single-worker random fallback has zero candidate-pool regret by construction). In separate runs, two or more workers shared the lowest estimated queue length on 98.7\% of record-insert decisions. Fresh two-choice sampled two different workers with equal queue lengths on 20.4\% of decisions. Under JIQ, 87.8\% of arrivals found at least two workers listed as idle, and the dispatcher chose among them uniformly at random.
+
+Figure~\ref{fig:report-age-error} groups all-worker error by report age $t-r_i(t)$ (assignments do not reset report age). Periodic reconstruction shows relatively little error variation across its observed age bands, whereas completion-based reconstruction reaches report ages above $100$ time units with substantially greater error in the older bands. These fixed-window diagnostics average ten runs and illustrate the mechanism without establishing causation.
 
 \begin{figure}[t]\centering
 \includegraphics[width=\linewidth]{report_age_error.pdf}
@@ -274,3 +276,8 @@ $T$ & Stale two-choice ODE & Simulation & RI-2 ODE & Simulation\\\midrule
 \bottomrule\end{tabular}\end{table}
 
 A mean-field approximation replaces random per-worker events with deterministic ordinary differential equations (ODEs) tracking the fraction of workers at each pair of actual queue length and posted estimate (truncated at a finite maximum state). Table~\ref{tab:ode} shows that the ODE predictions closely track $N=100$ simulation means for both stale two-choice and two-candidate record insert (RI-2), though without supplying a finite-$N$ error bound.
+
+%%% Local Variables:
+%%% mode: LaTeX
+%%% TeX-master: "report"
+%%% End:
