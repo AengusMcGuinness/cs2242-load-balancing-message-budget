@@ -62,7 +62,9 @@ Table~\ref{tab:pull} reports the published idle-reminder pull protocol across re
 The primary heavy-tail suite spans 144 workload settings (two distributions, four SCVs, two worker counts, three loads, and three prediction models) with 41 policy configurations per setting (59\,040 runs). Table~\ref{tab:prediction} breaks down the point-estimate comparisons from Figure~\ref{fig:workratios} ($T=2$): periodic work estimates beat count-based record insert in all 48/48 eligible comparisons under bounded ($\pm50\%$) noise, whereas under exponential noise the fraction declines as load rises from $0.7$ to $0.95$.
 
 \begin{table}[htbp]\centering\small
-\caption{Number of heavy-tail comparisons with lower measured mean for periodic work than count record insert, out of duration-eligible pairs, at $T=2$.}
+\caption{Heavy-tail workloads where periodic work achieves lower measured mean
+response than count-based record insert (out of 8 workloads passing the duration check
+per $(N,\lambda)$ row, at $T=2$).}
 \label{tab:prediction}
 \begin{tabular}{lrrr}
 \toprule
@@ -107,7 +109,11 @@ $N$ & $\lambda$ & Fixed $T=10$ & Fixed $T=1000$ & Random $T=1000$ & Round robin\
 100 & 0.95 & $4.00\pm0.01$ & $9.38\pm0.07$ & $9.47\pm0.06$ & $10.26\pm0.06$\\
 \bottomrule\end{tabular}\end{table}
 
-We compare fixed-order and random tie breaking for $T\in\{10,20,50,100,200,500,1000\}$ across all six exponential-service settings (Table~\ref{tab:ties}). With no reports and an initially empty system, fixed-order tie breaking cycles through workers identically to round robin (verified by a deterministic test); finite reporting intervals reset unequal counts, so latency need not approach round robin monotonically.
+We compare fixed-order tie breaking (always selecting the lowest-indexed worker among equal minimum estimates) against uniform random tie breaking for $T\in\{10,20,50,100,200,500,1000\}$ across all six exponential-service settings (Table~\ref{tab:ties}). With no reports and an initially empty system, fixed-order tie breaking cycles through workers identically to round robin (verified by a deterministic test). With finite reporting intervals, however, each periodic report resets
+$\widehat Q_i$ to workers' actual unequal queue lengths, allowing the
+dispatcher to catch up shorter queues before resuming the cycle; as a result,
+even at $T=1000$ latency can stay below round robin (e.g., $9.38$ vs.\ $10.26$
+at $N=100$, $\lambda=0.95$) rather than approaching it monotonically.
 
 \begin{table}[htbp]\centering\small
 \caption{Overdue-head reconstruction rules under lognormal service ($C^2=16$, $N=32$, $\lambda=0.9$) and exponential prediction noise.}
